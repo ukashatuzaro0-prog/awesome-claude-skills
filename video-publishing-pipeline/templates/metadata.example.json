@@ -1,0 +1,19 @@
+{
+  "approved": true,
+  "title": "My video title",
+  "description": "What the video is about.\n\nCredits: music and stock footage sources here.",
+  "tags": ["vlog", "travel"],
+  "youtube_category_id": "22",
+  "youtube_privacy": "private",
+  "thumbnail_file": "MyVideo-thumb.jpg",
+  "tiktok": true,
+  "tiktok_privacy": "SELF_ONLY",
+  "instagram": false,
+  "short": {
+    "start": 0,
+    "duration": 45,
+    "mode": "blur",
+    "caption": "Short caption for TikTok and Reels",
+    "hashtags": ["#shorts", "#vlog"]
+  }
+}
