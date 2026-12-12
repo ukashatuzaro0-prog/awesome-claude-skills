@@ -54,6 +54,23 @@ Set `HF_HUB_DISABLE_XET=1` if the Whisper model download fails behind a proxy.
 
 6. **Check it:** pull a contact sheet (`ffmpeg -i out.mp4 -vf "fps=1/6,scale=270:-1,tile=6x2" -frames:v 1 sheet.png`), then look at it for misspelled words and for text overlapping anything.
 
+## Story videos with your own pictures (assemble.py)
+
+For an illustrated story (e.g. chibi Paul chained to a Roman guard), write a project file like
+`projects/ephesians-6-10-20/shots.json`. Each shot starts on a phrase of the narration (`at`), so cuts stay
+in sync with the voice. A shot can also set `motion` (push, zoom_in, zoom_out, pan_left, pan_right, tilt_up, static),
+a gold `label` ("BELT OF TRUTH"), small extra `text`, `dissolve`, and `fx` on a word (flash, shake, glow, sparkle, flicker).
+
+```bash
+# 1. timed picture list (times, words heard, prompts) for whoever makes the pictures
+python scripts/assemble.py --project shots.json --audio book.mp3 --words book.json --shotlist SHOTLIST.md
+# 2. timing preview now (missing pictures become numbered placeholder cards), final video later
+python scripts/assemble.py --project shots.json --audio book.mp3 --words book.json --images pictures/ --out video.mp4
+```
+Pictures are 1080×1920, named by shot id (`13a.png`). Captions sit in the top third over a dark fade; labels sit at 70% height,
+clear of TikTok's buttons. Keep shots to 0.9 seconds or longer: move an `at` phrase to a natural pause if one is shorter.
+Passages follow the Bible's own section breaks, whatever the length; no "follow for part 2" prompts in this series.
+
 ## Rights and originality (tell the user)
 - Modern translations are copyrighted (NIV: Biblica; ESV: Crossway; NLT: Tyndale). Their permission terms usually allow short quotations but not complete books, and a narrator's recording has its own copyright. The KJV, WEB and BSB translations are free to use.
 - Use your own images, AI images you generated, or public-domain paintings. Don't use thumbnails or footage from other channels, and don't copy another creator's watermark or exact look.

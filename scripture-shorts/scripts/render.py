@@ -77,7 +77,7 @@ def make_cards(words, max_words=4, max_chars=18):
     for w in words:
         if cur and (len(cur) >= max_words or sum(len(x["w"]) for x in cur) + len(w["w"]) > max_chars):
             carry = []
-            while len(cur) > 1 and norm(cur[-1]["w"]) in STOPWORDS:
+            while len(cur) > 1 and len(carry) < 2 and norm(cur[-1]["w"]) in STOPWORDS:
                 carry.insert(0, cur.pop())
             cards.append(cur)
             cur = carry

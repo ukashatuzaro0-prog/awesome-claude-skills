@@ -1,0 +1,480 @@
+{
+ "title": "Ephesians 6:10-20 - The Armour of God",
+ "ref": "Ephesians 6:10-20",
+ "start": "Finally be strong",
+ "end": "declare it fearlessly as I should",
+ "fix": {
+  "redness": "readiness"
+ },
+ "end_card": [
+  "EPHESIANS 6:10-20",
+  "SCROLL BY SCROLL"
+ ],
+ "end_hold": 3.0,
+ "style": "Chibi cartoon style, big heads and small bodies, clean bold outlines, expressive faces, bright warm colours, soft lamp lighting, vertical 9:16 frame, characters in the middle third, plain floor in the bottom fifth, no text in the image.",
+ "characters": {
+  "Paul": "Older man about 60, bald on top with a grey-white fringe and short grey beard, warm brown skin, kind tired eyes, off-white tunic, brown wool cloak. Iron cuff on his RIGHT wrist with a loose chain. Reed pen, papyrus, small clay oil lamp.",
+  "The guard": "Young Roman soldier, broad, clean-shaven, a bit sleepy. Red tunic, iron plate breastplate, wide leather belt with metal plates and hanging straps, hobnailed sandals, big curved red rectangular shield, iron helmet with cheek guards and no crest, short sword at his right hip. Iron cuff on his LEFT wrist chained to Paul's; he always sits on Paul's right.",
+  "The room": "Small rented room in Rome at night: cream plaster walls, wooden table and bench, a few rolled scrolls, one window showing Roman rooftops and stars, warm orange lamp light.",
+  "Golden armour": "A see-through golden version of each piece, made of light, appearing on Paul. Same gold glow every time."
+ },
+ "shots": [
+  {
+   "id": "01",
+   "at": null,
+   "motion": "push",
+   "text": "Written in chains",
+   "fx": [
+    {
+     "at": "Finally",
+     "type": "shake"
+    }
+   ],
+   "see": "Hook: extreme close-up, an iron cuff snaps shut on an old man's wrist.",
+   "prompt": "Extreme close-up of an old man's wrist as an iron cuff snaps shut on it, short iron chain pulled tight, warm lamp light glinting on the metal, dark plaster wall behind."
+  },
+  {
+   "id": "02",
+   "at": "strong in the Lord",
+   "motion": "zoom_out",
+   "fx": [
+    {
+     "at": "power",
+     "type": "flash"
+    }
+   ],
+   "see": "Pull back: Paul writing at the table, chained to the sleepy guard. Lamp flares gold on \"power\".",
+   "prompt": "Medium shot of Paul sitting at a wooden table writing on papyrus with a reed pen, smiling, a chain from his right wrist to a sleepy young Roman soldier on the bench beside him, small clay oil lamp with a bright golden flame, night window behind."
+  },
+  {
+   "id": "03",
+   "at": "Put on the full armor",
+   "motion": "zoom_in",
+   "see": "Paul glances at the yawning guard; eyebrows lift, an idea sparkles.",
+   "prompt": "Close two-shot: Paul glancing sideways with raised eyebrows and a knowing smile at a yawning young Roman soldier in full armour straightening his iron helmet, chain between them, a small sparkle beside Paul's head, warm lamp light."
+  },
+  {
+   "id": "04a",
+   "at": "so that you can take your stand",
+   "motion": "tilt_up",
+   "see": "Low angle: the guard stands firm, feet planted, shield up.",
+   "prompt": "Low-angle shot of a young Roman soldier standing firm with feet planted and a large curved red shield raised, chained to Paul who sits writing, cream plaster wall behind."
+  },
+  {
+   "id": "04b",
+   "at": "against the devil's schemes",
+   "motion": "pan_left",
+   "fx": [
+    {
+     "at": "schemes",
+     "type": "flicker"
+    }
+   ],
+   "see": "A thin snake-shaped shadow slides across the wall; the lamp flickers. Eerie, not scary.",
+   "prompt": "Same room, the soldier on guard and Paul writing, a thin snake-shaped shadow stretched across the plaster wall behind them, lamp flame flickering low, eerie but child-friendly."
+  },
+  {
+   "id": "05",
+   "at": "For our struggle",
+   "motion": "zoom_in",
+   "see": "The guard flexes his arm proudly; Paul pats it and shakes his head with a smile: \"not you\".",
+   "prompt": "Close two-shot: a proud young Roman soldier flexing his arm, Paul patting the arm and shaking his head with a gentle smile, chain between their wrists, warm lamp light."
+  },
+  {
+   "id": "06a",
+   "at": "but against the rulers",
+   "motion": "zoom_in",
+   "see": "Through the window: storm clouds over Rome, ONE tall crowned shadow forms (\"rulers\").",
+   "prompt": "View through a small window over night-time Roman rooftops, dark storm clouds rolling in, one tall faint shadow figure with a crown forming in the clouds, eerie but child-friendly."
+  },
+  {
+   "id": "06b",
+   "at": "against the authorities",
+   "motion": "zoom_in",
+   "see": "Same view, a SECOND crowned shadow (\"authorities\"). Tip: edit 06a.",
+   "prompt": "Same window view over Roman rooftops with storm clouds, now two tall faint crowned shadow figures in the clouds."
+  },
+  {
+   "id": "06c",
+   "at": "against the powers",
+   "motion": "zoom_in",
+   "see": "Same view, THIRD crowned shadow (\"powers of this dark world\").",
+   "prompt": "Same window view over Roman rooftops with storm clouds, now three tall faint crowned shadow figures towering in the clouds, darkest sky."
+  },
+  {
+   "id": "07a",
+   "at": "and against the spiritual forces",
+   "motion": "tilt_up",
+   "see": "Tilt up into the night sky: dark swirls, a thin beam of gold breaking through.",
+   "prompt": "Tall view up into a starry night sky over Rome, dark swirling shapes high above, a thin beam of golden light breaking through the dark."
+  },
+  {
+   "id": "07b",
+   "at": "in the heavenly realms",
+   "motion": "zoom_in",
+   "see": "Paul at the window looking up, calm, small brave smile.",
+   "prompt": "Paul standing at a small window at night looking up at the sky, calm with a small brave smile, golden light on his face, chain hanging from his right wrist."
+  },
+  {
+   "id": "08",
+   "at": "Therefore put on",
+   "motion": "zoom_in",
+   "see": "Paul taps the guard's breastplate with his pen. Clink. Guard looks down, puzzled.",
+   "prompt": "Close two-shot inside the lamp-lit room: Paul tapping a Roman soldier's iron breastplate with the end of his reed pen, the soldier looking down puzzled, chain between them."
+  },
+  {
+   "id": "09",
+   "at": "so that when the day of evil",
+   "motion": "zoom_out",
+   "fx": [
+    {
+     "at": "evil comes",
+     "type": "shake"
+    }
+   ],
+   "see": "Wind bursts through the window: lamp flame bends, papers fly, guard grabs his shield.",
+   "prompt": "Medium shot: wind bursting through a window into a small Roman room, lamp flame bending sideways, papyrus sheets flying, a young soldier grabbing his big red shield, Paul pressing his letter to the table."
+  },
+  {
+   "id": "10a",
+   "at": "you may be able to stand",
+   "motion": "zoom_in",
+   "see": "Floor close-up: the guard's hobnailed sandals dig in.",
+   "prompt": "Close-up of a Roman soldier's hobnailed leather sandals planted firmly on a stone floor, wind blowing dust and a paper past."
+  },
+  {
+   "id": "10b",
+   "at": "stand your ground",
+   "motion": "zoom_in",
+   "see": "Paul's hand holds the letter flat, chain across it.",
+   "prompt": "Close-up of an old man's hand pressing a papyrus letter flat on a wooden table, iron chain lying across it, wind blowing the edges."
+  },
+  {
+   "id": "11a",
+   "at": "after you have done",
+   "motion": "zoom_out",
+   "dissolve": true,
+   "see": "The wind stops; papers settle; the lamp burns steady.",
+   "prompt": "Medium shot of a calm lamp-lit Roman room after a storm, a few papyrus sheets settled on the floor, Paul and a young Roman soldier side by side, chain between them, lamp burning steady."
+  },
+  {
+   "id": "11b",
+   "at": "to stand",
+   "motion": "zoom_in",
+   "see": "Closer: both still in place, Paul smiling.",
+   "prompt": "Closer two-shot of Paul smiling warmly and the young Roman soldier standing firm beside him, chain between them, steady lamp light."
+  },
+  {
+   "id": "12",
+   "at": "Stand firm then",
+   "motion": "tilt_up",
+   "fx": [
+    {
+     "at": "Stand firm",
+     "type": "shake"
+    }
+   ],
+   "see": "Paul stands up; the chain jerks the startled guard's arm up.",
+   "prompt": "Medium shot: Paul rising to his feet with determination, the chain on his right wrist jerking up the left arm of a startled young Roman soldier, lamp-lit room."
+  },
+  {
+   "id": "13a",
+   "at": "with the belt",
+   "motion": "zoom_in",
+   "label": "BELT OF TRUTH",
+   "fx": [
+    {
+     "at": "belt",
+     "type": "glow"
+    }
+   ],
+   "see": "Close-up: the guard's wide belt glows gold.",
+   "prompt": "Close-up of a Roman soldier's wide leather belt with metal plates and hanging straps glowing gold, red tunic, lamp-lit room."
+  },
+  {
+   "id": "13b",
+   "at": "buckled around",
+   "motion": "zoom_out",
+   "label": "BELT OF TRUTH",
+   "see": "A golden belt of light wraps Paul's waist; the buckle clicks shut.",
+   "prompt": "Paul looking down happily as a see-through golden belt made of light wraps around his waist over his off-white tunic, chain on his right wrist, lamp-lit room."
+  },
+  {
+   "id": "14a",
+   "at": "with the breastplate",
+   "motion": "zoom_in",
+   "label": "BREASTPLATE OF RIGHTEOUSNESS",
+   "fx": [
+    {
+     "at": "breastplate",
+     "type": "glow"
+    }
+   ],
+   "see": "The guard's iron breastplate glows.",
+   "prompt": "A young Roman soldier's iron plate breastplate glowing gold, the soldier looking down at it in surprise, lamp-lit room."
+  },
+  {
+   "id": "14b",
+   "at": "of righteousness",
+   "motion": "zoom_in",
+   "label": "BREASTPLATE OF RIGHTEOUSNESS",
+   "see": "A golden breastplate of light settles on Paul; his hand on it, surprised and pleased.",
+   "prompt": "Paul with a see-through golden breastplate of light settling onto his chest, his hand on it, surprised happy face, golden belt already on, chain on his right wrist."
+  },
+  {
+   "id": "15a",
+   "at": "with your feet",
+   "motion": "pan_right",
+   "label": "SHOES OF PEACE",
+   "fx": [
+    {
+     "at": "feet",
+     "type": "glow"
+    }
+   ],
+   "see": "Floor level: the guard's sandal studs sparkle.",
+   "prompt": "Floor-level close-up of a Roman soldier's hobnailed sandals with sparkling iron studs on a stone floor."
+  },
+  {
+   "id": "15b",
+   "at": "the readiness",
+   "motion": "zoom_in",
+   "label": "SHOES OF PEACE",
+   "see": "Golden sandals of light form on Paul's feet.",
+   "prompt": "Floor-level close-up of Paul's feet in plain sandals as glowing see-through golden sandals of light form over them, stone floor."
+  },
+  {
+   "id": "15c",
+   "at": "from the gospel of peace",
+   "motion": "pan_right",
+   "label": "SHOES OF PEACE",
+   "see": "A path of soft gold light runs from Paul's feet out under the door.",
+   "prompt": "Floor-level view: a path of soft gold light running from Paul's glowing golden sandals across the stone floor and out under a wooden door."
+  },
+  {
+   "id": "16a",
+   "at": "In addition",
+   "motion": "tilt_up",
+   "label": "SHIELD OF FAITH",
+   "fx": [
+    {
+     "at": "shield",
+     "type": "glow"
+    }
+   ],
+   "see": "The guard lifts his big curved shield; it glows gold.",
+   "prompt": "Medium shot: a young Roman soldier raising a large curved red rectangular shield that glows gold, Paul beside him, chain between them."
+  },
+  {
+   "id": "16b",
+   "at": "of faith",
+   "motion": "zoom_in",
+   "label": "SHIELD OF FAITH",
+   "see": "A golden shield of light appears on Paul's left arm.",
+   "prompt": "Paul lifting a see-through golden shield of light on his left arm, golden belt, breastplate and sandals already on, the soldier beside him watching, chain between them."
+  },
+  {
+   "id": "17a",
+   "at": "which you can",
+   "motion": "zoom_in",
+   "see": "Cartoon flaming arrows fly in through the dark window; Paul raises his golden shield.",
+   "prompt": "Action shot in a lamp-lit room: cartoon flaming arrows flying in through a dark window toward Paul, who raises a glowing golden shield, child-friendly."
+  },
+  {
+   "id": "17b",
+   "at": "all the flaming arrows",
+   "motion": "zoom_in",
+   "fx": [
+    {
+     "at": "flaming",
+     "type": "flash"
+    }
+   ],
+   "see": "Arrows hit the shield and go out in little puffs of smoke.",
+   "prompt": "Cartoon flaming arrows hitting Paul's glowing golden shield and turning into little puffs of grey smoke, child-friendly."
+  },
+  {
+   "id": "17c",
+   "at": "of the evil one",
+   "motion": "zoom_out",
+   "see": "The last arrow fizzles. Paul grins; the guard's jaw drops.",
+   "prompt": "Paul holding his golden shield with a cheeky grin, one last arrow fizzling into smoke, the young Roman soldier beside him with his jaw dropped."
+  },
+  {
+   "id": "18a",
+   "at": "Take the helmet",
+   "motion": "zoom_in",
+   "label": "HELMET OF SALVATION",
+   "fx": [
+    {
+     "at": "helmet",
+     "type": "glow"
+    }
+   ],
+   "see": "The guard's helmet glows gold.",
+   "prompt": "Close-up of a young Roman soldier whose iron helmet with cheek guards glows gold, his eyes looking up at it."
+  },
+  {
+   "id": "18b",
+   "at": "of salvation",
+   "motion": "zoom_in",
+   "label": "HELMET OF SALVATION",
+   "fx": [
+    {
+     "at": "salvation",
+     "type": "sparkle"
+    }
+   ],
+   "see": "A golden helmet of light lowers onto Paul's bald head, tiny shine sparkle. Gentle laugh moment.",
+   "prompt": "Close-up: a see-through golden helmet of light lowering onto Paul's bald head, a tiny shine sparkle, Paul's eyes looking up at it with a smile."
+  },
+  {
+   "id": "19a",
+   "at": "the sword",
+   "motion": "zoom_in",
+   "label": "SWORD OF THE SPIRIT",
+   "fx": [
+    {
+     "at": "sword",
+     "type": "glow"
+    }
+   ],
+   "see": "The guard half-draws his short sword; it glows.",
+   "prompt": "A young Roman soldier half-drawing a short sword from his right hip, the blade glowing gold, lamp-lit room."
+  },
+  {
+   "id": "19b",
+   "at": "Spirit which",
+   "motion": "zoom_in",
+   "label": "SWORD OF THE SPIRIT",
+   "see": "Paul lifts his letter instead: the papyrus rolls up and shines like a blade of light.",
+   "prompt": "Paul lifting a rolled papyrus scroll that shines like a blade of golden light, chain on his right wrist, warm room."
+  },
+  {
+   "id": "19c",
+   "at": "is the Word of God",
+   "motion": "zoom_out",
+   "fx": [
+    {
+     "at": "Word",
+     "type": "flash"
+    }
+   ],
+   "see": "HERO SHOT: Paul in full golden armour, scroll-sword raised, still chained to the amazed guard. Hold this frame.",
+   "prompt": "Hero shot: Paul wearing full see-through golden armour of light (belt, breastplate, sandals, shield, helmet), raising a rolled papyrus scroll that shines like a blade of light, still chained at the right wrist to an amazed young Roman soldier whose short sword glows, lamp-lit room."
+  },
+  {
+   "id": "20a",
+   "at": "And pray in the Spirit",
+   "motion": "zoom_in",
+   "dissolve": true,
+   "see": "Paul kneels; the golden armour softens into a warm glow around him.",
+   "prompt": "Paul kneeling in prayer with eyes closed in the small room, the golden armour softening into a warm golden glow around him, chain on his wrist."
+  },
+  {
+   "id": "20b",
+   "at": "on all occasions",
+   "motion": "zoom_in",
+   "see": "Paul praying at sunrise.",
+   "prompt": "Paul kneeling in prayer, eyes closed, warm golden glow, pink sunrise light at the window, chain on his wrist."
+  },
+  {
+   "id": "20c",
+   "at": "all kinds",
+   "motion": "zoom_in",
+   "see": "Paul praying at bright midday.",
+   "prompt": "Paul kneeling in prayer, eyes closed, warm golden glow, bright midday sunlight through the window, chain on his wrist."
+  },
+  {
+   "id": "20d",
+   "at": "prayers",
+   "motion": "zoom_in",
+   "see": "Paul praying at night by the lamp.",
+   "prompt": "Paul kneeling in prayer, eyes closed, warm golden glow, night window, oil lamp beside him, chain on his wrist."
+  },
+  {
+   "id": "21",
+   "at": "With this in mind",
+   "motion": "tilt_up",
+   "see": "Small lights like fireflies rise from Paul's folded hands toward the window.",
+   "prompt": "Close-up of Paul's folded hands with the iron cuff on his right wrist, small golden lights like fireflies rising from them and drifting toward a night window."
+  },
+  {
+   "id": "22",
+   "at": "be alert",
+   "motion": "zoom_in",
+   "fx": [
+    {
+     "at": "alert",
+     "type": "shake"
+    }
+   ],
+   "see": "The guard is nodding off; Paul, eyes closed, nudges him with his elbow; the guard jerks awake.",
+   "prompt": "Two-shot: a young Roman soldier nodding off on a bench, Paul kneeling beside him praying with eyes closed, giving him a gentle elbow nudge, the soldier jerking awake, light humour."
+  },
+  {
+   "id": "23a",
+   "at": "for all the Lord's people",
+   "motion": "pan_right",
+   "dissolve": true,
+   "see": "Tiny golden lights fly over the rooftops of Rome and across the sea.",
+   "prompt": "Wide shot: tiny golden lights flying over night-time Roman rooftops and out across a dark sea."
+  },
+  {
+   "id": "23b",
+   "at": "people",
+   "motion": "zoom_in",
+   "see": "Small lamp-lit houses where families and friends pray together.",
+   "prompt": "Inside a small lamp-lit house, a family of different ages praying together, tiny golden lights arriving through the window."
+  },
+  {
+   "id": "24a",
+   "at": "Pray also for me",
+   "motion": "zoom_in",
+   "dissolve": true,
+   "see": "NEW (v19): back in the room, Paul at the table again, looks up from his letter, humble.",
+   "prompt": "Paul back at his wooden table with his letter and reed pen, looking up with a humble, warm expression, the chain on his right wrist, the guard on the bench beside him, lamp-lit room."
+  },
+  {
+   "id": "24b",
+   "at": "words may be given me",
+   "motion": "zoom_in",
+   "see": "NEW: golden light rises gently off the page as Paul writes.",
+   "prompt": "Close-up of Paul writing on papyrus with a reed pen, soft golden light rising gently off the page, chain across the table."
+  },
+  {
+   "id": "24c",
+   "at": "make known the mystery",
+   "motion": "zoom_out",
+   "see": "NEW: Paul holds the open letter up toward the window; light from the page spills out over Rome.",
+   "prompt": "Paul holding his open papyrus letter up toward the night window, golden light spilling from the page out over the Roman rooftops, chain on his right wrist."
+  },
+  {
+   "id": "25",
+   "at": "for which I am an ambassador",
+   "motion": "push",
+   "fx": [
+    {
+     "at": "chains",
+     "type": "glow"
+    }
+   ],
+   "see": "NEW (bookend of shot 01): close-up of Paul's cuff and chain, which now catch a golden light.",
+   "prompt": "Extreme close-up of an old man's wrist in an iron cuff with a short chain, the cuff and chain catching a warm golden light, calm, dark plaster wall behind."
+  },
+  {
+   "id": "26a",
+   "at": "Pray that I may declare it",
+   "motion": "zoom_in",
+   "see": "NEW (v20): Paul rolls up the finished letter and seals it, ready to send.",
+   "prompt": "Paul rolling up his finished papyrus letter and pressing a small wax seal on it, determined gentle smile, chain on his right wrist, lamp-lit table."
+  },
+  {
+   "id": "26b",
+   "at": "as I should",
+   "motion": "zoom_out",
+   "see": "Final shot: the guard quietly watching Paul with a soft smile, the chain catching the lamp light.",
+   "prompt": "A young Roman soldier on a bench quietly watching Paul with a soft curious smile, Paul holding his sealed letter, the chain between them catching the lamp light."
+  }
+ ]
+}
