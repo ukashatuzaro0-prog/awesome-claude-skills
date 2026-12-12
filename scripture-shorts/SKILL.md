@@ -7,8 +7,9 @@ description: Turn narrated Bible audio (MP3/MP4 of a book or chapter) into verti
 
 Makes a 1080×1920 video from a passage of narrated scripture:
 - the reference (e.g. *Ephesians 6:10-18*) at the top
-- the spoken words in large uppercase type with a glow, revealed word by word exactly when they are spoken, 1–4 words per card; small linking words ("the", "of") drawn smaller and never left on their own
-- a slow-zooming background: either a built-in dark sky / hill / cross scene with drifting embers, or the user's own images
+- the spoken words in large uppercase type with a glow, one short phrase (1–4 words) at a time. Each phrase appears whole the moment it starts being spoken and stays fully bright until the next replaces it. Small linking words ("the", "of") are drawn smaller and never get a screen to themselves
+- a background that changes every 5–8 seconds (at sentence breaks) with a visible zoom and pan: built-in scenes (cross on a hill, three crosses, light rays, starfield, close cross) or the user's own images, with drifting embers
+- object silhouettes when they are named: armour, belt, breastplate, feet, shield, helmet, sword (`ICON_WORDS` in `render.py`)
 - audio cut from the source, faded, normalised to −14 LUFS (the level TikTok, Reels and Shorts expect)
 
 ## Requirements
@@ -31,19 +32,23 @@ Set `HF_HUB_DISABLE_XET=1` if the Whisper model download fails behind a proxy.
    ```
    `base.en` is about 4× faster; `small.en` mishears fewer words. A 20-minute book takes ~3 minutes on 4 CPU cores with `base.en`.
 
-3. **Pick a passage** of about 30–90 seconds: one thought, ideally a well-known passage. Find the exact first and last words in the JSON (the transcript can differ slightly from the printed Bible: missing commas, "armor" vs "armour").
+3. **Pick a passage** of about 30–40 seconds (most TikTok viewers decide within 6–10 seconds; longer passages go in parts): one thought, ideally a well-known passage. Find the exact first and last words in the JSON (the transcript can differ slightly from the printed Bible: missing commas, "armor" vs "armour").
 
 4. **Proof-read the passage text** printed from the JSON against the Bible translation being read. Every misheard word must be corrected with `--fix`, because it will be on screen in huge letters.
 
 5. **Render:**
    ```bash
    python scripts/render.py --audio book.mp3 --words book.json \
-     --start "Finally be strong" --end "all the Lord's people" \
-     --ref "Ephesians 6:10-18" --fix redness=readiness \
-     --theme ember --handle "@yourname" --out ephesians-6-10-18.mp4
+     --start "Finally be strong" --end "done everything to stand" \
+     --ref "Ephesians 6:10-13" --part "PART 1" --outro "FOLLOW FOR|PART 2" \
+     --theme ember --handle "@yourname" --out ephesians-6-10-13.mp4
    ```
    - `--theme ember|dawn|night`: crimson, gold or blue glow
    - `--bg a.jpg b.jpg`: the user's own background images (cover-cropped, darkened, slow zoom, crossfaded)
+   - `--part "PART 1"`: small label under the reference; `--outro "FOLLOW FOR|PART 2"`: end text (`|` = new line)
+   - `--fix redness=readiness`: correct misheard words
+   - `--no-icons`: no object silhouettes
+   - `--crf 23`: file size (higher = smaller). For a ~2 MB copy to send: `ffmpeg -i in.mp4 -vf scale=720:1280 -crf 27 -c:a copy small.mp4`
    - `--preview 10`: render just the first 10 seconds while adjusting the look
    Rendering takes about 1 second per second of video.
 
