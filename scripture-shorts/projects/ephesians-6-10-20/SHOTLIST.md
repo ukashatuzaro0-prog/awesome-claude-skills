@@ -18,7 +18,7 @@ To reuse a picture for another shot, save a copy under the other shot's name.
 |---|---|---|---|---|
 | **01** | 0:00.0–0:01.8 (1.8s) | Finally be | Hook: extreme close-up, an iron cuff snaps shut on an old man's wrist. | Written in chains |
 | **02** | 0:01.8–0:05.2 (3.5s) | strong in the Lord and in his mighty power. | Pull back: Paul writing at the table, chained to the sleepy guard. Lamp flares gold on "power". |  |
-| **03** | 0:05.2–0:07.5 (2.3s) | Put on the full armor of God | Paul glances at the yawning guard; eyebrows lift, an idea sparkles. |  |
+| **03** ✅ | 0:05.2–0:07.5 (2.3s) | Put on the full armor of God | Paul glances at the yawning guard; eyebrows lift, an idea sparkles. |  |
 | **04a** | 0:07.5–0:09.6 (2.0s) | so that you can take your stand | Low angle: the guard stands firm, feet planted, shield up. |  |
 | **04b** | 0:09.6–0:11.8 (2.2s) | against the devil's schemes. | A thin snake-shaped shadow slides across the wall; the lamp flickers. Eerie, not scary. |  |
 | **05** | 0:11.8–0:14.0 (2.2s) | For our struggle is not against flesh and blood | The guard flexes his arm proudly; Paul pats it and shakes his head with a smile: "not you". |  |
@@ -34,22 +34,22 @@ To reuse a picture for another shot, save a copy under the other shot's name.
 | **11a** | 0:31.4–0:33.2 (1.8s) | after you have done everything | The wind stops; papers settle; the lamp burns steady. |  |
 | **11b** | 0:33.2–0:35.9 (2.7s) | to stand. | Closer: both still in place, Paul smiling. |  |
 | **12** | 0:35.9–0:37.2 (1.3s) | Stand firm then | Paul stands up; the chain jerks the startled guard's arm up. |  |
-| **13a** | 0:37.2–0:38.7 (1.5s) | with the belt of truth | Close-up: the guard's wide belt glows gold. | BELT OF TRUTH |
+| **13a** ✅ | 0:37.2–0:38.7 (1.5s) | with the belt of truth | Close-up: the guard's wide belt glows gold. | BELT OF TRUTH |
 | **13b** | 0:38.7–0:40.6 (2.0s) | buckled around your waist | A golden belt of light wraps Paul's waist; the buckle clicks shut. | BELT OF TRUTH |
-| **14a** | 0:40.6–0:42.0 (1.4s) | with the breastplate | The guard's iron breastplate glows. | BREASTPLATE OF RIGHTEOUSNESS |
+| **14a** ✅ | 0:40.6–0:42.0 (1.4s) | with the breastplate | The guard's iron breastplate glows. | BREASTPLATE OF RIGHTEOUSNESS |
 | **14b** | 0:42.0–0:44.2 (2.2s) | of righteousness in place and | A golden breastplate of light settles on Paul; his hand on it, surprised and pleased. | BREASTPLATE OF RIGHTEOUSNESS |
 | **15a** | 0:44.2–0:45.3 (1.1s) | with your feet fitted with | Floor level: the guard's sandal studs sparkle. | SHOES OF PEACE |
 | **15b** | 0:45.3–0:46.2 (1.0s) | the readiness that comes | Golden sandals of light form on Paul's feet. | SHOES OF PEACE |
 | **15c** | 0:46.2–0:48.2 (2.0s) | from the gospel of peace. | A path of soft gold light runs from Paul's feet out under the door. | SHOES OF PEACE |
 | **16a** | 0:48.2–0:50.9 (2.7s) | In addition to all this take up the shield | The guard lifts his big curved shield; it glows gold. | SHIELD OF FAITH |
 | **16b** | 0:50.9–0:52.5 (1.6s) | of faith with | A golden shield of light appears on Paul's left arm. | SHIELD OF FAITH |
-| **17a** | 0:52.5–0:53.7 (1.1s) | which you can extinguish | Cartoon flaming arrows fly in through the dark window; Paul raises his golden shield. |  |
+| **17a** ✅ | 0:52.5–0:53.7 (1.1s) | which you can extinguish | Cartoon flaming arrows fly in through the dark window; Paul raises his golden shield. |  |
 | **17b** | 0:53.7–0:55.0 (1.3s) | all the flaming arrows | Arrows hit the shield and go out in little puffs of smoke. |  |
 | **17c** | 0:55.0–0:56.8 (1.8s) | of the evil one. | The last arrow fizzles. Paul grins; the guard's jaw drops. |  |
-| **18a** | 0:56.8–0:58.0 (1.3s) | Take the helmet | The guard's helmet glows gold. | HELMET OF SALVATION |
+| **18a** ✅ | 0:56.8–0:58.0 (1.3s) | Take the helmet | The guard's helmet glows gold. | HELMET OF SALVATION |
 | **18b** | 0:58.0–0:59.7 (1.7s) | of salvation and | A golden helmet of light lowers onto Paul's bald head, tiny shine sparkle. Gentle laugh moment. | HELMET OF SALVATION |
 | **19a** | 0:59.7–1:00.6 (0.9s) | the sword of the | The guard half-draws his short sword; it glows. | SWORD OF THE SPIRIT |
-| **19b** | 1:00.6–1:01.8 (1.2s) | Spirit which | Paul lifts his letter instead: the papyrus rolls up and shines like a blade of light. | SWORD OF THE SPIRIT |
+| **19b** ✅ | 1:00.6–1:01.8 (1.2s) | Spirit which | Paul lifts his letter instead: the papyrus rolls up and shines like a blade of light. | SWORD OF THE SPIRIT |
 | **19c** | 1:01.8–1:04.6 (2.8s) | is the Word of God. | HERO SHOT: Paul in full golden armour, scroll-sword raised, still chained to the amazed guard. Hold this frame. |  |
 | **20a** | 1:04.6–1:06.1 (1.5s) | And pray in the Spirit | Paul kneels; the golden armour softens into a warm glow around him. |  |
 | **20b** | 1:06.1–1:07.8 (1.7s) | on all occasions with | Paul praying at sunrise. |  |

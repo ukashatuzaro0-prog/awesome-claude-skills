@@ -13,7 +13,10 @@ Usage:
     python assemble.py ... --shotlist shotlist.md   # write the timed shot list and stop
 
 shots.json keys: ref, start, end, fix, end_card [big, small], end_hold, style,
-characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, type}]} ]
+characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, type}],
+                    image, zoom, focus} ]
+  image: use another shot's picture (e.g. "13a"), so one picture can serve several shots
+  zoom/focus: crop in (zoom 1.3) on part of the picture centred at focus [x, y] (0..1)
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
   fx type: flash | shake | glow | sparkle | flicker
 """
@@ -33,6 +36,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from animate import Animator  # noqa: E402
 from render import FONT_REF, FONT_WORD, STOPWORDS, display, find_phrase, make_cards, norm  # noqa: E402
 
 GOLD = (255, 200, 110)
@@ -69,6 +73,7 @@ def resolve(project, words):
             sh["t"] = max(0.0, passage[a]["s"] - LEAD)
         else:
             sh["t"] = 0.0
+        sh["k"] = k
         sh["fx_t"] = []
         for fx in sh.get("fx", []):
             a, _ = find_phrase(passage, fx["at"], k)
@@ -194,8 +199,9 @@ def placeholder(sh, w, h):
     return img
 
 
-def ken_burns(img, W, H, motion, p):
-    """p = 0..1 through the shot. Picture is OVER times the frame size."""
+def ken_burns(img, W, H, motion, p, base=1.0, focus=None):
+    """p = 0..1 through the shot. Picture is OVER times the frame size.
+    base > 1 crops in on part of the picture; focus = [x, y] (0..1) is the centre of that crop."""
     e = p * p * (3 - 2 * p)  # ease in-out
     z, px, py = 1.0, 0.0, 0.0  # z=1 shows the whole oversized picture
     if motion == "push":
@@ -212,9 +218,13 @@ def ken_burns(img, W, H, motion, p):
         z, py = 1.04, 0.8 - 1.6 * e
     else:
         z = 1.02
+    z *= base
     cw, ch = img.width / z, img.height / z
-    l = (img.width - cw) / 2 * (1 + px)
-    t = (img.height - ch) / 2 * (1 + py)
+    fx, fy = focus or (0.5, 0.5)
+    l = fx * img.width - cw / 2 + (img.width - cw) / 2 * px / max(1.0, base)
+    t = fy * img.height - ch / 2 + (img.height - ch) / 2 * py / max(1.0, base)
+    l = min(max(0.0, l), img.width - cw)
+    t = min(max(0.0, t), img.height - ch)
     return img.resize((W, H), Image.BILINEAR, box=(l, t, l + cw, t + ch))
 
 
@@ -232,6 +242,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--crf", type=int, default=21)
     ap.add_argument("--preview", type=float, default=0)
+    ap.add_argument("--range", nargs=2, type=float, default=None, help="render only from..to seconds")
     a = ap.parse_args()
 
     project = json.load(open(a.project))
@@ -251,12 +262,26 @@ def main():
     # pictures
     missing = []
     for sh in shots:
-        found = [p for p in glob.glob(os.path.join(a.images, sh["id"] + ".*")) if p.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))] if a.images else []
+        found = [p for p in glob.glob(os.path.join(a.images, sh.get("image", sh["id"]) + ".*")) if p.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))] if a.images else []
         if found:
             sh["img"] = cover(Image.open(found[0]).convert("RGB"), BW, BH)
         else:
             sh["img"] = cover(placeholder(sh, W, H), BW, BH)
             missing.append(sh["id"])
+
+    # animations, one animator per picture (shared by every shot that uses it)
+    animators = {}
+    for iid, specs in project.get("animations", {}).items():
+        users = [sh for sh in shots if sh.get("image", sh["id"]) == iid and sh["id"] not in missing]
+        if not users:
+            continue
+        k0 = users[0]["k"]
+        when = lambda ph, k0=k0: passage[find_phrase(passage, ph, k0)[0]]["s"]
+        animators[iid] = Animator(users[0]["img"], specs, BW, BH, when)
+    for sh in shots:
+        sh["anim"] = animators.get(sh.get("image", sh["id"]))
+    if animators:
+        print("animated pictures:", " ".join(animators))
     print(f"{len(shots)} shots, {len(shots) - len(missing)} pictures found" + (f", placeholders for: {' '.join(missing)}" if missing else ""))
 
     # captions: phrase cards in the top third
@@ -293,22 +318,25 @@ def main():
 
     tmp = tempfile.mkdtemp()
     clip = os.path.join(tmp, "a.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-t", f"{min(dur, end_card_at + 0.2):.3f}", "-i", a.audio,
-                    "-af", "afade=t=in:d=0.15,loudnorm=I=-14:TP=-2:LRA=11,apad", "-t", f"{dur:.3f}", "-ar", "48000", clip], check=True)
+    r0, r1 = (a.range if a.range else (0.0, dur))
+    r1 = min(r1, total)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0 + r0:.3f}", "-t", f"{max(0.1, min(r1, end_card_at + 0.2) - r0):.3f}", "-i", a.audio,
+                    "-af", "afade=t=in:d=0.15,loudnorm=I=-14:TP=-2:LRA=11,apad", "-t", f"{r1 - r0:.3f}", "-ar", "48000", clip], check=True)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                             "-i", clip, "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
 
     rng = random.Random(5)
-    for fno in range(int(dur * fps)):
+    for fno in range(int(r0 * fps), int(r1 * fps)):
         t = fno / fps
         n = max(i for i, sh in enumerate(shots) if sh["t"] <= t)
         sh = shots[n]
         p = (t - sh["t"]) / max(0.01, sh["end"] - sh["t"])
-        frame = ken_burns(sh["img"], W, H, sh.get("motion", "zoom_in"), p)
+        src = sh["anim"].frame(t) if sh["anim"] else sh["img"]
+        frame = ken_burns(src, W, H, sh.get("motion", "zoom_in"), p, sh.get("zoom", 1.0), sh.get("focus"))
         if sh.get("dissolve") and n > 0 and t - sh["t"] < 0.4:
             prev = shots[n - 1]
-            frame = Image.blend(ken_burns(prev["img"], W, H, prev.get("motion", "zoom_in"), 1.0), frame, (t - sh["t"]) / 0.4)
+            frame = Image.blend(ken_burns(prev["img"], W, H, prev.get("motion", "zoom_in"), 1.0, prev.get("zoom", 1.0), prev.get("focus")), frame, (t - sh["t"]) / 0.4)
         frame = frame.convert("RGBA")
 
         # effects on words
@@ -368,7 +396,7 @@ def main():
             frame = Image.blend(frame, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (total - 0.5)) / 0.5)
         enc.stdin.write(frame.convert("RGB").tobytes())
         if fno % fps == 0:
-            print(f"\r{t / dur * 100:5.1f}%", end="", file=sys.stderr, flush=True)
+            print(f"\r{(t - r0) / (r1 - r0) * 100:5.1f}%", end="", file=sys.stderr, flush=True)
     enc.stdin.close()
     enc.wait()
     print(f"\nWrote {a.out} ({fmt(dur)})")

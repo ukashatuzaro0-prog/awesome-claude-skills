@@ -44,14 +44,25 @@
     }
    ],
    "see": "Pull back: Paul writing at the table, chained to the sleepy guard. Lamp flares gold on \"power\".",
-   "prompt": "Medium shot of Paul sitting at a wooden table writing on papyrus with a reed pen, smiling, a chain from his right wrist to a sleepy young Roman soldier on the bench beside him, small clay oil lamp with a bright golden flame, night window behind."
+   "prompt": "Medium shot of Paul sitting at a wooden table writing on papyrus with a reed pen, smiling, a chain from his right wrist to a sleepy young Roman soldier on the bench beside him, small clay oil lamp with a bright golden flame, night window behind.",
+   "image": "03",
+   "zoom": 1.35,
+   "focus": [
+    0.3,
+    0.55
+   ]
   },
   {
    "id": "03",
    "at": "Put on the full armor",
    "motion": "zoom_in",
    "see": "Paul glances at the yawning guard; eyebrows lift, an idea sparkles.",
-   "prompt": "Close two-shot: Paul glancing sideways with raised eyebrows and a knowing smile at a yawning young Roman soldier in full armour straightening his iron helmet, chain between them, a small sparkle beside Paul's head, warm lamp light."
+   "prompt": "Close two-shot: Paul glancing sideways with raised eyebrows and a knowing smile at a yawning young Roman soldier in full armour straightening his iron helmet, chain between them, a small sparkle beside Paul's head, warm lamp light.",
+   "zoom": 1.12,
+   "focus": [
+    0.5,
+    0.45
+   ]
   },
   {
    "id": "04a",
@@ -189,7 +200,12 @@
     }
    ],
    "see": "Close-up: the guard's wide belt glows gold.",
-   "prompt": "Close-up of a Roman soldier's wide leather belt with metal plates and hanging straps glowing gold, red tunic, lamp-lit room."
+   "prompt": "Close-up of a Roman soldier's wide leather belt with metal plates and hanging straps glowing gold, red tunic, lamp-lit room.",
+   "zoom": 1.6,
+   "focus": [
+    0.7,
+    0.55
+   ]
   },
   {
    "id": "13b",
@@ -197,21 +213,33 @@
    "motion": "zoom_out",
    "label": "BELT OF TRUTH",
    "see": "A golden belt of light wraps Paul's waist; the buckle clicks shut.",
-   "prompt": "Paul looking down happily as a see-through golden belt made of light wraps around his waist over his off-white tunic, chain on his right wrist, lamp-lit room."
+   "prompt": "Paul looking down happily as a see-through golden belt made of light wraps around his waist over his off-white tunic, chain on his right wrist, lamp-lit room.",
+   "image": "13a",
+   "zoom": 1.25,
+   "focus": [
+    0.32,
+    0.5
+   ],
+   "fx": [
+    {
+     "at": "buckled",
+     "type": "flash"
+    }
+   ]
   },
   {
    "id": "14a",
    "at": "with the breastplate",
    "motion": "zoom_in",
    "label": "BREASTPLATE OF RIGHTEOUSNESS",
-   "fx": [
-    {
-     "at": "breastplate",
-     "type": "glow"
-    }
-   ],
+   "fx": [],
    "see": "The guard's iron breastplate glows.",
-   "prompt": "A young Roman soldier's iron plate breastplate glowing gold, the soldier looking down at it in surprise, lamp-lit room."
+   "prompt": "A young Roman soldier's iron plate breastplate glowing gold, the soldier looking down at it in surprise, lamp-lit room.",
+   "zoom": 1.6,
+   "focus": [
+    0.69,
+    0.5
+   ]
   },
   {
    "id": "14b",
@@ -219,7 +247,19 @@
    "motion": "zoom_in",
    "label": "BREASTPLATE OF RIGHTEOUSNESS",
    "see": "A golden breastplate of light settles on Paul; his hand on it, surprised and pleased.",
-   "prompt": "Paul with a see-through golden breastplate of light settling onto his chest, his hand on it, surprised happy face, golden belt already on, chain on his right wrist."
+   "prompt": "Paul with a see-through golden breastplate of light settling onto his chest, his hand on it, surprised happy face, golden belt already on, chain on his right wrist.",
+   "image": "14a",
+   "zoom": 1.25,
+   "focus": [
+    0.33,
+    0.45
+   ],
+   "fx": [
+    {
+     "at": "righteousness",
+     "type": "flash"
+    }
+   ]
   },
   {
    "id": "15a",
@@ -278,7 +318,12 @@
    "at": "which you can",
    "motion": "zoom_in",
    "see": "Cartoon flaming arrows fly in through the dark window; Paul raises his golden shield.",
-   "prompt": "Action shot in a lamp-lit room: cartoon flaming arrows flying in through a dark window toward Paul, who raises a glowing golden shield, child-friendly."
+   "prompt": "Action shot in a lamp-lit room: cartoon flaming arrows flying in through a dark window toward Paul, who raises a glowing golden shield, child-friendly.",
+   "zoom": 1.3,
+   "focus": [
+    0.72,
+    0.38
+   ]
   },
   {
    "id": "17b",
@@ -287,32 +332,40 @@
    "fx": [
     {
      "at": "flaming",
-     "type": "flash"
+     "type": "shake"
     }
    ],
    "see": "Arrows hit the shield and go out in little puffs of smoke.",
-   "prompt": "Cartoon flaming arrows hitting Paul's glowing golden shield and turning into little puffs of grey smoke, child-friendly."
+   "prompt": "Cartoon flaming arrows hitting Paul's glowing golden shield and turning into little puffs of grey smoke, child-friendly.",
+   "image": "17a",
+   "zoom": 1.25,
+   "focus": [
+    0.55,
+    0.42
+   ]
   },
   {
    "id": "17c",
    "at": "of the evil one",
    "motion": "zoom_out",
    "see": "The last arrow fizzles. Paul grins; the guard's jaw drops.",
-   "prompt": "Paul holding his golden shield with a cheeky grin, one last arrow fizzling into smoke, the young Roman soldier beside him with his jaw dropped."
+   "prompt": "Paul holding his golden shield with a cheeky grin, one last arrow fizzling into smoke, the young Roman soldier beside him with his jaw dropped.",
+   "image": "17a",
+   "zoom": 1.0
   },
   {
    "id": "18a",
    "at": "Take the helmet",
    "motion": "zoom_in",
    "label": "HELMET OF SALVATION",
-   "fx": [
-    {
-     "at": "helmet",
-     "type": "glow"
-    }
-   ],
+   "fx": [],
    "see": "The guard's helmet glows gold.",
-   "prompt": "Close-up of a young Roman soldier whose iron helmet with cheek guards glows gold, his eyes looking up at it."
+   "prompt": "Close-up of a young Roman soldier whose iron helmet with cheek guards glows gold, his eyes looking up at it.",
+   "zoom": 1.6,
+   "focus": [
+    0.69,
+    0.45
+   ]
   },
   {
    "id": "18b",
@@ -322,25 +375,32 @@
    "fx": [
     {
      "at": "salvation",
-     "type": "sparkle"
+     "type": "flash"
     }
    ],
    "see": "A golden helmet of light lowers onto Paul's bald head, tiny shine sparkle. Gentle laugh moment.",
-   "prompt": "Close-up: a see-through golden helmet of light lowering onto Paul's bald head, a tiny shine sparkle, Paul's eyes looking up at it with a smile."
+   "prompt": "Close-up: a see-through golden helmet of light lowering onto Paul's bald head, a tiny shine sparkle, Paul's eyes looking up at it with a smile.",
+   "image": "18a",
+   "zoom": 1.15,
+   "focus": [
+    0.32,
+    0.36
+   ]
   },
   {
    "id": "19a",
    "at": "the sword",
    "motion": "zoom_in",
    "label": "SWORD OF THE SPIRIT",
-   "fx": [
-    {
-     "at": "sword",
-     "type": "glow"
-    }
-   ],
+   "fx": [],
    "see": "The guard half-draws his short sword; it glows.",
-   "prompt": "A young Roman soldier half-drawing a short sword from his right hip, the blade glowing gold, lamp-lit room."
+   "prompt": "A young Roman soldier half-drawing a short sword from his right hip, the blade glowing gold, lamp-lit room.",
+   "image": "19b",
+   "zoom": 1.6,
+   "focus": [
+    0.22,
+    0.68
+   ]
   },
   {
    "id": "19b",
@@ -348,7 +408,12 @@
    "motion": "zoom_in",
    "label": "SWORD OF THE SPIRIT",
    "see": "Paul lifts his letter instead: the papyrus rolls up and shines like a blade of light.",
-   "prompt": "Paul lifting a rolled papyrus scroll that shines like a blade of golden light, chain on his right wrist, warm room."
+   "prompt": "Paul lifting a rolled papyrus scroll that shines like a blade of golden light, chain on his right wrist, warm room.",
+   "zoom": 1.35,
+   "focus": [
+    0.36,
+    0.3
+   ]
   },
   {
    "id": "19c",
@@ -361,7 +426,9 @@
     }
    ],
    "see": "HERO SHOT: Paul in full golden armour, scroll-sword raised, still chained to the amazed guard. Hold this frame.",
-   "prompt": "Hero shot: Paul wearing full see-through golden armour of light (belt, breastplate, sandals, shield, helmet), raising a rolled papyrus scroll that shines like a blade of light, still chained at the right wrist to an amazed young Roman soldier whose short sword glows, lamp-lit room."
+   "prompt": "Hero shot: Paul wearing full see-through golden armour of light (belt, breastplate, sandals, shield, helmet), raising a rolled papyrus scroll that shines like a blade of light, still chained at the right wrist to an amazed young Roman soldier whose short sword glows, lamp-lit room.",
+   "image": "19b",
+   "zoom": 1.0
   },
   {
    "id": "20a",
@@ -476,5 +543,319 @@
    "see": "Final shot: the guard quietly watching Paul with a soft smile, the chain catching the lamp light.",
    "prompt": "A young Roman soldier on a bench quietly watching Paul with a soft curious smile, Paul holding his sealed letter, the chain between them catching the lamp light."
   }
- ]
+ ],
+ "animations": {
+  "03": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.23,
+     0.61
+    ],
+    "r": [
+     0.07,
+     0.05
+    ],
+    "flare_at": "power",
+    "flare": 1.3
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.43,
+     0.34
+    ],
+    "r": [
+     0.05,
+     0.03
+    ],
+    "at": "armor",
+    "n": 4,
+    "size": 0.016,
+    "burst": 1.2
+   }
+  ],
+  "13a": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.13,
+     0.26
+    ],
+    "r": [
+     0.06,
+     0.04
+    ]
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.7,
+     0.59
+    ],
+    "r": [
+     0.12,
+     0.04
+    ],
+    "at": "belt",
+    "until": "buckled",
+    "peak": 0.7
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.33,
+     0.61
+    ],
+    "r": [
+     0.2,
+     0.07
+    ],
+    "at": "buckled",
+    "peak": 0.6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.33,
+     0.6
+    ],
+    "r": [
+     0.22,
+     0.08
+    ],
+    "at": "buckled",
+    "n": 12
+   }
+  ],
+  "14a": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.11,
+     0.21
+    ],
+    "r": [
+     0.06,
+     0.04
+    ]
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.73,
+     0.52
+    ],
+    "r": [
+     0.12,
+     0.08
+    ],
+    "at": "breastplate",
+    "until": "righteousness",
+    "peak": 0.6
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.31,
+     0.55
+    ],
+    "r": [
+     0.13,
+     0.09
+    ],
+    "at": "righteousness",
+    "peak": 0.6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.31,
+     0.52
+    ],
+    "r": [
+     0.18,
+     0.12
+    ],
+    "at": "righteousness",
+    "n": 12
+   }
+  ],
+  "17a": [
+   {
+    "type": "glow",
+    "pos": [
+     0.57,
+     0.42
+    ],
+    "r": [
+     0.12,
+     0.13
+    ],
+    "peak": 0.35
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.57,
+     0.42
+    ],
+    "r": [
+     0.12,
+     0.13
+    ],
+    "n": 6
+   },
+   {
+    "type": "arrows",
+    "from_box": [
+     1.02,
+     0.14,
+     1.1,
+     0.36
+    ],
+    "to": [
+     0.62,
+     0.38
+    ],
+    "hits": [
+     "which",
+     "extinguish",
+     "flaming",
+     "evil",
+     "one"
+    ]
+   }
+  ],
+  "18a": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.13,
+     0.505
+    ],
+    "r": [
+     0.05,
+     0.03
+    ]
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.7,
+     0.43
+    ],
+    "r": [
+     0.12,
+     0.08
+    ],
+    "at": "helmet",
+    "until": "salvation",
+    "peak": 0.6
+   },
+   {
+    "type": "float",
+    "box": [
+     0.08,
+     0.09,
+     0.49,
+     0.37
+    ],
+    "bob": 0.008,
+    "at": "salvation",
+    "move": [
+     0.0,
+     0.07
+    ],
+    "scale": 0.92,
+    "dur": 0.8
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.28,
+     0.33
+    ],
+    "r": [
+     0.17,
+     0.05
+    ],
+    "at": "salvation",
+    "n": 12,
+    "size": 0.016,
+    "burst": 1.0
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.28,
+     0.22
+    ],
+    "r": [
+     0.2,
+     0.14
+    ],
+    "n": 8
+   }
+  ],
+  "19b": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.92,
+     0.555
+    ],
+    "r": [
+     0.05,
+     0.035
+    ]
+   },
+   {
+    "type": "rays",
+    "pos": [
+     0.32,
+     0.18
+    ],
+    "n": 14,
+    "peak": 0.3
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.32,
+     0.2
+    ],
+    "r": [
+     0.08,
+     0.1
+    ],
+    "peak": 0.5
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.2,
+     0.72
+    ],
+    "r": [
+     0.12,
+     0.04
+    ],
+    "at": "sword",
+    "peak": 0.7
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.62,
+     0.55
+    ],
+    "r": [
+     0.3,
+     0.3
+    ],
+    "n": 14
+   }
+  ]
+ }
 }
