@@ -63,6 +63,9 @@ def resolve(project, words):
     speech_end = passage[-1]["e"]
     end_card_at = speech_end + 0.6
     total = end_card_at + project.get("end_hold", 3.0)
+    if project.get("outro"):
+        o = project["outro"]
+        total = end_card_at + o.get("fade", 5.0) + o.get("hold", 9.0)
 
     shots, k = [], 0
     for sh in project["shots"]:
@@ -177,6 +180,164 @@ def small_text_sprite(text, W):
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).text((w / 2, h / 2), text, font=f, fill=255, anchor="mm")
     return glow_sprite(mask, (0, 0, 0), W * 0.008, 3.0, core=(240, 230, 210))
+
+
+FONT_VERSE = "/usr/share/fonts/truetype/crosextra/Caladea-Italic.ttf"
+FONT_UI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+OUTRO_BG = (24, 22, 20)
+
+
+def ease(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def spaced_text(draw, xy, text, f, fill, gap):
+    """Draw letter-spaced text centred on xy."""
+    widths = [draw.textlength(c, font=f) for c in text]
+    total = sum(widths) + gap * (len(text) - 1)
+    x = xy[0] - total / 2
+    for c, w in zip(text, widths):
+        draw.text((x, xy[1]), c, font=f, fill=fill, anchor="lm")
+        x += w + gap
+
+
+def logo_sprite(path, width):
+    """The logo with its dark background keyed out, scaled to width."""
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im).astype(np.float32)
+    m = a.max(2) > 60
+    e = 24  # ignore any thin border line at the picture's edges
+    m[:e], m[-e:], m[:, :e], m[:, -e:] = False, False, False, False
+    ys, xs = np.where(m)
+    pad = 10
+    im = im.crop((max(0, xs.min() - pad), max(0, ys.min() - pad), xs.max() + pad, ys.max() + pad))
+    a = np.asarray(im).astype(np.float32)
+    alpha = np.clip((a.max(2) - 40) / 70, 0, 1)
+    rgba = np.dstack([np.clip(a, 0, 255), alpha * 255]).astype(np.uint8)
+    out = Image.fromarray(rgba, "RGBA")
+    h = int(out.height * width / out.width)
+    return out.resize((int(width), h), Image.LANCZOS)
+
+
+def cta_icon(draw, kind, cx, cy, r, col, lw):
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=lw)
+    s = r * 0.42
+    if kind == "follow":
+        draw.ellipse([cx - s * 0.75, cy - s * 1.05, cx + s * 0.35, cy - s * 0.0], outline=col, width=lw)
+        draw.arc([cx - s * 1.3, cy + s * 0.15, cx + s * 0.9, cy + s * 2.2], 200, 340, fill=col, width=lw)
+        draw.line([cx + s * 0.95, cy - s * 0.2, cx + s * 1.75, cy - s * 0.2], fill=col, width=lw)
+        draw.line([cx + s * 1.35, cy - s * 0.6, cx + s * 1.35, cy + s * 0.2], fill=col, width=lw)
+    elif kind == "share":
+        pts = [(cx - s * 1.2, cy + s * 0.1), (cx + s * 1.3, cy - s * 1.0), (cx + s * 0.2, cy + s * 1.2), (cx - s * 0.1, cy + s * 0.35)]
+        draw.line(pts + [pts[0]], fill=col, width=lw, joint="curve")
+        draw.line([pts[3], pts[1]], fill=col, width=lw)
+    else:  # save
+        pts = [(cx - s * 0.8, cy - s * 1.1), (cx + s * 0.8, cy - s * 1.1), (cx + s * 0.8, cy + s * 1.2), (cx, cy + s * 0.55), (cx - s * 0.8, cy + s * 1.2)]
+        draw.line(pts + [pts[0]], fill=col, width=lw, joint="curve")
+
+
+def outro_layers(o, base_dir, W, H):
+    """Sprites of the closing card: (sprite, x, y, delay)."""
+    layers = []
+    cream = (240, 230, 210, 255)
+    logo_path = os.path.join(base_dir, o["logo"]) if o.get("logo") else ""
+    y = H * 0.11
+    if logo_path and os.path.exists(logo_path):
+        lg = logo_sprite(logo_path, W * 0.5)
+        layers.append((lg, (W - lg.width) // 2, int(y), 0.0))
+        y += lg.height + H * 0.04
+    # verse
+    fv = font(FONT_VERSE, int(W * 0.062))
+    lines = textwrap.wrap("\u201c" + o["verse"] + "\u201d", 26)
+    lh = int(W * 0.08)
+    spr = Image.new("RGBA", (W, lh * len(lines) + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(spr)
+    for i, ln in enumerate(lines):
+        d.text((W / 2, lh * i + lh / 2), ln, font=fv, fill=cream, anchor="mm")
+    layers.append((spr, 0, int(y), 0.7))
+    y += spr.height + H * 0.012
+    if o.get("verse_ref"):
+        m = Image.new("L", (W, int(W * 0.08)), 0)
+        spaced_text(ImageDraw.Draw(m), (W / 2, m.height / 2), o["verse_ref"].upper(), font(FONT_UI, int(W * 0.034)), 255, W * 0.008)
+        layers.append((glow_sprite(m, GOLD, W * 0.006, 1.2, core=(255, 225, 160)), 0, int(y), 1.1))
+        y += m.height + H * 0.03
+    # divider
+    dv = Image.new("RGBA", (W, 6), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dv)
+    for i in range(int(W * 0.24)):
+        k = 1 - abs(i / (W * 0.12) - 1)
+        dd.point((W / 2 - W * 0.12 + i, 3), fill=GOLD + (int(220 * k),))
+    layers.append((dv, 0, int(y), 1.4))
+    y += H * 0.035
+    # message pointing to Jesus
+    if o.get("message"):
+        fm = font(FONT_UI, int(W * 0.04))
+        lines = textwrap.wrap(o["message"], 34)
+        lh = int(W * 0.058)
+        spr = Image.new("RGBA", (W, lh * len(lines) + 10), (0, 0, 0, 0))
+        d = ImageDraw.Draw(spr)
+        for i, ln in enumerate(lines):
+            d.text((W / 2, lh * i + lh / 2), ln, font=fm, fill=(225, 215, 195, 235), anchor="mm")
+        layers.append((spr, 0, int(y), 2.0))
+        y += spr.height + H * 0.05
+    # follow / share / save
+    if o.get("cta"):
+        items = o["cta"]
+        r = int(W * 0.055)
+        gapx = W * 0.25
+        spr = Image.new("RGBA", (W, int(r * 2 + W * 0.09)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(spr)
+        fl = font(FONT_UI, int(W * 0.03))
+        for i, label in enumerate(items):
+            cx = W / 2 + (i - (len(items) - 1) / 2) * gapx
+            cta_icon(d, label.lower(), cx, r + 4, r, GOLD + (255,), max(3, int(W * 0.0045)))
+            spaced_text(d, (cx, r * 2 + W * 0.05), label.upper(), fl, (240, 230, 210, 255), W * 0.006)
+        layers.append((spr, 0, int(y), 2.8))
+        y += spr.height + H * 0.012
+    if o.get("cta_small"):
+        fs = font(FONT_VERSE, int(W * 0.04))
+        spr = Image.new("RGBA", (W, int(W * 0.07)), (0, 0, 0, 0))
+        ImageDraw.Draw(spr).text((W / 2, spr.height / 2), o["cta_small"], font=fs, fill=(220, 205, 180, 220), anchor="mm")
+        layers.append((spr, 0, int(y), 3.3))
+    return layers
+
+
+def outro_background(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H * 0.25) / H) ** 2)
+    g = np.clip(1 - d / 0.55, 0, 1) ** 2
+    base = np.array(OUTRO_BG, np.float32)
+    warm = np.array([70, 50, 25], np.float32)
+    arr = base + g[..., None] * warm
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def pad_music(path, dur, start, sr=48000):
+    """A soft, warm chord bed (D - G - Bm - A) that swells in at start and fades out at the end."""
+    import wave
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    chords = [[146.83, 220.0, 293.66, 369.99], [196.0, 246.94, 293.66, 392.0], [123.47, 246.94, 293.66, 369.99], [110.0, 220.0, 277.18, 329.63]]
+    seg = 3.2
+    out = np.zeros((n, 2), np.float32)
+    for ci in range(int(dur / seg) + 2):
+        c = chords[ci % len(chords)]
+        a0 = ci * seg
+        env = np.clip((t - a0) / 1.4, 0, 1) * np.clip((a0 + seg + 1.4 - t) / 1.4, 0, 1)
+        env = np.sin(env * np.pi / 2) ** 2
+        for k, f in enumerate(c):
+            for det, ch in ((-0.6, 0), (0.6, 1)):
+                ph = random.Random(ci * 10 + k).random() * 6.28
+                out[:, ch] += env * (np.sin(2 * np.pi * (f + det) * t + ph) + 0.18 * np.sin(4 * np.pi * (f + det) * t)) / (k + 1.5)
+    out *= np.clip((t - start) / 2.5, 0, 1)[:, None] * np.clip((dur - t) / 2.0, 0, 1)[:, None]
+    peak = np.abs(out).max() or 1
+    out = out / peak * 0.16
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
 def cover(im, w, h):
@@ -314,6 +475,14 @@ def main():
         spaced = " ".join(small)
         ed.text((W / 2, H * 0.50), spaced, font=f, fill=255, anchor="mm")
     end_card = glow_sprite(end_mask, GOLD, W * 0.012, 1.8, core=(255, 236, 190))
+    outro = project.get("outro")
+    if outro:
+        speech_end = end_card_at - 0.6
+        fade_len = outro.get("fade", 5.0)
+        outro_at = end_card_at + fade_len
+        o_layers = outro_layers(outro, os.path.dirname(os.path.abspath(a.project)), W, H)
+        o_bg = outro_background(W, H)
+        dust = [(random.Random(i).random(), random.Random(i + 7).random(), random.Random(i + 13).uniform(0.5, 1.4)) for i in range(40)]
     sparkle_pts = [(random.Random(i).uniform(0.3, 0.7), random.Random(i + 99).uniform(0.38, 0.6)) for i in range(14)]
 
     tmp = tempfile.mkdtemp()
@@ -321,7 +490,14 @@ def main():
     r0, r1 = (a.range if a.range else (0.0, dur))
     r1 = min(r1, total)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0 + r0:.3f}", "-t", f"{max(0.1, min(r1, end_card_at + 0.2) - r0):.3f}", "-i", a.audio,
-                    "-af", "afade=t=in:d=0.15,loudnorm=I=-14:TP=-2:LRA=11,apad", "-t", f"{r1 - r0:.3f}", "-ar", "48000", clip], check=True)
+                    "-af", "afade=t=in:d=0.15,loudnorm=I=-14:TP=-2:LRA=11,apad", "-t", f"{r1 - r0:.3f}", "-ar", "48000", "-ac", "2", clip], check=True)
+    if outro and outro.get("music", True):
+        pad = os.path.join(tmp, "pad.wav")
+        pad_music(pad, total, end_card_at - 1.2)
+        mixed = os.path.join(tmp, "m.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clip, "-ss", f"{r0:.3f}", "-t", f"{r1 - r0:.3f}", "-i", pad,
+                        "-filter_complex", "[0][1]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.79:level=disabled", "-ar", "48000", mixed], check=True)
+        clip = mixed
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                             "-i", clip, "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
@@ -386,14 +562,44 @@ def main():
                 s = spr.copy()
                 s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
                 frame.alpha_composite(s, ((W - spr.width) // 2, int(H * 0.70)))
+        elif outro:
+            # the last picture slowly fades away, the title card glows over it, then the closing card
+            if t < outro_at:
+                dk = ease((t - speech_end - 0.3) / fade_len)
+                frame = Image.blend(frame, Image.new("RGBA", (W, H), OUTRO_BG + (255,)), dk)
+                q = ease((t - end_card_at) / 1.0) * (1 - ease((t - (outro_at - 1.2)) / 1.0))
+                if q > 0:
+                    e = end_card.copy()
+                    e.putalpha(e.getchannel("A").point(lambda v, q_=q: int(v * q_)))
+                    frame.alpha_composite(e)
+            else:
+                to = t - outro_at
+                frame = o_bg.copy()
+                dl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                dd = ImageDraw.Draw(dl)
+                for i, (dx0, dy0, sz) in enumerate(dust):
+                    yv = (dy0 - to * 0.018 * sz) % 1.0
+                    xv = dx0 + 0.01 * math.sin(to * 0.7 + i)
+                    al = (0.5 + 0.5 * math.sin(to * 1.3 + i * 1.7)) * ease(to / 1.5)
+                    rr = W * 0.0025 * sz
+                    dd.ellipse([xv * W - rr, yv * H - rr, xv * W + rr, yv * H + rr], fill=GOLD + (int(150 * al),))
+                frame.alpha_composite(dl)
+                for spr, x, y, delay in o_layers:
+                    q = ease((to - delay) / 0.9)
+                    if q <= 0:
+                        continue
+                    s = spr.copy()
+                    s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
+                    frame.alpha_composite(s, (x, int(y + (1 - q) * H * 0.012)))
         else:
             q = min(1.0, (t - end_card_at) / 0.6)
             frame = Image.blend(frame, Image.new("RGBA", (W, H), (0, 0, 0, 255)), 0.8 * q)
             e = end_card.copy()
             e.putalpha(e.getchannel("A").point(lambda v, q_=q: int(v * q_)))
             frame.alpha_composite(e)
-        if t > total - 0.5:
-            frame = Image.blend(frame, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (total - 0.5)) / 0.5)
+        if t > total - (0.9 if outro else 0.5):
+            fo = 0.9 if outro else 0.5
+            frame = Image.blend(frame, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (total - fo)) / fo)
         enc.stdin.write(frame.convert("RGB").tobytes())
         if fno % fps == 0:
             print(f"\r{(t - r0) / (r1 - r0) * 100:5.1f}%", end="", file=sys.stderr, flush=True)

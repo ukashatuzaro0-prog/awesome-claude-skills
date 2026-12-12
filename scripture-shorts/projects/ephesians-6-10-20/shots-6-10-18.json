@@ -1279,5 +1279,19 @@
     ]
    }
   ]
+ },
+ "outro": {
+  "fade": 5.5,
+  "hold": 9.0,
+  "logo": "../../assets/logo.jpg",
+  "verse": "Be strong in the Lord and in his mighty power.",
+  "verse_ref": "Ephesians 6:10",
+  "message": "Our strength is not our own. Jesus has already won the victory. Put your trust in Him today.",
+  "cta": [
+   "Follow",
+   "Share",
+   "Save"
+  ],
+  "cta_small": "for more of God's Word, scroll by scroll"
  }
 }

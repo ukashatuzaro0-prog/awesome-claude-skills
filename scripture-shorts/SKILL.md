@@ -71,6 +71,23 @@ Pictures are 1080×1920, named by shot id (`13a.png`). Captions sit in the top t
 clear of TikTok's buttons. Keep shots to 0.9 seconds or longer: move an `at` phrase to a natural pause if one is shorter.
 Passages follow the Bible's own section breaks, whatever the length; no "follow for part 2" prompts in this series.
 
+**Closing card (`outro`).** Add an `outro` block to the project and the ending changes:
+1. The last picture slowly fades away over `fade` seconds (at least 5), with the title card glowing over it.
+2. The closing card follows, on a dark warm background with drifting gold dust. In order, it shows:
+   - the channel logo (`assets/logo.jpg`, its dark background is keyed out)
+   - one verse from the passage and its reference
+   - a short line pointing to Jesus
+   - Follow · Share · Save icons, with a small line under them
+3. A soft chord bed fades in under the ending so it is never silent. Turn it off with `"music": false`.
+
+```json
+"outro": {"fade": 5.5, "hold": 9.0, "logo": "../../assets/logo.jpg",
+  "verse": "Be strong in the Lord and in his mighty power.", "verse_ref": "Ephesians 6:10",
+  "message": "Our strength is not our own. Jesus has already won the victory. Put your trust in Him today.",
+  "cta": ["Follow", "Share", "Save"], "cta_small": "for more of God's Word, scroll by scroll"}
+```
+Pick a verse heard in the video, and keep the message to about three short lines.
+
 ## Rights and originality (tell the user)
 - Modern translations are copyrighted (NIV: Biblica; ESV: Crossway; NLT: Tyndale). Their permission terms usually allow short quotations but not complete books, and a narrator's recording has its own copyright. The KJV, WEB and BSB translations are free to use.
 - Use your own images, AI images you generated, or public-domain paintings. Don't use thumbnails or footage from other channels, and don't copy another creator's watermark or exact look.
