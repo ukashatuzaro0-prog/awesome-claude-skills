@@ -1,0 +1,57 @@
+---
+name: scripture-shorts
+description: Turn narrated Bible audio (MP3/MP4 of a book or chapter) into vertical 9:16 short videos for TikTok, Reels and YouTube Shorts, with the verse reference at the top and big glowing words that appear in sync with the narration over an atmospheric background. Use when the user wants scripture/verse videos, "Bible shorts", kinetic text from a sermon or reading, or to make clips from audio Bible files (including files in a Google Drive folder).
+---
+
+# Scripture Shorts
+
+Makes a 1080×1920 video from a passage of narrated scripture:
+- the reference (e.g. *Ephesians 6:10-18*) at the top
+- the spoken words in large uppercase type with a glow, revealed word by word exactly when they are spoken, 1–4 words per card; small linking words ("the", "of") drawn smaller and never left on their own
+- a slow-zooming background: either a built-in dark sky / hill / cross scene with drifting embers, or the user's own images
+- audio cut from the source, faded, normalised to −14 LUFS (the level TikTok, Reels and Shorts expect)
+
+## Requirements
+
+```bash
+pip install faster-whisper pillow numpy   # ffmpeg must be on PATH
+```
+Fonts: Inter Display Black and Liberation Serif (paths at the top of `scripts/render.py`; change them if they're missing).
+Set `HF_HUB_DISABLE_XET=1` if the Whisper model download fails behind a proxy.
+
+## Workflow
+
+1. **Get the audio.** For a link-shared Google Drive file:
+   `curl -L -o book.mp3 "https://drive.usercontent.google.com/download?id=FILE_ID&export=download&confirm=t"`
+   (List the folder's file IDs with the Google Drive connector.)
+
+2. **Transcribe once per book** to word timestamps (re-use the JSON for every clip from that book):
+   ```bash
+   python scripts/transcribe.py book.mp3 book.json --model small.en
+   ```
+   `base.en` is about 4× faster; `small.en` mishears fewer words. A 20-minute book takes ~3 minutes on 4 CPU cores with `base.en`.
+
+3. **Pick a passage** of about 30–90 seconds: one thought, ideally a well-known passage. Find the exact first and last words in the JSON (the transcript can differ slightly from the printed Bible: missing commas, "armor" vs "armour").
+
+4. **Proof-read the passage text** printed from the JSON against the Bible translation being read. Every misheard word must be corrected with `--fix`, because it will be on screen in huge letters.
+
+5. **Render:**
+   ```bash
+   python scripts/render.py --audio book.mp3 --words book.json \
+     --start "Finally be strong" --end "all the Lord's people" \
+     --ref "Ephesians 6:10-18" --fix redness=readiness \
+     --theme ember --handle "@yourname" --out ephesians-6-10-18.mp4
+   ```
+   - `--theme ember|dawn|night`: crimson, gold or blue glow
+   - `--bg a.jpg b.jpg`: the user's own background images (cover-cropped, darkened, slow zoom, crossfaded)
+   - `--preview 10`: render just the first 10 seconds while adjusting the look
+   Rendering takes about 1 second per second of video.
+
+6. **Check it:** pull a contact sheet (`ffmpeg -i out.mp4 -vf "fps=1/6,scale=270:-1,tile=6x2" -frames:v 1 sheet.png`), then look at it for misspelled words and for text overlapping anything.
+
+## Rights and originality (tell the user)
+- Modern translations are copyrighted (NIV: Biblica; ESV: Crossway; NLT: Tyndale). Their permission terms usually allow short quotations but not complete books, and a narrator's recording has its own copyright. The KJV, WEB and BSB translations are free to use.
+- Use your own images, AI images you generated, or public-domain paintings. Don't use thumbnails or footage from other channels, and don't copy another creator's watermark or exact look.
+
+## Passage ideas
+Romans 8:28-39 · Romans 12:1-2 · Galatians 5:22-26 · Ephesians 2:8-10 · Ephesians 6:10-18 · Philippians 4:4-9 · 1 Thessalonians 5:16-24 · 2 Peter 1:3-8
