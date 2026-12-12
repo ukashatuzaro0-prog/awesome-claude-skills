@@ -17,6 +17,8 @@ Types and keys:
                                               cut an object out, let it bob, then move it on a word
   arrows   from_box [x0,y0,x1,y1], to [x,y], hits ["word", ...], [flight]
                                               flaming arrows that hit on each word and puff into smoke
+  grade    color [r,g,b], amount, [at, until]  colour the whole picture (sunrise, midday, night)
+  rise     pos, to, [n, speed, at]             golden lights drifting from pos towards to
 """
 import math
 import random
@@ -84,6 +86,9 @@ class Animator:
                     a, d = rng.uniform(0, 6.283), math.sqrt(rng.random())
                     sp["pts"].append((sp["pos"][0] + math.cos(a) * d * sp["r"][0], sp["pos"][1] + math.sin(a) * d * sp["r"][1],
                                       rng.uniform(0, 1), rng.uniform(0.6, 1.2)))
+            elif sp["type"] == "rise":
+                rng = random.Random(11)
+                sp["pts"] = [(rng.random(), rng.uniform(-1, 1), rng.uniform(0.6, 1.3)) for _ in range(sp.get("n", 24))]
             elif sp["type"] == "float":
                 sp.update(self._cut(sp["box"]))
             elif sp["type"] == "arrows":
@@ -168,6 +173,16 @@ class Animator:
                     yy, xx = np.ogrid[0:H, 0:W]
                     fall = np.exp(-(((xx - sp["pos"][0] * W) / (W * 0.6)) ** 2 + ((yy - sp["pos"][1] * H) / (H * 0.4)) ** 2))
                     arr += (np.asarray(L, np.float32) / 255 * fall * k)[..., None] * GOLD
+        for sp in self.fx:
+            if sp["type"] == "grade":
+                a, u = sp.get("at_t"), sp.get("until_t")
+                k = ease((t - a + 0.1) / 0.3) if a is not None else 1.0
+                if u is not None:
+                    k *= 1 - ease((t - u + 0.1) / 0.3)
+                k *= sp.get("amount", 0.4)
+                if k > 0.005:
+                    mul = 1 + k * (np.array(sp["color"], np.float32) / 128 - 1)
+                    arr *= mul
         img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(layer)
@@ -189,6 +204,20 @@ class Animator:
                 cx = sp["x0"] + sp["sprite"].width / 2 + dx
                 cy = sp["y0"] + sp["sprite"].height / 2 + dy + bob
                 img.alpha_composite(spr, (int(cx - spr.width / 2), int(cy - spr.height / 2)))
+            elif ty == "rise":
+                a = sp.get("at_t")
+                env = ease((t - a + 0.2) / 0.6) if a is not None else 1.0
+                if env <= 0:
+                    continue
+                (x0, y0), (x1, y1) = sp["pos"], sp["to"]
+                for ph, wob, sz in sp["pts"]:
+                    u = (t * sp.get("speed", 0.18) * sz + ph) % 1.0
+                    x = x0 + (x1 - x0) * u + math.sin(u * 9 + wob * 3) * 0.03 * wob
+                    y = y0 + (y1 - y0) * u + math.cos(u * 7 + wob) * 0.015
+                    al = math.sin(math.pi * u) * env
+                    r = W * 0.006 * sz * (1.2 - 0.5 * u)
+                    dr.ellipse([x * W - r * 2.2, y * H - r * 2.2, x * W + r * 2.2, y * H + r * 2.2], fill=(255, 200, 90, int(70 * al)))
+                    dr.ellipse([x * W - r, y * H - r, x * W + r, y * H + r], fill=(255, 240, 190, int(240 * al)))
             elif ty == "sparkles":
                 a = sp.get("at_t")
                 if a is not None and t < a - 0.05:
