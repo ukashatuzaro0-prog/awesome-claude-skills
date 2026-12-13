@@ -4,13 +4,13 @@ Total length 1:02.9. **16 pictures to make** for 22 shots (some shots reuse a pi
 
 **Style line (paste before every prompt):**
 
-> Chibi cartoon style, big heads and small bodies, clean bold outlines, expressive faces, bright warm colours, soft golden-hour or moonlit lighting, vertical 9:16 frame, characters in the middle third, plain ground in the bottom fifth, keep the top third simple (sky or wall) for captions, no text or letters in the image.
+> 3D animated movie style (like a modern family animated film): soft rounded characters with big expressive eyes, realistic soft lighting and gentle depth of field, warm golden-hour light by day and deep blue starry night with firelight, vertical 9:16 frame, characters in the middle third, plain ground in the bottom fifth, keep the top third simple (sky) for captions, no text or letters in the image. Match the look of the earlier clips exactly.
 
 **Characters (keep the same in every picture):**
 
-- **Eli:** Older brother, about 12. Thick curly black hair, warm brown skin, big brown eyes, GREEN knee-length tunic with a rope belt, brown sandals. The main character. Now a young shepherd: carries a wooden shepherd's staff.
-- **Sam:** Younger brother, about 8. Short straight black hair, warm brown skin, round face, gap-toothed smile, BLUE tunic, brown sandals.
-- **The shadow lion:** The same smoky purple-black shadow as before, now shaped like a big prowling lion with a wispy smoke mane and two small glowing red eyes. Scary-but-child-friendly: no teeth or blood, more sly than vicious.
+- **Eli:** Older brother, about 12, 3D animated. Thick curly black hair, warm brown skin, big brown eyes, olive-GREEN knee-length tunic with a rope belt, brown sandals, carries a wooden shepherd's crook. The main character.
+- **Sam:** Younger brother, about 8, 3D animated. Short straight black hair, warm brown skin, round face, BLUE-GREY tunic with a rope belt, brown sandals.
+- **The shadow lion:** A big black smoky lion with a wild wispy mane and glowing red eyes, made of dark smoke; sly and menacing but child-friendly (no blood). It dissolves into golden sparkles when resisted.
 - **The flock:** A small flock of fluffy white cartoon sheep and one tiny lamb with a black nose.
 - **God's light:** Warm golden light from above, soft rays and tiny sparkles. Same gold every time.
 - **The hills:** Rolling Judean hills with olive trees, a round low stone sheepfold, a small campfire at night, a big flat rock on the hilltop.
@@ -55,7 +55,7 @@ Upload the picture, paste the clip line before the prompt, and save the result a
 
 **Clip line (paste before every clip prompt):**
 
-> Animate this picture exactly as it is: same cartoon style, same characters and colours. Vertical 9:16. Gentle, simple motion, camera almost still. No speech, no text, no new characters.
+> Animate this picture exactly as it is: same 3D animated movie style, same characters and colours. Vertical 9:16. Gentle, simple motion, camera almost still. No speech, no text, no new characters.
 
 **01.mp4** (on screen 7s): The golden hand of light slowly lowers and hovers protectively over the kneeling boy; sparkles drift down; the sheep keep grazing; sunrise glows brighter.
 
