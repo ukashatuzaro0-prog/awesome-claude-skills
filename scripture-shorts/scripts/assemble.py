@@ -17,6 +17,7 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
                     image, zoom, focus} ]
   image: use another shot's picture (e.g. "13a"), so one picture can serve several shots
   zoom/focus: crop in (zoom 1.3) on part of the picture centred at focus [x, y] (0..1)
+  caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
   fx type: flash | shake | glow | sparkle | flicker
 """
@@ -667,7 +668,7 @@ def main():
                     s = spr if q >= 1 else spr.copy()
                     if q < 1:
                         s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
-                    frame.alpha_composite(s, (0, int(H * 0.20 - spr.height / 2 + (1 - q) * 16)))
+                    frame.alpha_composite(s, (0, int(H * sh.get("caption_y", 0.20) - spr.height / 2 + (1 - q) * 16)))
             if sh.get("text"):
                 spr = texts[sh["text"]]
                 frame.alpha_composite(spr, ((W - spr.width) // 2, int(H * 0.33)))
