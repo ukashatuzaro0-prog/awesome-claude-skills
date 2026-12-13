@@ -1,6 +1,6 @@
 # James 4:1-10 - Submit Yourselves to God: picture list
 
-Total length 1:38.5. **22 pictures to make** for 27 shots (some shots reuse a picture with a different crop). Make each one **1080×1920 (9:16)** and save it as `<picture>.png` or `.jpg` (e.g. `07.png`). The video zooms and pans slightly, so keep faces and hands a little in from the edges.
+Total length 1:38.5. **21 pictures to make** for 27 shots (some shots reuse a picture with a different crop). Make each one **1080×1920 (9:16)** and save it as `<picture>.png` or `.jpg` (e.g. `07.png`). The video zooms and pans slightly, so keep faces and hands a little in from the edges.
 
 **Style line (paste before every prompt):**
 
@@ -31,8 +31,6 @@ Total length 1:38.5. **22 pictures to make** for 27 shots (some shots reuse a pi
 **06** ✅: Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice.
 
 **07** ✅ *(also used for shot 08)*: Eli (12, green tunic) kneeling with hands together but one eye sneakily open, a big cartoon thought bubble above him filled with gold coins, honey cakes and toys.
-
-**09** ✅ *(also used for shot 12a)*: James (50, long dark-brown beard, tan robe, striped blue shawl) at a low wooden table writing a letter on a large papyrus sheet clearly visible on the table with a reed pen, looking up with serious, caring eyes, pen raised, oil lamp beside him, evening light through a window.
 
 **10** ✅: Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on.
 
@@ -84,8 +82,6 @@ Upload the picture, paste the clip line before the prompt, and save the result a
 
 **07.mp4** (on screen 8s): The boy prays with one eye peeking open and a cheeky smile; the thought bubble above him gently grows, the coins sparkle and the toy horse rocks.
 
-**09.mp4** (on screen 4s): James writes a few lines, then looks up with serious, caring eyes and raises his pen as if speaking to the viewer; the lamp flame flickers.
-
 **10.mp4** (on screen 5s): The boy walks arm in arm with the smoky shadow, laughing; the shadow dangles the glittering gold jewelry in front of him; its smoke wisps sway; the sun rays behind them fade a little.
 
 **11.mp4** (on screen 5s): The boy walks slowly down the dark path beside the shadow, glancing back at the bright golden path, where sparkles twinkle up the hill toward the glowing tree.
@@ -126,7 +122,7 @@ Upload the picture, paste the clip line before the prompt, and save the result a
 | **06** | 06 | 0:17.2–0:20.7 (3.5s) | You do not have because you do not ask God. | Eli alone, empty hands, looking down. Right above him a golden light waits, unnoticed. |  |
 | **07** | 07 | 0:20.7–0:25.3 (4.6s) | When you ask, you do not receive because you ask with wrong motives, | Eli praying with one eye open; a thought bubble full of treats and coins. | WRONG MOTIVES |
 | **08** | 07 | 0:25.3–0:28.8 (3.4s) | that you may spend what you get on your pleasures. | Zoom into the bubble: Eli on a throne of sweets, crown on, coins everywhere. |  |
-| **09** | 09 | 0:28.8–0:31.1 (2.4s) | You adulterous people. | James at his table looks up sharply, pen raised: a loving but serious warning. |  |
+| **09** | 09a | 0:28.8–0:31.1 (2.4s) | You adulterous people. | A worldly feast: a family laughing and toasting with cups around a low table of wine and grapes, living for pleasure. |  |
 | **10** | 10 | 0:31.1–0:35.7 (4.6s) | Don't you know that friendship with the world means enmity against God? | Eli walks off arm-in-arm with the smoky shadow, who dangles glittering trinkets; God's light fades behind them. |  |
 | **11** | 11 | 0:35.7–0:40.5 (4.8s) | Therefore anyone who chooses to be a friend of the world becomes an enemy of God. | A fork in the road: Eli on the dark path, the golden path empty behind him. |  |
 | **12a** | 09 | 0:40.5–0:42.5 (2.0s) | Or do you think Scripture says without reason | Close on James's papyrus: 'Scripture says...'; the lamp glows. |  |
