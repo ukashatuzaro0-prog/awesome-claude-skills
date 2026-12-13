@@ -1,0 +1,322 @@
+{
+ "title": "James 4:1-10 - Submit Yourselves to God",
+ "ref": "James 4:1-10",
+ "start": "What causes fights and quarrels",
+ "end": "he will lift you up",
+ "fix": {
+  "Then they come": "Don't they come",
+  "enemity": "enmity",
+  "which shows favor": "but shows favor",
+  "yourself then": "yourselves then",
+  "covet that you": "covet but you",
+  "double -minded": "double-minded",
+  "the friendship": "that friendship",
+  "You are adulterous": "You adulterous"
+ },
+ "end_card": [
+  "JAMES 4:1-10",
+  "SCROLL BY SCROLL"
+ ],
+ "style": "Chibi cartoon style, big heads and small bodies, clean bold outlines, expressive faces, bright warm colours, soft golden-hour lighting, vertical 9:16 frame, characters in the middle third, plain ground in the bottom fifth, keep the top third simple (sky or wall) for captions, no text or letters in the image.",
+ "characters": {
+  "Eli": "Older brother, about 12. Thick curly black hair, warm brown skin, big brown eyes, GREEN knee-length tunic with a rope belt, brown sandals. The main character.",
+  "Sam": "Younger brother, about 8. Short straight black hair, warm brown skin, round face, gap-toothed smile, BLUE tunic, brown sandals, carries a small clay pot he made himself.",
+  "James": "The writer, about 50. Long dark-brown beard with a little grey, kind but serious eyes, tan robe with a striped blue shawl, sits at a low wooden table with papyrus and a reed pen, oil lamp.",
+  "The shadow": "Temptation, drawn child-friendly: a tall thin smoky purple-black shape with two small glowing red eyes and long wispy fingers, a sly grin, no other features. It holds glittering trinkets.",
+  "The pomegranate": "One big shiny red pomegranate the brothers fight over. Same fruit in every shot.",
+  "God's light": "Warm golden light from above, soft rays and tiny sparkles. Same gold every time.",
+  "The village": "Small hillside village in ancient Judea: sandy stone houses with flat roofs, a market stall with fruit baskets, a stone well, olive trees, a path up a green hill."
+ },
+ "shots": [
+  {
+   "id": "01",
+   "at": null,
+   "motion": "push",
+   "see": "HOOK: Eli and Sam pull hard on the same pomegranate in the market, a fruit basket tipping over.",
+   "prompt": "Two brothers in an ancient Judean village market having a tug-of-war over one big shiny red pomegranate: Eli (12, green tunic, curly hair) scowling and pulling hard, Sam (8, blue tunic) pulling back with tears starting, a basket of fruit tipping over between them, oranges rolling, market stall behind.",
+   "text": "From James, brother of Jesus",
+   "fx": [
+    {
+     "at": "fights",
+     "type": "shake"
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "at": "Don't they come",
+   "motion": "zoom_in",
+   "see": "Close on Eli: eyes locked on the fruit, a small dark storm cloud swirling over his head.",
+   "prompt": "Close-up of Eli (12, green tunic, curly hair) gripping the red pomegranate, eyes narrowed and greedy, a small dark cartoon storm cloud with a tiny lightning bolt swirling right above his head, blurred market behind."
+  },
+  {
+   "id": "03",
+   "at": "You desire but do not have",
+   "motion": "pan_right",
+   "see": "Eli stares at a stall full of good things, pockets pulled out empty.",
+   "prompt": "Eli (12, green tunic) standing in front of a colourful market stall piled with fruit, honey cakes and toys, his tunic pockets pulled inside-out and empty, longing face, the stall keeper looking away."
+  },
+  {
+   "id": "04",
+   "at": "so you kill",
+   "motion": "tilt_up",
+   "see": "Sam's little clay pot lies smashed; Eli's angry shadow looms huge on the wall. (Gentle, no violence.)",
+   "prompt": "Sam (8, blue tunic) kneeling sadly over his small handmade clay pot lying broken in pieces on the dirt, while a huge angry shadow of his older brother stretches across the stone wall behind him, dramatic but child-friendly.",
+   "fx": [
+    {
+     "at": "kill",
+     "type": "flicker"
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "at": "so you quarrel",
+   "motion": "zoom_out",
+   "see": "Cartoon dust-cloud fight: arms, legs and the pomegranate sticking out; village kids watching.",
+   "prompt": "A comical cartoon dust cloud with arms, legs, sandals and one red pomegranate sticking out as two brothers scuffle, three village children watching wide-eyed, stone houses behind, child-friendly slapstick.",
+   "fx": [
+    {
+     "at": "fight",
+     "type": "shake"
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "at": "You do not have because",
+   "motion": "zoom_in",
+   "see": "Eli alone, empty hands, looking down. Right above him a golden light waits, unnoticed.",
+   "prompt": "Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice."
+  },
+  {
+   "id": "07",
+   "at": "When you ask",
+   "motion": "zoom_in",
+   "see": "Eli praying with one eye open; a thought bubble full of treats and coins.",
+   "prompt": "Eli (12, green tunic) kneeling with hands together but one eye sneakily open, a big cartoon thought bubble above him filled with gold coins, honey cakes and toys.",
+   "label": "WRONG MOTIVES"
+  },
+  {
+   "id": "08",
+   "at": "that you may spend",
+   "motion": "zoom_in",
+   "see": "Zoom into the bubble: Eli on a throne of sweets, crown on, coins everywhere.",
+   "prompt": "Inside a cartoon thought bubble: Eli (12, green tunic) sitting on a throne made of honey cakes and sweets, wearing a paper crown, gold coins piled around him, smug face.",
+   "image": "07"
+  },
+  {
+   "id": "09",
+   "at": "You adulterous people",
+   "motion": "zoom_in",
+   "see": "James at his table looks up sharply, pen raised: a loving but serious warning.",
+   "prompt": "James (50, long dark-brown beard, tan robe, striped blue shawl) at a low wooden table writing a letter on a large papyrus sheet clearly visible on the table with a reed pen, looking up with serious, caring eyes, pen raised, oil lamp beside him, evening light through a window.",
+   "fx": [
+    {
+     "at": "adulterous",
+     "type": "flash"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "at": "Don't you know",
+   "motion": "pan_left",
+   "see": "Eli walks off arm-in-arm with the smoky shadow, who dangles glittering trinkets; God's light fades behind them.",
+   "prompt": "Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on."
+  },
+  {
+   "id": "11",
+   "at": "Therefore anyone",
+   "motion": "tilt_up",
+   "see": "A fork in the road: Eli on the dark path, the golden path empty behind him.",
+   "prompt": "A path splitting in two on a hillside: one path dark and gloomy where Eli (12, green tunic) walks beside the smoky shadow, the other path bright golden and climbing toward a glowing hilltop, empty."
+  },
+  {
+   "id": "12a",
+   "at": "Or do you think",
+   "motion": "zoom_in",
+   "see": "Close on James's papyrus: 'Scripture says...'; the lamp glows.",
+   "prompt": "(same picture as 09)",
+   "image": "09",
+   "zoom": 1.6,
+   "focus": [
+    0.5,
+    0.62
+   ]
+  },
+  {
+   "id": "12",
+   "at": "that he jealously longs",
+   "motion": "zoom_in",
+   "see": "Inside Eli a small golden light still glows at his heart; gold sparkles reach toward it.",
+   "prompt": "Eli (12, green tunic) pausing on the dark path and looking down in surprise at a small warm golden light glowing at his chest, little gold sparkles drifting toward it from the sky."
+  },
+  {
+   "id": "13",
+   "at": "But he gives us more grace",
+   "motion": "zoom_out",
+   "see": "Golden light pours over the whole village; Eli looks up, amazed.",
+   "prompt": "Wide shot: warm golden light pouring down from the sky over a small hillside village of sandy stone houses, sparkles everywhere, Eli (12, green tunic) in the street looking up with his mouth open in amazement.",
+   "dissolve": true,
+   "label": "MORE GRACE"
+  },
+  {
+   "id": "14",
+   "at": "God opposes the proud",
+   "motion": "zoom_in",
+   "see": "Left side: Eli on a rock, chin up, arms crossed; the light passes over him.",
+   "prompt": "Split scene in one picture: on the left Eli (12, green tunic) standing on a big rock with his chin up and arms crossed, proud, the golden light passing over him; on the right Sam (8, blue tunic) kneeling humbly with the golden light falling warmly on him.",
+   "zoom": 1.5,
+   "focus": [
+    0.3,
+    0.5
+   ]
+  },
+  {
+   "id": "15",
+   "at": "but shows favor",
+   "motion": "zoom_in",
+   "see": "Same picture, right side: Sam kneeling, bathed in warm light.",
+   "prompt": "(same picture as 14)",
+   "image": "14",
+   "zoom": 1.5,
+   "focus": [
+    0.7,
+    0.5
+   ]
+  },
+  {
+   "id": "16",
+   "at": "Submit yourselves then to God",
+   "motion": "zoom_in",
+   "see": "Eli kneels, opens his hands, and lets the pomegranate roll away.",
+   "prompt": "Eli (12, green tunic) kneeling on the ground with his hands opened upward, letting the red pomegranate roll out of his hands, head bowed, soft golden light beginning to fall on him.",
+   "label": "SUBMIT TO GOD",
+   "dissolve": true
+  },
+  {
+   "id": "17",
+   "at": "Resist the devil",
+   "motion": "zoom_in",
+   "see": "Eli stands and holds up his hand: 'No!' The shadow recoils.",
+   "prompt": "Eli (12, green tunic) standing firm with one hand raised palm-out saying no, the tall smoky purple-black shadow with red eyes recoiling backward in shock, its glittering trinkets falling, golden light behind Eli.",
+   "label": "RESIST THE DEVIL",
+   "fx": [
+    {
+     "at": "Resist",
+     "type": "shake"
+    }
+   ],
+   "zoom": 1.3,
+   "focus": [
+    0.4,
+    0.5
+   ]
+  },
+  {
+   "id": "18",
+   "at": "he will flee from you",
+   "motion": "zoom_out",
+   "see": "Same picture: the shadow runs off and disappears in a puff.",
+   "prompt": "(same picture as 17)",
+   "image": "17",
+   "label": "RESIST THE DEVIL",
+   "fx": [
+    {
+     "at": "flee",
+     "type": "flash"
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "at": "Come near to God",
+   "motion": "tilt_up",
+   "see": "Eli walks up the golden path toward the light on the hilltop.",
+   "prompt": "Eli (12, green tunic) walking up a golden path on a green hill toward a bright warm light at the top, olive trees beside the path, sunrise sky.",
+   "label": "COME NEAR TO GOD"
+  },
+  {
+   "id": "20",
+   "at": "he will come near to you",
+   "motion": "zoom_in",
+   "see": "The light rushes down the hill to meet him, wrapping him like a hug.",
+   "prompt": "Golden light rushing down a hill path and wrapping around Eli (12, green tunic) like a warm hug, Eli's eyes closed with a peaceful smile, sparkles all around.",
+   "label": "COME NEAR TO GOD"
+  },
+  {
+   "id": "21",
+   "at": "Wash your hands",
+   "motion": "zoom_in",
+   "see": "Eli washes his hands at the stone well; water sparkles.",
+   "prompt": "Eli (12, green tunic) washing his hands in a stone basin by the village well, the water sparkling with tiny gold lights, morning light."
+  },
+  {
+   "id": "22",
+   "at": "purify your hearts",
+   "motion": "zoom_in",
+   "see": "Close on the water: his reflection was two faces (greedy and kind); now one clear face.",
+   "prompt": "Close-up of still water in a stone basin showing Eli's reflection, with a fading second greedy face beside the kind one, golden ripples washing it away, leaving one clear smiling reflection.",
+   "fx": [
+    {
+     "at": "purify",
+     "type": "glow"
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "at": "Grieve",
+   "motion": "zoom_in",
+   "see": "Eli sits by the broken clay pot, crying real tears, sorry.",
+   "prompt": "Eli (12, green tunic) sitting on the ground beside the broken pieces of his little brother's clay pot, crying real tears, deeply sorry, soft grey evening light.",
+   "dissolve": true
+  },
+  {
+   "id": "24",
+   "at": "Change your laughter",
+   "motion": "zoom_out",
+   "see": "Wider: the laughing shadow is gone; Eli alone at dusk, quiet and sorry.",
+   "prompt": "(same picture as 23)",
+   "image": "23"
+  },
+  {
+   "id": "25",
+   "at": "Humble yourselves",
+   "motion": "zoom_in",
+   "see": "Eli bows low before the Lord; golden light gathers over him.",
+   "prompt": "Eli (12, green tunic) kneeling with his forehead to the ground, humbly bowing, a column of warm golden light gathering gently above him, village at dawn.",
+   "label": "HUMBLE YOURSELVES",
+   "dissolve": true
+  },
+  {
+   "id": "26",
+   "at": "and he will lift you up",
+   "motion": "zoom_out",
+   "see": "HERO: Eli lifted to his feet in the light, hugging Sam, giving him the pomegranate; sunrise.",
+   "prompt": "Hero shot at sunrise: Eli (12, green tunic) standing tall in warm golden light, hugging his little brother Sam (8, blue tunic) and giving him the big red pomegranate, Sam beaming with a gap-toothed smile, the mended clay pot at their feet, village behind.",
+   "label": "HE WILL LIFT YOU UP",
+   "fx": [
+    {
+     "at": "lift",
+     "type": "flash"
+    }
+   ]
+  }
+ ],
+ "outro": {
+  "fade": 5.5,
+  "hold": 9.0,
+  "logo": "../../assets/logo.jpg",
+  "verse": "Come near to God and he will come near to you.",
+  "verse_ref": "James 4:8",
+  "message": "Jesus opened the way back to God. Humble yourself before Him today, and He will lift you up.",
+  "cta": [
+   "Follow",
+   "Share",
+   "Save"
+  ],
+  "cta_small": "for more of God's Word, scroll by scroll"
+ }
+}

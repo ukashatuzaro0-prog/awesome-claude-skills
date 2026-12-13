@@ -48,11 +48,33 @@ LEAD = 0.12  # cut this many seconds before the first word of a shot
 # ---------------------------------------------------------------- timing
 def resolve(project, words):
     """Turn the project's phrases into times (seconds from the start of the video)."""
-    fixes = {norm(k): v for k, v in project.get("fix", {}).items()}
     words = [dict(w) for w in words]
+    fixes = {norm(k): v for k, v in project.get("fix", {}).items() if " " not in k.strip()}
     for w in words:
         if norm(w["w"]) in fixes:
             w["w"] = fixes[norm(w["w"])] + re.search(r"[.,;:!?]*$", w["w"]).group()
+    # phrase fixes ("covet that you" -> "covet but you", "double -minded" -> "double-minded")
+    for k, v in project.get("fix", {}).items():
+        if " " not in k.strip():
+            continue
+        key, new = [norm(x) for x in k.split()], v.split()
+        i = 0
+        while i <= len(words) - len(key):
+            if [norm(w["w"]) for w in words[i : i + len(key)]] == key:
+                old = words[i : i + len(key)]
+                tail = re.search(r"[.,;:!?]*$", old[-1]["w"]).group()
+                s0, e0 = old[0]["s"], old[-1]["e"]
+                if len(new) == len(old):
+                    rep = [dict(o, w=n) for o, n in zip(old, new)]
+                else:
+                    step = (e0 - s0) / len(new)
+                    rep = [{"w": n, "s": s0 + j * step, "e": s0 + (j + 1) * step} for j, n in enumerate(new)]
+                if not re.search(r"[.,;:!?]$", rep[-1]["w"]):
+                    rep[-1]["w"] += tail
+                words[i : i + len(key)] = rep
+                i += len(new)
+            else:
+                i += 1
     i0, _ = find_phrase(words, project["start"])
     _, i1 = find_phrase(words, project["end"], i0)
     passage = words[i0 : i1 + 1]
@@ -94,22 +116,25 @@ def fmt(t):
 
 def write_shotlist(project, shots, total, path, images_dir):
     have = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(images_dir or "", "*"))}
+    pics = [sh for sh in shots if "image" not in sh]
     L = [f"# {project.get('title', project['ref'])}: picture list", "",
-         f"Total length {fmt(total)}. {len(shots)} pictures. Make each one **1080×1920 (9:16)** and save it as "
-         "`<shot>.png` or `.jpg` (e.g. `13a.png`). The video zooms and pans slightly, so keep faces and hands a little in from the edges.",
-         "To reuse a picture for another shot, save a copy under the other shot's name.", "",
+         f"Total length {fmt(total)}. **{len(pics)} pictures to make** for {len(shots)} shots (some shots reuse a picture with a "
+         "different crop). Make each one **1080×1920 (9:16)** and save it as `<picture>.png` or `.jpg` (e.g. `07.png`). "
+         "The video zooms and pans slightly, so keep faces and hands a little in from the edges.", "",
          "**Style line (paste before every prompt):**", "", f"> {project['style']}", "", "**Characters (keep the same in every picture):**", ""]
     for k, v in project.get("characters", {}).items():
         L.append(f"- **{k}:** {v}")
-    L += ["", "| Shot | Time | Words heard | What we see | On screen |", "|---|---|---|---|---|"]
+    L += ["", "## Pictures to make", ""]
+    for sh in pics:
+        done = " ✅" if sh["id"] in have else ""
+        used = [o["id"] for o in shots if o.get("image") == sh["id"]]
+        also = f" *(also used for shot {', '.join(used)})*" if used else ""
+        L += [f"**{sh['id']}**{done}{also}: {sh['prompt']}", ""]
+    L += ["## Timeline", "", "| Shot | Picture | Time | Words heard | What we see | On screen |", "|---|---|---|---|---|---|"]
     for sh in shots:
         extra = " · ".join(x for x in [sh.get("label", ""), sh.get("text", "")] if x)
-        done = " ✅" if sh["id"] in have else ""
-        L.append(f"| **{sh['id']}**{done} | {fmt(sh['t'])}–{fmt(sh['end'])} ({sh['end'] - sh['t']:.1f}s) | {sh['words']} | {sh['see']} | {extra} |")
-    L += ["", "## Prompts", ""]
-    for sh in shots:
-        L += [f"**{sh['id']}** ({fmt(sh['t'])}): {sh['prompt']}", ""]
-    open(path, "w").write("\n".join(L))
+        L.append(f"| **{sh['id']}** | {sh.get('image', sh['id'])} | {fmt(sh['t'])}–{fmt(sh['end'])} ({sh['end'] - sh['t']:.1f}s) | {sh['words']} | {sh['see']} | {extra} |")
+    open(path, "w").write("\n".join(L) + "\n")
 
 
 # ---------------------------------------------------------------- drawing
