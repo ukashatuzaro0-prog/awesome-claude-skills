@@ -222,7 +222,12 @@
    "prompt": "Eli (12, green tunic) kneeling on the ground with his hands opened upward, letting the red pomegranate roll out of his hands, head bowed, soft golden light beginning to fall on him.",
    "label": "SUBMIT TO GOD",
    "dissolve": true,
-   "clip": "The boy kneels, opens his hands and lets the pomegranate roll gently away; he bows his head; sparkles of golden light begin to fall around him."
+   "clip": "The boy kneels, opens his hands and lets the pomegranate roll gently away; he bows his head; sparkles of golden light begin to fall around him.",
+   "clip_src": {
+    "file": "story-kneel-hug.mp4",
+    "in": 4.2,
+    "out": 7.0
+   }
   },
   {
    "id": "17",
@@ -397,7 +402,12 @@
     "zoom": 1.0,
     "motion": "zoom_out"
    },
-   "clip": "The older brother hands the pomegranate to his little brother and hugs him; the little one laughs; sunrise rays and sparkles glow behind them."
+   "clip": "The older brother hands the pomegranate to his little brother and hugs him; the little one laughs; sunrise rays and sparkles glow behind them.",
+   "clip_src": {
+    "file": "story-kneel-hug.mp4",
+    "in": 7.3,
+    "out": 10.0
+   }
   }
  ],
  "outro": {

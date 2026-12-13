@@ -388,9 +388,10 @@ class Clip:
     on continuously from the first of them; if the shots last longer than the clip, it plays slower
     (down to half speed) and then holds its last frame."""
 
-    def __init__(self, path, BW, BH, fps, tmp):
+    def __init__(self, path, BW, BH, fps, tmp, t_in=None, t_out=None):
         self.dir = tempfile.mkdtemp(dir=tmp)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-vf",
+        cut = (["-ss", str(t_in)] if t_in is not None else []) + (["-to", str(t_out)] if t_out is not None else [])
+        subprocess.run(["ffmpeg", "-v", "error", "-y"] + cut + ["-i", path, "-an", "-vf",
                         f"fps={fps},scale={BW}:{BH}:force_original_aspect_ratio=increase,crop={BW}:{BH}",
                         "-q:v", "3", os.path.join(self.dir, "%05d.jpg")], check=True)
         self.n = len(glob.glob(os.path.join(self.dir, "*.jpg")))
@@ -522,6 +523,11 @@ def main():
         print("moving clips:", " ".join(sorted(clips)))
     for sh in shots:
         sh["clip"] = clips.get(sh.get("image", sh["id"]))
+        src = sh.get("clip_src")  # part of a longer clip: {"file": "story.mp4", "in": 4.2, "out": 7.0}
+        if src and a.images and os.path.exists(os.path.join(a.images, src["file"])):
+            sh["clip"] = Clip(os.path.join(a.images, src["file"]), BW, BH, fps, tmp, src.get("in"), src.get("out"))
+            sh["clip"].span(sh["t"], sh["end"])
+            print(f"shot {sh['id']}: clip {src['file']} {src.get('in', 0)}-{src.get('out', 'end')}s")
         if sh["clip"]:
             sh["motion"] = sh.get("clip_motion", "static")  # the clip has its own camera move
 
