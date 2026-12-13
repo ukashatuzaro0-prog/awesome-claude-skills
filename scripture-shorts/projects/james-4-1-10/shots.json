@@ -95,7 +95,12 @@
      "type": "shake"
     }
    ],
-   "clip": "The cartoon dust cloud bounces and rolls with arms, legs and the pomegranate popping in and out; the three children watching gasp and cover their mouths."
+   "clip": "The cartoon dust cloud bounces and rolls with arms, legs and the pomegranate popping in and out; the three children watching gasp and cover their mouths.",
+   "clip_src": {
+    "file": "05.mp4",
+    "in": 3.8,
+    "out": 7.0
+   }
   },
   {
    "id": "06",
