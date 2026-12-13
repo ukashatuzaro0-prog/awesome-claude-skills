@@ -15,6 +15,7 @@ Types and keys:
   rays     pos, [at, n, peak, spin]           slowly turning light rays from a point
   float    box [x0,y0,x1,y1], [bob, at, move [dx,dy], scale, dur]
                                               cut an object out, let it bob, then move it on a word
+                                              (fade: true makes it vanish as it moves)
   arrows   from_box [x0,y0,x1,y1], to [x,y], hits ["word", ...], [flight]
                                               flaming arrows that hit on each word and puff into smoke
   grade    color [r,g,b], amount, [at, until]  colour the whole picture (sunrise, midday, night)
@@ -200,7 +201,13 @@ class Animator:
                     bob *= 1 - p
                 spr = sp["sprite"]
                 if sc != 1.0:
-                    spr = spr.resize((int(spr.width * sc), int(spr.height * sc)), Image.LANCZOS)
+                    spr = spr.resize((max(1, int(spr.width * sc)), max(1, int(spr.height * sc))), Image.LANCZOS)
+                if sp.get("fade") and a is not None and t > a:
+                    k = 1 - ease((t - a) / sp.get("dur", 0.9))
+                    if k <= 0.01:
+                        continue
+                    spr = spr.copy()
+                    spr.putalpha(spr.getchannel("A").point(lambda v, k_=k: int(v * k_)))
                 cx = sp["x0"] + sp["sprite"].width / 2 + dx
                 cy = sp["y0"] + sp["sprite"].height / 2 + dy + bob
                 img.alpha_composite(spr, (int(cx - spr.width / 2), int(cy - spr.height / 2)))

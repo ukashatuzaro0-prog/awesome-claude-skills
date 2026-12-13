@@ -18,49 +18,49 @@ Total length 1:38.5. **22 pictures to make** for 27 shots (some shots reuse a pi
 
 ## Pictures to make
 
-**01**: Two brothers in an ancient Judean village market having a tug-of-war over one big shiny red pomegranate: Eli (12, green tunic, curly hair) scowling and pulling hard, Sam (8, blue tunic) pulling back with tears starting, a basket of fruit tipping over between them, oranges rolling, market stall behind.
+**01** ✅: Two brothers in an ancient Judean village market having a tug-of-war over one big shiny red pomegranate: Eli (12, green tunic, curly hair) scowling and pulling hard, Sam (8, blue tunic) pulling back with tears starting, a basket of fruit tipping over between them, oranges rolling, market stall behind.
 
-**02**: Close-up of Eli (12, green tunic, curly hair) gripping the red pomegranate, eyes narrowed and greedy, a small dark cartoon storm cloud with a tiny lightning bolt swirling right above his head, blurred market behind.
+**02** ✅: Close-up of Eli (12, green tunic, curly hair) gripping the red pomegranate, eyes narrowed and greedy, a small dark cartoon storm cloud with a tiny lightning bolt swirling right above his head, blurred market behind.
 
-**03**: Eli (12, green tunic) standing in front of a colourful market stall piled with fruit, honey cakes and toys, his tunic pockets pulled inside-out and empty, longing face, the stall keeper looking away.
+**03** ✅: Eli (12, green tunic) standing in front of a colourful market stall piled with fruit, honey cakes and toys, his tunic pockets pulled inside-out and empty, longing face, the stall keeper looking away.
 
-**04**: Sam (8, blue tunic) kneeling sadly over his small handmade clay pot lying broken in pieces on the dirt, while a huge angry shadow of his older brother stretches across the stone wall behind him, dramatic but child-friendly.
+**04** ✅: Sam (8, blue tunic) kneeling sadly over his small handmade clay pot lying broken in pieces on the dirt, while a huge angry shadow of his older brother stretches across the stone wall behind him, dramatic but child-friendly.
 
-**05**: A comical cartoon dust cloud with arms, legs, sandals and one red pomegranate sticking out as two brothers scuffle, three village children watching wide-eyed, stone houses behind, child-friendly slapstick.
+**05** ✅: A comical cartoon dust cloud with arms, legs, sandals and one red pomegranate sticking out as two brothers scuffle, three village children watching wide-eyed, stone houses behind, child-friendly slapstick.
 
-**06**: Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice.
+**06** ✅: Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice.
 
-**07** *(also used for shot 08)*: Eli (12, green tunic) kneeling with hands together but one eye sneakily open, a big cartoon thought bubble above him filled with gold coins, honey cakes and toys.
+**07** ✅ *(also used for shot 08)*: Eli (12, green tunic) kneeling with hands together but one eye sneakily open, a big cartoon thought bubble above him filled with gold coins, honey cakes and toys.
 
-**09** *(also used for shot 12a)*: James (50, long dark-brown beard, tan robe, striped blue shawl) at a low wooden table writing a letter on a large papyrus sheet clearly visible on the table with a reed pen, looking up with serious, caring eyes, pen raised, oil lamp beside him, evening light through a window.
+**09** ✅ *(also used for shot 12a)*: James (50, long dark-brown beard, tan robe, striped blue shawl) at a low wooden table writing a letter on a large papyrus sheet clearly visible on the table with a reed pen, looking up with serious, caring eyes, pen raised, oil lamp beside him, evening light through a window.
 
-**10**: Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on.
+**10** ✅: Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on.
 
-**11**: A path splitting in two on a hillside: one path dark and gloomy where Eli (12, green tunic) walks beside the smoky shadow, the other path bright golden and climbing toward a glowing hilltop, empty.
+**11** ✅: A path splitting in two on a hillside: one path dark and gloomy where Eli (12, green tunic) walks beside the smoky shadow, the other path bright golden and climbing toward a glowing hilltop, empty.
 
-**12**: Eli (12, green tunic) pausing on the dark path and looking down in surprise at a small warm golden light glowing at his chest, little gold sparkles drifting toward it from the sky.
+**12** ✅: Eli (12, green tunic) pausing on the dark path and looking down in surprise at a small warm golden light glowing at his chest, little gold sparkles drifting toward it from the sky.
 
-**13**: Wide shot: warm golden light pouring down from the sky over a small hillside village of sandy stone houses, sparkles everywhere, Eli (12, green tunic) in the street looking up with his mouth open in amazement.
+**13** ✅: Wide shot: warm golden light pouring down from the sky over a small hillside village of sandy stone houses, sparkles everywhere, Eli (12, green tunic) in the street looking up with his mouth open in amazement.
 
-**14** *(also used for shot 15)*: Split scene in one picture: on the left Eli (12, green tunic) standing on a big rock with his chin up and arms crossed, proud, the golden light passing over him; on the right Sam (8, blue tunic) kneeling humbly with the golden light falling warmly on him.
+**14** ✅ *(also used for shot 15)*: Split scene in one picture: on the left Eli (12, green tunic) standing on a big rock with his chin up and arms crossed, proud, the golden light passing over him; on the right Sam (8, blue tunic) kneeling humbly with the golden light falling warmly on him.
 
-**16**: Eli (12, green tunic) kneeling on the ground with his hands opened upward, letting the red pomegranate roll out of his hands, head bowed, soft golden light beginning to fall on him.
+**16** ✅: Eli (12, green tunic) kneeling on the ground with his hands opened upward, letting the red pomegranate roll out of his hands, head bowed, soft golden light beginning to fall on him.
 
-**17** *(also used for shot 18)*: Eli (12, green tunic) standing firm with one hand raised palm-out saying no, the tall smoky purple-black shadow with red eyes recoiling backward in shock, its glittering trinkets falling, golden light behind Eli.
+**17** ✅ *(also used for shot 18)*: Eli (12, green tunic) standing firm with one hand raised palm-out saying no, the tall smoky purple-black shadow with red eyes recoiling backward in shock, its glittering trinkets falling, golden light behind Eli.
 
-**19**: Eli (12, green tunic) walking up a golden path on a green hill toward a bright warm light at the top, olive trees beside the path, sunrise sky.
+**19** ✅: Eli (12, green tunic) walking up a golden path on a green hill toward a bright warm light at the top, olive trees beside the path, sunrise sky.
 
-**20**: Golden light rushing down a hill path and wrapping around Eli (12, green tunic) like a warm hug, Eli's eyes closed with a peaceful smile, sparkles all around.
+**20** ✅: Golden light rushing down a hill path and wrapping around Eli (12, green tunic) like a warm hug, Eli's eyes closed with a peaceful smile, sparkles all around.
 
-**21**: Eli (12, green tunic) washing his hands in a stone basin by the village well, the water sparkling with tiny gold lights, morning light.
+**21** ✅: Eli (12, green tunic) washing his hands in a stone basin by the village well, the water sparkling with tiny gold lights, morning light.
 
-**22**: Close-up of still water in a stone basin showing Eli's reflection, with a fading second greedy face beside the kind one, golden ripples washing it away, leaving one clear smiling reflection.
+**22** ✅: Close-up of still water in a stone basin showing Eli's reflection, with a fading second greedy face beside the kind one, golden ripples washing it away, leaving one clear smiling reflection.
 
-**23** *(also used for shot 24)*: Eli (12, green tunic) sitting on the ground beside the broken pieces of his little brother's clay pot, crying real tears, deeply sorry, soft grey evening light.
+**23** ✅ *(also used for shot 24)*: Eli (12, green tunic) sitting on the ground beside the broken pieces of his little brother's clay pot, crying real tears, deeply sorry, soft grey evening light.
 
-**25**: Eli (12, green tunic) kneeling with his forehead to the ground, humbly bowing, a column of warm golden light gathering gently above him, village at dawn.
+**25** ✅: Eli (12, green tunic) kneeling with his forehead to the ground, humbly bowing, a column of warm golden light gathering gently above him, village at dawn.
 
-**26**: Hero shot at sunrise: Eli (12, green tunic) standing tall in warm golden light, hugging his little brother Sam (8, blue tunic) and giving him the big red pomegranate, Sam beaming with a gap-toothed smile, the mended clay pot at their feet, village behind.
+**26** ✅: Hero shot at sunrise: Eli (12, green tunic) standing tall in warm golden light, hugging his little brother Sam (8, blue tunic) and giving him the big red pomegranate, Sam beaming with a gap-toothed smile, the mended clay pot at their feet, village behind.
 
 ## Timeline
 

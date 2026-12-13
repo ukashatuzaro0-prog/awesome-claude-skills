@@ -47,14 +47,24 @@
    "at": "Don't they come",
    "motion": "zoom_in",
    "see": "Close on Eli: eyes locked on the fruit, a small dark storm cloud swirling over his head.",
-   "prompt": "Close-up of Eli (12, green tunic, curly hair) gripping the red pomegranate, eyes narrowed and greedy, a small dark cartoon storm cloud with a tiny lightning bolt swirling right above his head, blurred market behind."
+   "prompt": "Close-up of Eli (12, green tunic, curly hair) gripping the red pomegranate, eyes narrowed and greedy, a small dark cartoon storm cloud with a tiny lightning bolt swirling right above his head, blurred market behind.",
+   "zoom": 1.1,
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "03",
    "at": "You desire but do not have",
    "motion": "pan_right",
    "see": "Eli stares at a stall full of good things, pockets pulled out empty.",
-   "prompt": "Eli (12, green tunic) standing in front of a colourful market stall piled with fruit, honey cakes and toys, his tunic pockets pulled inside-out and empty, longing face, the stall keeper looking away."
+   "prompt": "Eli (12, green tunic) standing in front of a colourful market stall piled with fruit, honey cakes and toys, his tunic pockets pulled inside-out and empty, longing face, the stall keeper looking away.",
+   "zoom": 1.1,
+   "focus": [
+    0.5,
+    0.55
+   ]
   },
   {
    "id": "04",
@@ -103,7 +113,12 @@
    "motion": "zoom_in",
    "see": "Zoom into the bubble: Eli on a throne of sweets, crown on, coins everywhere.",
    "prompt": "Inside a cartoon thought bubble: Eli (12, green tunic) sitting on a throne made of honey cakes and sweets, wearing a paper crown, gold coins piled around him, smug face.",
-   "image": "07"
+   "image": "07",
+   "zoom": 1.8,
+   "focus": [
+    0.6,
+    0.3
+   ]
   },
   {
    "id": "09",
@@ -139,10 +154,10 @@
    "see": "Close on James's papyrus: 'Scripture says...'; the lamp glows.",
    "prompt": "(same picture as 09)",
    "image": "09",
-   "zoom": 1.6,
+   "zoom": 1.7,
    "focus": [
-    0.5,
-    0.62
+    0.42,
+    0.72
    ]
   },
   {
@@ -169,8 +184,8 @@
    "prompt": "Split scene in one picture: on the left Eli (12, green tunic) standing on a big rock with his chin up and arms crossed, proud, the golden light passing over him; on the right Sam (8, blue tunic) kneeling humbly with the golden light falling warmly on him.",
    "zoom": 1.5,
    "focus": [
-    0.3,
-    0.5
+    0.28,
+    0.55
    ]
   },
   {
@@ -182,8 +197,8 @@
    "image": "14",
    "zoom": 1.5,
    "focus": [
-    0.7,
-    0.5
+    0.72,
+    0.6
    ]
   },
   {
@@ -210,8 +225,8 @@
    ],
    "zoom": 1.3,
    "focus": [
-    0.4,
-    0.5
+    0.45,
+    0.55
    ]
   },
   {
@@ -227,7 +242,8 @@
      "at": "flee",
      "type": "flash"
     }
-   ]
+   ],
+   "zoom": 1.0
   },
   {
    "id": "19",
@@ -243,14 +259,31 @@
    "motion": "zoom_in",
    "see": "The light rushes down the hill to meet him, wrapping him like a hug.",
    "prompt": "Golden light rushing down a hill path and wrapping around Eli (12, green tunic) like a warm hug, Eli's eyes closed with a peaceful smile, sparkles all around.",
-   "label": "COME NEAR TO GOD"
+   "label": "COME NEAR TO GOD",
+   "standin": {
+    "image": "19",
+    "zoom": 1.6,
+    "focus": [
+     0.5,
+     0.55
+    ],
+    "motion": "zoom_in"
+   }
   },
   {
    "id": "21",
    "at": "Wash your hands",
    "motion": "zoom_in",
    "see": "Eli washes his hands at the stone well; water sparkles.",
-   "prompt": "Eli (12, green tunic) washing his hands in a stone basin by the village well, the water sparkling with tiny gold lights, morning light."
+   "prompt": "Eli (12, green tunic) washing his hands in a stone basin by the village well, the water sparkling with tiny gold lights, morning light.",
+   "standin": {
+    "image": "06",
+    "zoom": 1.7,
+    "focus": [
+     0.5,
+     0.62
+    ]
+   }
   },
   {
    "id": "22",
@@ -263,7 +296,16 @@
      "at": "purify",
      "type": "glow"
     }
-   ]
+   ],
+   "standin": {
+    "image": "12",
+    "zoom": 1.5,
+    "focus": [
+     0.5,
+     0.52
+    ]
+   },
+   "zoom": 1.0
   },
   {
    "id": "23",
@@ -271,7 +313,15 @@
    "motion": "zoom_in",
    "see": "Eli sits by the broken clay pot, crying real tears, sorry.",
    "prompt": "Eli (12, green tunic) sitting on the ground beside the broken pieces of his little brother's clay pot, crying real tears, deeply sorry, soft grey evening light.",
-   "dissolve": true
+   "dissolve": true,
+   "standin": {
+    "image": "06",
+    "zoom": 1.3,
+    "focus": [
+     0.5,
+     0.45
+    ]
+   }
   },
   {
    "id": "24",
@@ -279,7 +329,17 @@
    "motion": "zoom_out",
    "see": "Wider: the laughing shadow is gone; Eli alone at dusk, quiet and sorry.",
    "prompt": "(same picture as 23)",
-   "image": "23"
+   "image": "23",
+   "standin": {
+    "image": "04",
+    "zoom": 1.0,
+    "motion": "zoom_out"
+   },
+   "zoom": 1.15,
+   "focus": [
+    0.45,
+    0.6
+   ]
   },
   {
    "id": "25",
@@ -288,7 +348,15 @@
    "see": "Eli bows low before the Lord; golden light gathers over him.",
    "prompt": "Eli (12, green tunic) kneeling with his forehead to the ground, humbly bowing, a column of warm golden light gathering gently above him, village at dawn.",
    "label": "HUMBLE YOURSELVES",
-   "dissolve": true
+   "dissolve": true,
+   "standin": {
+    "image": "16",
+    "zoom": 1.25,
+    "focus": [
+     0.45,
+     0.55
+    ]
+   }
   },
   {
    "id": "26",
@@ -302,7 +370,12 @@
      "at": "lift",
      "type": "flash"
     }
-   ]
+   ],
+   "standin": {
+    "image": "13",
+    "zoom": 1.0,
+    "motion": "zoom_out"
+   }
   }
  ],
  "outro": {
@@ -318,5 +391,615 @@
    "Save"
   ],
   "cta_small": "for more of God's Word, scroll by scroll"
+ },
+ "animations": {
+  "01": [
+   {
+    "type": "glow",
+    "pos": [
+     0.5,
+     0.6
+    ],
+    "r": [
+     0.08,
+     0.05
+    ],
+    "peak": 0.25
+   }
+  ],
+  "02": [
+   {
+    "type": "glow",
+    "pos": [
+     0.73,
+     0.25
+    ],
+    "r": [
+     0.09,
+     0.05
+    ],
+    "at": "battle",
+    "peak": 0.6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.73,
+     0.29
+    ],
+    "r": [
+     0.03,
+     0.02
+    ],
+    "at": "battle",
+    "n": 3,
+    "size": 0.014,
+    "burst": 1.0
+   }
+  ],
+  "06": [
+   {
+    "type": "rays",
+    "pos": [
+     0.5,
+     -0.02
+    ],
+    "n": 10,
+    "peak": 0.25
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.55,
+     0.3
+    ],
+    "r": [
+     0.12,
+     0.1
+    ],
+    "n": 6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.5,
+     0.65
+    ],
+    "r": [
+     0.12,
+     0.05
+    ],
+    "at": "Wash",
+    "n": 10,
+    "burst": 1.0
+   },
+   {
+    "type": "grade",
+    "color": [
+     110,
+     115,
+     140
+    ],
+    "amount": 0.4,
+    "at": "Grieve"
+   }
+  ],
+  "07": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.55,
+     0.3
+    ],
+    "r": [
+     0.13,
+     0.06
+    ],
+    "at": "spend",
+    "n": 8,
+    "burst": 1.0
+   }
+  ],
+  "09": [
+   {
+    "type": "lamp",
+    "pos": [
+     0.83,
+     0.705
+    ],
+    "r": [
+     0.045,
+     0.03
+    ]
+   }
+  ],
+  "10": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.38,
+     0.57
+    ],
+    "r": [
+     0.05,
+     0.04
+    ],
+    "n": 6
+   },
+   {
+    "type": "rays",
+    "pos": [
+     0.05,
+     -0.02
+    ],
+    "n": 8,
+    "peak": 0.2
+   }
+  ],
+  "11": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.68,
+     0.55
+    ],
+    "r": [
+     0.15,
+     0.22
+    ],
+    "n": 10
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.75,
+     0.27
+    ],
+    "r": [
+     0.15,
+     0.08
+    ],
+    "peak": 0.3
+   }
+  ],
+  "12": [
+   {
+    "type": "glow",
+    "pos": [
+     0.48,
+     0.56
+    ],
+    "r": [
+     0.09,
+     0.06
+    ],
+    "peak": 0.6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.55,
+     0.3
+    ],
+    "r": [
+     0.15,
+     0.2
+    ],
+    "n": 8
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.48,
+     0.56
+    ],
+    "r": [
+     0.2,
+     0.14
+    ],
+    "at": "purify",
+    "peak": 0.6
+   }
+  ],
+  "13": [
+   {
+    "type": "rays",
+    "pos": [
+     0.5,
+     -0.02
+    ],
+    "n": 16,
+    "peak": 0.35
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.5,
+     0.35
+    ],
+    "r": [
+     0.4,
+     0.25
+    ],
+    "at": "grace",
+    "n": 16,
+    "burst": 1.0
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.6,
+     0.6
+    ],
+    "r": [
+     0.22,
+     0.2
+    ],
+    "at": "lift",
+    "peak": 0.5
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.6,
+     0.55
+    ],
+    "r": [
+     0.25,
+     0.25
+    ],
+    "at": "lift",
+    "n": 14,
+    "burst": 1.2
+   }
+  ],
+  "14": [
+   {
+    "type": "rays",
+    "pos": [
+     0.5,
+     -0.02
+    ],
+    "n": 10,
+    "peak": 0.2
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.72,
+     0.62
+    ],
+    "r": [
+     0.16,
+     0.12
+    ],
+    "at": "humble",
+    "peak": 0.5
+   }
+  ],
+  "16": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.45,
+     0.45
+    ],
+    "r": [
+     0.3,
+     0.2
+    ],
+    "n": 10
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.45,
+     0.5
+    ],
+    "r": [
+     0.25,
+     0.2
+    ],
+    "at": "Submit",
+    "peak": 0.4
+   }
+  ],
+  "17": [
+   {
+    "type": "rays",
+    "pos": [
+     0.15,
+     -0.02
+    ],
+    "n": 10,
+    "peak": 0.3
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.46,
+     0.5
+    ],
+    "r": [
+     0.05,
+     0.04
+    ],
+    "at": "Resist",
+    "n": 6,
+    "size": 0.016,
+    "burst": 1.2
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.78,
+     0.55
+    ],
+    "r": [
+     0.22,
+     0.3
+    ],
+    "at": "flee",
+    "peak": 1.3
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.78,
+     0.5
+    ],
+    "r": [
+     0.2,
+     0.25
+    ],
+    "at": "flee",
+    "n": 14,
+    "size": 0.018,
+    "burst": 1.2
+   }
+  ],
+  "19": [
+   {
+    "type": "rays",
+    "pos": [
+     0.72,
+     0.3
+    ],
+    "n": 12,
+    "peak": 0.3
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.72,
+     0.3
+    ],
+    "r": [
+     0.15,
+     0.1
+    ],
+    "peak": 0.4
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.45,
+     0.6
+    ],
+    "r": [
+     0.22,
+     0.22
+    ],
+    "at": "near to you",
+    "peak": 0.6
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.45,
+     0.55
+    ],
+    "r": [
+     0.25,
+     0.25
+    ],
+    "at": "near to you",
+    "n": 12,
+    "burst": 1.0
+   }
+  ],
+  "20": [
+   {
+    "type": "rays",
+    "pos": [
+     0.85,
+     -0.02
+    ],
+    "n": 10,
+    "peak": 0.25
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.45,
+     0.5
+    ],
+    "r": [
+     0.3,
+     0.3
+    ],
+    "n": 12
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.45,
+     0.5
+    ],
+    "r": [
+     0.18,
+     0.12
+    ],
+    "at": "near to you",
+    "peak": 0.5
+   }
+  ],
+  "21": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.42,
+     0.6
+    ],
+    "r": [
+     0.1,
+     0.04
+    ],
+    "n": 8
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.38,
+     0.56
+    ],
+    "r": [
+     0.08,
+     0.05
+    ],
+    "at": "Wash",
+    "n": 8,
+    "size": 0.014,
+    "burst": 1.0
+   }
+  ],
+  "22": [
+   {
+    "type": "sparkles",
+    "pos": [
+     0.5,
+     0.7
+    ],
+    "r": [
+     0.3,
+     0.1
+    ],
+    "n": 10
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.4,
+     0.68
+    ],
+    "r": [
+     0.18,
+     0.1
+    ],
+    "at": "purify",
+    "peak": 0.4
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.72,
+     0.68
+    ],
+    "r": [
+     0.16,
+     0.13
+    ],
+    "at": "purify",
+    "peak": 1.2
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.72,
+     0.66
+    ],
+    "r": [
+     0.14,
+     0.1
+    ],
+    "at": "purify",
+    "n": 10,
+    "burst": 1.0
+   }
+  ],
+  "25": [
+   {
+    "type": "rays",
+    "pos": [
+     0.5,
+     -0.02
+    ],
+    "n": 12,
+    "peak": 0.3
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.45,
+     0.72
+    ],
+    "r": [
+     0.3,
+     0.1
+    ],
+    "at": "Lord",
+    "peak": 0.4
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.5,
+     0.4
+    ],
+    "r": [
+     0.2,
+     0.25
+    ],
+    "n": 10
+   }
+  ],
+  "26": [
+   {
+    "type": "rays",
+    "pos": [
+     0.5,
+     0.35
+    ],
+    "n": 14,
+    "peak": 0.3
+   },
+   {
+    "type": "sparkles",
+    "pos": [
+     0.5,
+     0.55
+    ],
+    "r": [
+     0.38,
+     0.3
+    ],
+    "at": "lift",
+    "n": 16,
+    "burst": 1.2
+   },
+   {
+    "type": "glow",
+    "pos": [
+     0.53,
+     0.68
+    ],
+    "r": [
+     0.12,
+     0.08
+    ],
+    "at": "lift",
+    "peak": 0.4
+   }
+  ]
  }
 }

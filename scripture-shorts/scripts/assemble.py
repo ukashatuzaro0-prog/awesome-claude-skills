@@ -445,6 +445,17 @@ def main():
     dur = min(total, a.preview) if a.preview else total
     BW, BH = int(W * OVER), int(H * OVER)
 
+    # stand-ins: a shot whose own picture is not made yet borrows another picture
+    for sh in shots:
+        si = sh.get("standin")
+        own = glob.glob(os.path.join(a.images, sh.get("image", sh["id"]) + ".*")) if a.images else []
+        if si and not own:
+            sh["image"] = si["image"]
+            for k in ("zoom", "focus", "motion"):
+                if k in si:
+                    sh[k] = si[k]
+            print(f"shot {sh['id']}: stand-in picture {si['image']}")
+
     # pictures
     missing = []
     for sh in shots:
