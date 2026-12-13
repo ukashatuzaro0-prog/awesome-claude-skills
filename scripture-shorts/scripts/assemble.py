@@ -522,6 +522,8 @@ def main():
         print("moving clips:", " ".join(sorted(clips)))
     for sh in shots:
         sh["clip"] = clips.get(sh.get("image", sh["id"]))
+        if sh["clip"]:
+            sh["motion"] = sh.get("clip_motion", "static")  # the clip has its own camera move
 
     # pictures
     missing = []
