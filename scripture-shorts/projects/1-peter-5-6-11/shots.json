@@ -43,7 +43,12 @@
    "motion": "pan_right",
    "see": "Eli bent double under a huge sack of dark heavy stones: his worries.",
    "prompt": "Eli (12, green tunic) bent over, struggling to carry a huge heavy sack bulging with dark grey stones on his back, sweating and worried, on a dusty hill path.",
-   "clip": "The boy staggers forward under the heavy sack of stones, knees wobbling, wiping his brow; a stone drops out and thuds on the path."
+   "clip": "The boy staggers forward under the heavy sack of stones, knees wobbling, wiping his brow; a stone drops out and thuds on the path.",
+   "clip_src": {
+    "file": "clip-cast.mp4",
+    "in": 1.2,
+    "out": 2.3
+   }
   },
   {
    "id": "03b",
@@ -58,7 +63,12 @@
      "at": "anxiety",
      "type": "flash"
     }
-   ]
+   ],
+   "clip_src": {
+    "file": "clip-cast.mp4",
+    "in": 2.3,
+    "out": 4.0
+   }
   },
   {
    "id": "04",
@@ -77,7 +87,12 @@
    "see": "Night at the sheepfold: Eli and Sam keep watch by a small fire, staff in hand, eyes wide.",
    "prompt": "Night on the hills: Eli (12, green tunic, holding his staff) and Sam (8, blue tunic, wrapped in a blanket) sitting by a small campfire beside a round stone sheepfold full of sleeping sheep, Eli watching the dark with wide alert eyes, moon and stars above.",
    "clip": "The campfire crackles and flickers; the boy looks left and right into the dark, alert; the younger brother yawns; stars twinkle.",
-   "dissolve": true
+   "dissolve": true,
+   "clip_src": {
+    "file": "clip-lion.mp4",
+    "in": 7.2,
+    "out": 10.0
+   }
   },
   {
    "id": "06",
@@ -85,7 +100,12 @@
    "motion": "pan_left",
    "see": "The shadow lion slinks around the outside of the sheepfold wall in the moonlight.",
    "prompt": "Moonlit night: a big smoky purple-black shadow lion with a wispy smoke mane and small glowing red eyes slinking low around the outside of a round stone sheepfold, sleeping sheep inside, child-friendly, eerie.",
-   "clip": "The shadow lion prowls slowly along the stone wall, smoke trailing from its mane, red eyes glancing at the sheep."
+   "clip": "The shadow lion prowls slowly along the stone wall, smoke trailing from its mane, red eyes glancing at the sheep.",
+   "clip_src": {
+    "file": "clip-lion.mp4",
+    "in": 0.6,
+    "out": 2.3
+   }
   },
   {
    "id": "07",
@@ -99,7 +119,12 @@
      "at": "roaring",
      "type": "shake"
     }
-   ]
+   ],
+   "clip_src": {
+    "file": "clip-lion.mp4",
+    "in": 2.3,
+    "out": 3.6
+   }
   },
   {
    "id": "08",
@@ -113,7 +138,12 @@
      "at": "devour",
      "type": "flicker"
     }
-   ]
+   ],
+   "clip_src": {
+    "file": "clip-lion.mp4",
+    "in": 4.5,
+    "out": 6.8
+   }
   },
   {
    "id": "09",
@@ -127,7 +157,12 @@
    "focus": [
     0.4,
     0.55
-   ]
+   ],
+   "clip_src": {
+    "file": "clip-resist.mp4",
+    "in": 1.0,
+    "out": 2.5
+   }
   },
   {
    "id": "10",
@@ -136,7 +171,12 @@
    "see": "Same picture, wider: the lion backs away into the dark.",
    "prompt": "(same picture as 09)",
    "image": "09",
-   "label": "STAND FIRM IN THE FAITH"
+   "label": "STAND FIRM IN THE FAITH",
+   "clip_src": {
+    "file": "clip-resist.mp4",
+    "in": 2.5,
+    "out": 5.0
+   }
   },
   {
    "id": "11",
