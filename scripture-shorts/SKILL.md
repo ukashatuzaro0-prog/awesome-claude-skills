@@ -71,6 +71,12 @@ Pictures are 1080×1920, named by shot id (`13a.png`). Captions sit in the top t
 clear of TikTok's buttons. Keep shots to 0.9 seconds or longer: move an `at` phrase to a natural pause if one is shorter.
 Passages follow the Bible's own section breaks, whatever the length; no "follow for part 2" prompts in this series.
 
+**Moving clips.** A clip such as `07.mp4` beside `07.png` (made from the picture in the Gemini app, or with Veo) takes the
+picture's place. A clip shared by several shots plays on through all of them. A clip that runs short plays slower, down to
+half speed, and then holds its last frame. Its sound is dropped. Give a picture shot a `clip` prompt and the picture list
+gets a "Moving clips" section. A shot can also name a `standin` (`{"image": "19", "zoom": 1.6, "focus": [x, y]}`) to borrow
+another picture until its own exists.
+
 **Closing card (`outro`).** Add an `outro` block to the project and the ending changes:
 1. The last picture slowly fades away over `fade` seconds (at least 5), with the title card glowing over it.
 2. The closing card follows, on a dark warm background with drifting gold dust. In order, it shows:

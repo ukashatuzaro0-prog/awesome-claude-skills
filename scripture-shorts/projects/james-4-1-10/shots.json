@@ -40,7 +40,8 @@
      "at": "fights",
      "type": "shake"
     }
-   ]
+   ],
+   "clip": "The two brothers tug harder on the pomegranate, both leaning back; the younger one starts crying; oranges and figs roll out of the tipped basket; market cloth flutters."
   },
   {
    "id": "02",
@@ -52,7 +53,8 @@
    "focus": [
     0.5,
     0.5
-   ]
+   ],
+   "clip": "The boy hugs the pomegranate tighter with a sly look; the little storm cloud above his head swirls and flashes a tiny lightning bolt twice."
   },
   {
    "id": "03",
@@ -64,7 +66,8 @@
    "focus": [
     0.5,
     0.55
-   ]
+   ],
+   "clip": "The boy looks from the honey cakes to the toys, then down at his empty pockets and sighs; the stall keeper keeps working behind him."
   },
   {
    "id": "04",
@@ -77,7 +80,8 @@
      "at": "kill",
      "type": "flicker"
     }
-   ]
+   ],
+   "clip": "The little brother sniffs and touches a broken piece of his clay pot; tears roll down; the big shadow of his brother on the wall slowly grows taller."
   },
   {
    "id": "05",
@@ -90,14 +94,16 @@
      "at": "fight",
      "type": "shake"
     }
-   ]
+   ],
+   "clip": "The cartoon dust cloud bounces and rolls with arms, legs and the pomegranate popping in and out; the three children watching gasp and cover their mouths."
   },
   {
    "id": "06",
    "at": "You do not have because",
    "motion": "zoom_in",
    "see": "Eli alone, empty hands, looking down. Right above him a golden light waits, unnoticed.",
-   "prompt": "Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice."
+   "prompt": "Eli (12, green tunic) sitting alone on a stone step with his empty hands open in his lap, looking down and sulking, while right above him a warm golden light shines down from the sky that he does not notice.",
+   "clip": "The boy stares sadly at his empty hands; soft golden light beams down behind him and tiny sparkles drift over his head, but he never looks up."
   },
   {
    "id": "07",
@@ -105,7 +111,8 @@
    "motion": "zoom_in",
    "see": "Eli praying with one eye open; a thought bubble full of treats and coins.",
    "prompt": "Eli (12, green tunic) kneeling with hands together but one eye sneakily open, a big cartoon thought bubble above him filled with gold coins, honey cakes and toys.",
-   "label": "WRONG MOTIVES"
+   "label": "WRONG MOTIVES",
+   "clip": "The boy prays with one eye peeking open and a cheeky smile; the thought bubble above him gently grows, the coins sparkle and the toy horse rocks."
   },
   {
    "id": "08",
@@ -131,21 +138,24 @@
      "at": "adulterous",
      "type": "flash"
     }
-   ]
+   ],
+   "clip": "James writes a few lines, then looks up with serious, caring eyes and raises his pen as if speaking to the viewer; the lamp flame flickers."
   },
   {
    "id": "10",
    "at": "Don't you know",
    "motion": "pan_left",
    "see": "Eli walks off arm-in-arm with the smoky shadow, who dangles glittering trinkets; God's light fades behind them.",
-   "prompt": "Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on."
+   "prompt": "Eli (12, green tunic) walking away arm-in-arm with a tall smoky purple-black shadow figure with small red eyes and a sly grin that dangles glittering trinkets in front of him, while behind them a warm golden light shines that Eli turns his back on.",
+   "clip": "The boy walks arm in arm with the smoky shadow, laughing; the shadow dangles the glittering gold jewelry in front of him; its smoke wisps sway; the sun rays behind them fade a little."
   },
   {
    "id": "11",
    "at": "Therefore anyone",
    "motion": "tilt_up",
    "see": "A fork in the road: Eli on the dark path, the golden path empty behind him.",
-   "prompt": "A path splitting in two on a hillside: one path dark and gloomy where Eli (12, green tunic) walks beside the smoky shadow, the other path bright golden and climbing toward a glowing hilltop, empty."
+   "prompt": "A path splitting in two on a hillside: one path dark and gloomy where Eli (12, green tunic) walks beside the smoky shadow, the other path bright golden and climbing toward a glowing hilltop, empty.",
+   "clip": "The boy walks slowly down the dark path beside the shadow, glancing back at the bright golden path, where sparkles twinkle up the hill toward the glowing tree."
   },
   {
    "id": "12a",
@@ -165,7 +175,8 @@
    "at": "that he jealously longs",
    "motion": "zoom_in",
    "see": "Inside Eli a small golden light still glows at his heart; gold sparkles reach toward it.",
-   "prompt": "Eli (12, green tunic) pausing on the dark path and looking down in surprise at a small warm golden light glowing at his chest, little gold sparkles drifting toward it from the sky."
+   "prompt": "Eli (12, green tunic) pausing on the dark path and looking down in surprise at a small warm golden light glowing at his chest, little gold sparkles drifting toward it from the sky.",
+   "clip": "The boy stops and looks down in surprise as a small golden light glows and pulses at his chest; sparkles float down from the sky; the shadow behind him shrinks back a little."
   },
   {
    "id": "13",
@@ -174,7 +185,8 @@
    "see": "Golden light pours over the whole village; Eli looks up, amazed.",
    "prompt": "Wide shot: warm golden light pouring down from the sky over a small hillside village of sandy stone houses, sparkles everywhere, Eli (12, green tunic) in the street looking up with his mouth open in amazement.",
    "dissolve": true,
-   "label": "MORE GRACE"
+   "label": "MORE GRACE",
+   "clip": "Golden rays pour down over the village, growing brighter; sparkles drift everywhere; the boy looks up with his mouth open in wonder and puts his hand on his heart."
   },
   {
    "id": "14",
@@ -186,7 +198,8 @@
    "focus": [
     0.28,
     0.55
-   ]
+   ],
+   "clip": "First the proud boy on the rock lifts his chin and turns away while the light passes over him; then the light settles warmly on the little brother kneeling humbly, who smiles."
   },
   {
    "id": "15",
@@ -208,7 +221,8 @@
    "see": "Eli kneels, opens his hands, and lets the pomegranate roll away.",
    "prompt": "Eli (12, green tunic) kneeling on the ground with his hands opened upward, letting the red pomegranate roll out of his hands, head bowed, soft golden light beginning to fall on him.",
    "label": "SUBMIT TO GOD",
-   "dissolve": true
+   "dissolve": true,
+   "clip": "The boy kneels, opens his hands and lets the pomegranate roll gently away; he bows his head; sparkles of golden light begin to fall around him."
   },
   {
    "id": "17",
@@ -227,7 +241,8 @@
    "focus": [
     0.45,
     0.55
-   ]
+   ],
+   "clip": "The boy raises his hand firmly; the shadow recoils, drops its gold jewelry, then shrinks and dissolves into smoke and golden light, gone from the picture."
   },
   {
    "id": "18",
@@ -251,7 +266,8 @@
    "motion": "tilt_up",
    "see": "Eli walks up the golden path toward the light on the hilltop.",
    "prompt": "Eli (12, green tunic) walking up a golden path on a green hill toward a bright warm light at the top, olive trees beside the path, sunrise sky.",
-   "label": "COME NEAR TO GOD"
+   "label": "COME NEAR TO GOD",
+   "clip": "The boy walks up the winding path toward the bright light at the top of the hill; sparkles on the path; the olive trees sway gently."
   },
   {
    "id": "20",
@@ -268,7 +284,8 @@
      0.55
     ],
     "motion": "zoom_in"
-   }
+   },
+   "clip": "Swirls of golden light wrap around the boy like a warm hug; he hugs himself, eyes closed, smiling peacefully; sparkles float upward."
   },
   {
    "id": "21",
@@ -283,7 +300,8 @@
      0.5,
      0.62
     ]
-   }
+   },
+   "clip": "The boy splashes water over his hands in the stone basin; the water sparkles with tiny gold lights; drops fly up."
   },
   {
    "id": "22",
@@ -305,7 +323,8 @@
      0.52
     ]
    },
-   "zoom": 1.0
+   "zoom": 1.0,
+   "clip": "Ripples spread across the water; the frowning second reflection fades away in the golden ripples, leaving only the boy's smiling reflection."
   },
   {
    "id": "23",
@@ -321,7 +340,8 @@
      0.5,
      0.45
     ]
-   }
+   },
+   "clip": "The boy sits beside the broken pot and wipes his tears, shoulders shaking softly; evening light dims; leaves on the tree sway."
   },
   {
    "id": "24",
@@ -356,7 +376,8 @@
      0.45,
      0.55
     ]
-   }
+   },
+   "clip": "The boy stays bowed low with his forehead on the ground; the column of golden light above him grows brighter and slowly comes down over him."
   },
   {
    "id": "26",
@@ -375,7 +396,8 @@
     "image": "13",
     "zoom": 1.0,
     "motion": "zoom_out"
-   }
+   },
+   "clip": "The older brother hands the pomegranate to his little brother and hugs him; the little one laughs; sunrise rays and sparkles glow behind them."
   }
  ],
  "outro": {

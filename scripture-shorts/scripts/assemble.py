@@ -130,6 +130,17 @@ def write_shotlist(project, shots, total, path, images_dir):
         used = [o["id"] for o in shots if o.get("image") == sh["id"]]
         also = f" *(also used for shot {', '.join(used)})*" if used else ""
         L += [f"**{sh['id']}**{done}{also}: {sh['prompt']}", ""]
+    if any(sh.get("clip") for sh in pics):
+        L += ["## Moving clips (optional, Gemini app → Video)", "",
+              "Upload the picture, paste the clip line before the prompt, and save the result as `<picture>.mp4` "
+              "(e.g. `17.mp4`) next to the pictures. A clip replaces its picture; a picture without a clip keeps the "
+              "built-in animation. Clips can be any length; a clip that runs short of its shots plays a little slower.", "",
+              "**Clip line (paste before every clip prompt):**", "", f"> {project.get('clip_style', CLIP_STYLE)}", ""]
+        for sh in pics:
+            if sh.get("clip"):
+                used = [sh["id"]] + [o["id"] for o in shots if o.get("image") == sh["id"]]
+                span = sum(o["end"] - o["t"] for o in shots if o["id"] in used)
+                L += [f"**{sh['id']}.mp4** (on screen {span:.0f}s): {sh['clip']}", ""]
     L += ["## Timeline", "", "| Shot | Picture | Time | Words heard | What we see | On screen |", "|---|---|---|---|---|---|"]
     for sh in shots:
         extra = " · ".join(x for x in [sh.get("label", ""), sh.get("text", "")] if x)
@@ -365,6 +376,45 @@ def pad_music(path, dur, start, sr=48000):
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
+CLIP_STYLE = ("Animate this picture exactly as it is: same cartoon style, same characters and colours. Vertical 9:16. "
+              "Gentle, simple motion, camera almost still. No speech, no text, no new characters.")
+CLIP_EXT = (".mp4", ".mov", ".webm", ".m4v")
+
+
+class Clip:
+    """A moving clip (e.g. made in the Gemini app from one of the pictures) used in place of a still.
+
+    Frames are extracted once at the video's frame rate and size. A clip shared by several shots plays
+    on continuously from the first of them; if the shots last longer than the clip, it plays slower
+    (down to half speed) and then holds its last frame."""
+
+    def __init__(self, path, BW, BH, fps, tmp):
+        self.dir = tempfile.mkdtemp(dir=tmp)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-vf",
+                        f"fps={fps},scale={BW}:{BH}:force_original_aspect_ratio=increase,crop={BW}:{BH}",
+                        "-q:v", "3", os.path.join(self.dir, "%05d.jpg")], check=True)
+        self.n = len(glob.glob(os.path.join(self.dir, "*.jpg")))
+        if not self.n:
+            raise SystemExit(f"could not read any frames from {path}")
+        self.fps = fps
+        self.start, self.speed = 0.0, 1.0
+        self._k, self._im = -1, None
+
+    def span(self, t0, t1):
+        self.start = t0
+        self.speed = max(0.5, min(1.0, (self.n / self.fps) / max(0.1, t1 - t0)))
+
+    def frame(self, t):
+        k = min(self.n - 1, max(0, int((t - self.start) * self.speed * self.fps)))
+        if k != self._k:
+            self._im = Image.open(os.path.join(self.dir, f"{k + 1:05d}.jpg")).convert("RGB")
+            self._k = k
+        return self._im
+
+    def first(self):
+        return Image.open(os.path.join(self.dir, "00001.jpg")).convert("RGB")
+
+
 def cover(im, w, h):
     s = max(w / im.width, h / im.height)
     im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
@@ -456,11 +506,30 @@ def main():
                     sh[k] = si[k]
             print(f"shot {sh['id']}: stand-in picture {si['image']}")
 
+    # moving clips take the place of a picture with the same name (07.mp4 beside 07.png)
+    tmp = tempfile.mkdtemp()
+    clips = {}
+    for sh in shots:
+        iid = sh.get("image", sh["id"])
+        if iid in clips or not a.images:
+            continue
+        cl = [p for p in glob.glob(os.path.join(a.images, iid + ".*")) if p.lower().endswith(CLIP_EXT)]
+        if cl:
+            clips[iid] = Clip(cl[0], BW, BH, fps, tmp)
+            users = [o for o in shots if o.get("image", o["id"]) == iid]
+            clips[iid].span(users[0]["t"], users[-1]["end"])
+    if clips:
+        print("moving clips:", " ".join(sorted(clips)))
+    for sh in shots:
+        sh["clip"] = clips.get(sh.get("image", sh["id"]))
+
     # pictures
     missing = []
     for sh in shots:
         found = [p for p in glob.glob(os.path.join(a.images, sh.get("image", sh["id"]) + ".*")) if p.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))] if a.images else []
-        if found:
+        if sh["clip"]:
+            sh["img"] = cover(sh["clip"].first(), BW, BH)
+        elif found:
             sh["img"] = cover(Image.open(found[0]).convert("RGB"), BW, BH)
         else:
             sh["img"] = cover(placeholder(sh, W, H), BW, BH)
@@ -470,6 +539,7 @@ def main():
     animators = {}
     for iid, specs in project.get("animations", {}).items():
         users = [sh for sh in shots if sh.get("image", sh["id"]) == iid and sh["id"] not in missing]
+        users = [u for u in users if not u["clip"]]  # a moving clip needs no added animation
         if not users:
             continue
         k0 = users[0]["k"]
@@ -544,11 +614,12 @@ def main():
         n = max(i for i, sh in enumerate(shots) if sh["t"] <= t)
         sh = shots[n]
         p = (t - sh["t"]) / max(0.01, sh["end"] - sh["t"])
-        src = sh["anim"].frame(t) if sh["anim"] else sh["img"]
+        src = sh["clip"].frame(t) if sh["clip"] else (sh["anim"].frame(t) if sh["anim"] else sh["img"])
         frame = ken_burns(src, W, H, sh.get("motion", "zoom_in"), p, sh.get("zoom", 1.0), sh.get("focus"))
         if sh.get("dissolve") and n > 0 and t - sh["t"] < 0.4:
             prev = shots[n - 1]
-            frame = Image.blend(ken_burns(prev["img"], W, H, prev.get("motion", "zoom_in"), 1.0, prev.get("zoom", 1.0), prev.get("focus")), frame, (t - sh["t"]) / 0.4)
+            pimg = prev["clip"].frame(sh["t"]) if prev["clip"] else prev["img"]
+            frame = Image.blend(ken_burns(pimg, W, H, prev.get("motion", "zoom_in"), 1.0, prev.get("zoom", 1.0), prev.get("focus")), frame, (t - sh["t"]) / 0.4)
         frame = frame.convert("RGBA")
 
         # effects on words
