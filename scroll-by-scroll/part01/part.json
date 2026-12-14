@@ -1,0 +1,37 @@
+{
+  "part": 1,
+  "title": "The first promise",
+  "opening_text": "The first promise of a Saviour came in a garden.",
+  "end_card": {"line1": "Next: Part 2", "line2": "A blessing for every nation"},
+  "segments": [
+    {"scene": "01", "text": "Long before Bethlehem, God made a promise."},
+    {"scene": "02", "text": "In the garden of Eden,"},
+    {"scene": "03", "text": "Adam and Eve"},
+    {"scene": "04", "text": "listened to the serpent"},
+    {"scene": "05", "text": "and disobeyed God."},
+    {"scene": "06", "text": "Sin and death"},
+    {"scene": "07", "text": "came into the world."},
+    {"scene": "08", "text": "But God spoke to the serpent:"},
+    {"scene": "04", "text": "I will put hatred between you and the woman,"},
+    {"scene": "08", "text": "between your offspring and hers."},
+    {"scene": "09", "text": "He will crush your head, and you will strike his heel."},
+    {"scene": "09", "text": "A child of the woman would one day defeat the enemy, and be hurt doing it."},
+    {"scene": "10", "text": "Christians have long called this verse the first gospel."},
+    {"scene": "11", "text": "And Luke traces the family line of Jesus all the way back to Adam."},
+    {"scene": "12", "text": "Next: a promise to Abraham."}
+  ],
+  "scenes": {
+    "01": {"kind": "title", "text": "Before Bethlehem"},
+    "02": {"kind": "ai", "note": "The garden of Eden", "prompt": "A bright green garden of Eden with clear rivers, waterfalls and fruit trees heavy with fruit, flowers everywhere, soft morning sunlight, no people."},
+    "03": {"kind": "ai", "note": "Adam and Eve with the animals", "prompt": "Adam and Eve in simple leaf-green clothes, smiling, walking together through the garden of Eden among friendly animals: a lion, a lamb, a deer, colourful birds."},
+    "04": {"kind": "ai", "note": "The serpent whispers to Eve", "prompt": "A sly green snake with a sneaky grin curled on a fruit tree branch, whispering into the ear of Eve (leaf-green clothes), who looks curious. Garden of Eden background."},
+    "05": {"kind": "ai", "note": "A hand takes the fruit", "prompt": "Close shot: a hand reaching up and taking a shiny red fruit from a tree branch in the garden of Eden, dramatic lighting, the snake's tail just visible on the branch."},
+    "06": {"kind": "ai", "note": "The garden turns grey", "prompt": "The garden of Eden turning grey and dull, colour draining away, a single leaf falling and withering in the foreground, sad and quiet mood."},
+    "07": {"kind": "ai", "note": "Adam and Eve hiding, ashamed", "prompt": "Adam and Eve in leaf-green clothes hiding behind a large bush, peeking out, ashamed and worried faces, the greyed garden behind them."},
+    "08": {"kind": "ai", "note": "Light from above on the serpent", "prompt": "A bright beam of golden light shining down from the sky onto the green snake, which shrinks back and cowers on the ground. God shown only as light from above, never as a person."},
+    "09": {"kind": "ai", "note": "The heel crushes the serpent", "prompt": "Close shot at ground level: a sandalled heel stepping down hard on the head of the green snake, while the snake bites at the heel. Dramatic, golden light, not gory."},
+    "10": {"kind": "verse", "text": "Genesis 3:15", "sub": "the first gospel"},
+    "11": {"kind": "genealogy"},
+    "12": {"kind": "end"}
+  }
+}
