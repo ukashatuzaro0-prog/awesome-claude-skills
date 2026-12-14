@@ -18,6 +18,7 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
   image: use another shot's picture (e.g. "13a"), so one picture can serve several shots
   zoom/focus: crop in (zoom 1.3) on part of the picture centred at focus [x, y] (0..1)
   text_y: where the small extra text sits (default 0.33 of the height)
+  label_y: where the label sits (default 0.70 of the height)
   caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
   fx type: flash | shake | glow | sparkle | flicker
@@ -678,7 +679,7 @@ def main():
                 q = min(1.0, (t - sh["t"]) / 0.25) if n == 0 or shots[n - 1].get("label") != sh["label"] else 1.0
                 s = spr.copy()
                 s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
-                frame.alpha_composite(s, ((W - spr.width) // 2, int(H * 0.70)))
+                frame.alpha_composite(s, ((W - spr.width) // 2, int(H * sh.get("label_y", 0.70))))
         elif outro:
             # the last picture slowly fades away, the title card glows over it, then the closing card
             if t < outro_at:

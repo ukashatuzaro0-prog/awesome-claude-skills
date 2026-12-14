@@ -120,7 +120,8 @@
      }
     ]
    },
-   "label": "HE IS RISEN"
+   "label": "HE IS RISEN",
+   "label_y": 0.88
   },
   {
    "id": "05",
@@ -288,7 +289,8 @@
      }
     ]
    },
-   "label": "REFINED BY FIRE"
+   "label": "REFINED BY FIRE",
+   "label_y": 0.88
   },
   {
    "id": "11",
@@ -658,8 +660,8 @@
      {
       "icon": "angel-wings",
       "x": 0.5,
-      "y": 0.6,
-      "h": 0.24,
+      "y": 0.86,
+      "h": 0.2,
       "color": "light",
       "glow": true,
       "anim": "fade"
