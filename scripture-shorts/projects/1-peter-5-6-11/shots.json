@@ -27,7 +27,13 @@
    "see": "Eli kneels on the hillside at sunrise, head bowed, under a huge gentle hand of golden light in the clouds.",
    "prompt": "Eli (12, green tunic, curly hair, shepherd's staff laid beside him) kneeling humbly on a grassy hillside at sunrise, head bowed, while a huge gentle open hand made of soft golden light and cloud reaches down over him from the sky, a few sheep grazing nearby.",
    "clip": "The golden hand of light slowly lowers and hovers protectively over the kneeling boy; sparkles drift down; the sheep keep grazing; sunrise glows brighter.",
-   "text": "From Peter, the fisherman Jesus called"
+   "text": "From Peter, the fisherman Jesus called",
+   "clip_src": {
+    "file": "clip-hand.mp4",
+    "in": 1.0,
+    "out": 5.5
+   },
+   "text_y": 0.085
   },
   {
    "id": "02",
@@ -35,7 +41,12 @@
    "motion": "zoom_out",
    "see": "Same picture, wider: the light grows and gently lifts him.",
    "prompt": "(same picture as 01)",
-   "image": "01"
+   "image": "01",
+   "clip_src": {
+    "file": "clip-hand.mp4",
+    "in": 7.0,
+    "out": 10.0
+   }
   },
   {
    "id": "03a",
@@ -78,7 +89,12 @@
    "prompt": "Eli (12, green tunic) sitting in soft golden light hugging a tiny fluffy lamb with a black nose close to his cheek, eyes closed, peaceful smile, green hillside.",
    "clip": "The boy gently rocks the little lamb in his arms; the lamb nuzzles his cheek; warm sparkles float around them.",
    "label": "HE CARES FOR YOU",
-   "dissolve": true
+   "dissolve": true,
+   "clip_src": {
+    "file": "clip-lamb.mp4",
+    "in": 4.0,
+    "out": 8.0
+   }
   },
   {
    "id": "05",
