@@ -432,7 +432,7 @@ def placeholder(sh, w, h):
     d.rectangle([w * 0.08, h * 0.38, w * 0.92, h * 0.67], outline=(120, 90, 60), width=4)
     d.text((w / 2, h * 0.41), f"SHOT {sh['id']}", font=font(FONT_WORD, int(w * 0.09)), fill=GOLD, anchor="ma")
     fb = font(FONT_REF, int(w * 0.038))
-    for n, line in enumerate(textwrap.wrap(sh["see"], 34)[:7]):
+    for n, line in enumerate(textwrap.wrap(sh.get("see", ""), 34)[:7]):
         d.text((w / 2, h * 0.475 + n * w * 0.05), line, font=fb, fill=(235, 225, 210), anchor="ma")
     d.text((w / 2, h * 0.64), f"missing picture: {sh['id']}.png", font=font(FONT_REF, int(w * 0.03)), fill=(150, 130, 110), anchor="ma")
     return img

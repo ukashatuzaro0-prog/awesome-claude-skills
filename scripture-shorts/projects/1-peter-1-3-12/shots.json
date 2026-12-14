@@ -1,0 +1,671 @@
+{
+ "title": "1 Peter 1:3-12 - A Living Hope",
+ "ref": "1 Peter 1:3-12",
+ "look": "papercut",
+ "start": "Praise be to the God and Father",
+ "end": "long to look into these things.",
+ "fix": {},
+ "end_card": [
+  "1 PETER 1:3-12",
+  "SCROLL BY SCROLL"
+ ],
+ "outro": {
+  "fade": 5.5,
+  "hold": 9.0,
+  "logo": "../../assets/logo.jpg",
+  "verse": "In his great mercy he has given us new birth into a living hope through the resurrection of Jesus Christ from the dead.",
+  "verse_ref": "1 Peter 1:3",
+  "message": "Jesus is alive. Your hope in Him can never perish, spoil or fade. Come to Him today.",
+  "cta": [
+   "Follow",
+   "Share",
+   "Save"
+  ],
+  "cta_small": "for more of God's Word, scroll by scroll"
+ },
+ "shots": [
+  {
+   "id": "01",
+   "at": null,
+   "scene": {
+    "sky": "dawn",
+    "sun": [
+     0.5,
+     0.6
+    ],
+    "rays": true,
+    "camera": "push",
+    "particles": "dust",
+    "things": [
+     {
+      "draw": "crosses",
+      "x": 0.5,
+      "y": 0.585,
+      "h": 0.07,
+      "layer": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "at": "In His great mercy",
+   "scene": {
+    "sky": "gold",
+    "rays": true,
+    "sun": [
+     0.5,
+     0.02
+    ],
+    "camera": "pull",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "kneeling",
+      "x": 0.5,
+      "y": 0.8,
+      "h": 0.2,
+      "anim": "rise"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "at": "new birth into",
+   "scene": {
+    "sky": "day",
+    "sun": [
+     0.78,
+     0.3
+    ],
+    "clouds": 2,
+    "camera": "push",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "sprout",
+      "x": 0.5,
+      "y": 0.78,
+      "h": 0.24,
+      "color": [
+       120,
+       196,
+       104
+      ],
+      "glow": true,
+      "anim": "grow"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "at": "through the resurrection",
+   "scene": {
+    "sky": "dawn",
+    "sun": [
+     0.4,
+     0.64
+    ],
+    "rays": true,
+    "camera": "drift",
+    "particles": "dust",
+    "things": [
+     {
+      "draw": "tomb",
+      "x": 0.45,
+      "y": 0.8,
+      "h": 0.2
+     }
+    ]
+   },
+   "label": "HE IS RISEN"
+  },
+  {
+   "id": "05",
+   "at": "and into an inheritance",
+   "scene": {
+    "sky": "heaven",
+    "clouds": 3,
+    "hills": 2,
+    "camera": "push",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "crown",
+      "x": 0.5,
+      "y": 0.58,
+      "h": 0.13,
+      "color": "gold",
+      "glow": true,
+      "anim": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "at": "This inheritance",
+   "scene": {
+    "sky": "night",
+    "stars": true,
+    "moon": [
+     0.78,
+     0.22
+    ],
+    "camera": "rise",
+    "particles": "sparkle",
+    "things": [
+     {
+      "draw": "city",
+      "x": 0.5,
+      "y": 0.62,
+      "h": 0.16,
+      "color": "gold",
+      "glow": true,
+      "layer": 0,
+      "anim": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "at": "shielded by",
+   "scene": {
+    "sky": "storm",
+    "clouds": 4,
+    "camera": "push",
+    "particles": "none",
+    "things": [
+     {
+      "icon": "shield",
+      "x": 0.5,
+      "y": 0.72,
+      "h": 0.3,
+      "color": "gold",
+      "glow": true,
+      "anim": "grow",
+      "layer": 2
+     },
+     {
+      "icon": "kneeling",
+      "x": 0.5,
+      "y": 0.86,
+      "h": 0.13
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "at": "In all this",
+   "scene": {
+    "sky": "day",
+    "sun": [
+     0.25,
+     0.26
+    ],
+    "clouds": 2,
+    "camera": "drift",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "peace-dove",
+      "x": 0.15,
+      "y": 0.42,
+      "h": 0.1,
+      "color": "light",
+      "anim": "fly",
+      "to": [
+       0.8,
+       0.3
+      ]
+     },
+     {
+      "icon": "sheep",
+      "x": 0.3,
+      "y": 0.86,
+      "h": 0.08
+     },
+     {
+      "icon": "sheep",
+      "x": 0.75,
+      "y": 0.88,
+      "h": 0.07,
+      "flip": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "at": "Though now for",
+   "scene": {
+    "sky": "storm",
+    "clouds": 5,
+    "camera": "drift",
+    "particles": "snow",
+    "things": [
+     {
+      "icon": "walk",
+      "x": 0.38,
+      "y": 0.83,
+      "h": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "at": "These have come",
+   "scene": {
+    "sky": "fire",
+    "camera": "push",
+    "particles": "embers",
+    "things": [
+     {
+      "icon": "fire",
+      "x": 0.5,
+      "y": 0.8,
+      "h": 0.34,
+      "color": [
+       255,
+       150,
+       60
+      ],
+      "glow": true,
+      "anim": "sway"
+     },
+     {
+      "icon": "gold-bar",
+      "x": 0.5,
+      "y": 0.83,
+      "h": 0.08,
+      "color": "gold",
+      "glow": true
+     }
+    ]
+   },
+   "label": "REFINED BY FIRE"
+  },
+  {
+   "id": "11",
+   "at": "may result in praise",
+   "scene": {
+    "sky": "gold",
+    "sun": [
+     0.5,
+     0.5
+    ],
+    "rays": true,
+    "camera": "pull",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "heart-wings",
+      "x": 0.5,
+      "y": 0.56,
+      "h": 0.12,
+      "color": "light",
+      "glow": true,
+      "anim": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "12",
+   "at": "when Jesus Christ is revealed",
+   "scene": {
+    "sky": "heaven",
+    "rays": true,
+    "sun": [
+     0.5,
+     0.0
+    ],
+    "clouds": 2,
+    "hills": 2,
+    "camera": "push",
+    "particles": "sparkle",
+    "things": [
+     {
+      "draw": "cross",
+      "x": 0.5,
+      "y": 0.74,
+      "h": 0.34,
+      "color": "gold",
+      "glow": true,
+      "anim": "grow"
+     }
+    ]
+   }
+  },
+  {
+   "id": "13",
+   "at": "Though you have not seen",
+   "scene": {
+    "sky": "night",
+    "stars": true,
+    "moon": [
+     0.3,
+     0.2
+    ],
+    "camera": "drift",
+    "particles": "dust",
+    "things": [
+     {
+      "icon": "person",
+      "x": 0.62,
+      "y": 0.84,
+      "h": 0.16
+     }
+    ]
+   }
+  },
+  {
+   "id": "14",
+   "at": "you believe in Him",
+   "scene": {
+    "sky": "dusk",
+    "sun": [
+     0.5,
+     0.62
+    ],
+    "camera": "push",
+    "particles": "dust",
+    "things": [
+     {
+      "icon": "kneeling",
+      "x": 0.42,
+      "y": 0.84,
+      "h": 0.15,
+      "flip": true
+     },
+     {
+      "icon": "candle-light",
+      "x": 0.6,
+      "y": 0.84,
+      "h": 0.09,
+      "color": "gold",
+      "glow": true,
+      "anim": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "15",
+   "at": "with an inexpressible",
+   "scene": {
+    "sky": "gold",
+    "sun": [
+     0.5,
+     0.55
+    ],
+    "rays": true,
+    "camera": "rise",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "peace-dove",
+      "x": 0.2,
+      "y": 0.5,
+      "h": 0.09,
+      "color": "light",
+      "anim": "fly",
+      "to": [
+       0.42,
+       0.25
+      ]
+     },
+     {
+      "icon": "peace-dove",
+      "x": 0.75,
+      "y": 0.55,
+      "h": 0.07,
+      "color": "light",
+      "flip": true,
+      "anim": "fly",
+      "to": [
+       0.6,
+       0.3
+      ]
+     },
+     {
+      "icon": "peace-dove",
+      "x": 0.5,
+      "y": 0.62,
+      "h": 0.06,
+      "color": "light",
+      "anim": "fly",
+      "to": [
+       0.55,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "16",
+   "at": "the salvation of your souls",
+   "scene": {
+    "sky": "dawn",
+    "sun": [
+     0.5,
+     0.56
+    ],
+    "rays": true,
+    "camera": "push",
+    "particles": "dust",
+    "things": [
+     {
+      "draw": "crosses",
+      "x": 0.5,
+      "y": 0.62,
+      "h": 0.11,
+      "layer": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "17",
+   "at": "Concerning this salvation",
+   "scene": {
+    "sky": "dusk",
+    "camera": "drift",
+    "particles": "dust",
+    "things": [
+     {
+      "icon": "scroll-unfurled",
+      "x": 0.5,
+      "y": 0.66,
+      "h": 0.22,
+      "color": "light",
+      "glow": true,
+      "anim": "rise"
+     }
+    ]
+   }
+  },
+  {
+   "id": "18",
+   "at": "searched intently",
+   "scene": {
+    "sky": "night",
+    "stars": true,
+    "camera": "drift",
+    "particles": "dust",
+    "things": [
+     {
+      "icon": "walk",
+      "x": 0.4,
+      "y": 0.84,
+      "h": 0.18
+     },
+     {
+      "icon": "lantern",
+      "x": 0.52,
+      "y": 0.76,
+      "h": 0.07,
+      "color": "gold",
+      "glow": true,
+      "anim": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "19",
+   "at": "the Spirit of Christ",
+   "scene": {
+    "sky": "gold",
+    "rays": true,
+    "sun": [
+     0.5,
+     0.0
+    ],
+    "camera": "pull",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "dove",
+      "x": 0.5,
+      "y": 0.3,
+      "h": 0.13,
+      "color": "light",
+      "glow": true,
+      "anim": "fly",
+      "to": [
+       0.5,
+       0.46
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20",
+   "at": "the sufferings of the Messiah",
+   "scene": {
+    "sky": "storm",
+    "clouds": 3,
+    "camera": "push",
+    "particles": "none",
+    "things": [
+     {
+      "icon": "crown-of-thorns",
+      "x": 0.5,
+      "y": 0.66,
+      "h": 0.14,
+      "color": "light",
+      "glow": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "21",
+   "at": "and the glories",
+   "scene": {
+    "sky": "dawn",
+    "sun": [
+     0.5,
+     0.58
+    ],
+    "rays": true,
+    "camera": "rise",
+    "particles": "sparkle",
+    "things": [
+     {
+      "draw": "tomb",
+      "x": 0.5,
+      "y": 0.82,
+      "h": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "22",
+   "at": "It was revealed to them",
+   "scene": {
+    "sky": "day",
+    "sun": [
+     0.7,
+     0.25
+    ],
+    "clouds": 2,
+    "camera": "push",
+    "particles": "dust",
+    "things": [
+     {
+      "icon": "open-book",
+      "x": 0.5,
+      "y": 0.72,
+      "h": 0.14,
+      "color": "light",
+      "glow": true,
+      "anim": "rise"
+     }
+    ]
+   }
+  },
+  {
+   "id": "23",
+   "at": "by the Holy Spirit",
+   "scene": {
+    "sky": "heaven",
+    "rays": true,
+    "sun": [
+     0.5,
+     0.0
+    ],
+    "clouds": 2,
+    "hills": 2,
+    "camera": "pull",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "dove",
+      "x": 0.5,
+      "y": 0.22,
+      "h": 0.12,
+      "color": "gold",
+      "glow": true,
+      "anim": "fly",
+      "to": [
+       0.5,
+       0.48
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "24",
+   "at": "Even angels long",
+   "scene": {
+    "sky": "night",
+    "stars": true,
+    "clouds": 2,
+    "camera": "rise",
+    "particles": "sparkle",
+    "things": [
+     {
+      "icon": "angel-wings",
+      "x": 0.5,
+      "y": 0.6,
+      "h": 0.24,
+      "color": "light",
+      "glow": true,
+      "anim": "fade"
+     }
+    ]
+   }
+  }
+ ]
+}
