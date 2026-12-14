@@ -201,7 +201,12 @@
    "see": "Across the world, little lights shine on many hillsides: other children standing firm too.",
    "prompt": "Wide night view over many rolling hills and faraway lands, with small campfires and lamps glowing on each hill, little groups of children from different nations each holding a small light, a starry sky, warm and hopeful.",
    "clip": "Tiny lights flicker on across the hills one after another, as if the whole world is lighting up; stars twinkle.",
-   "dissolve": true
+   "dissolve": true,
+   "clip_src": {
+    "file": "clip-world.mp4",
+    "in": 1.5,
+    "out": 7.0
+   }
   },
   {
    "id": "12",
@@ -210,11 +215,11 @@
    "see": "Close on one group of kids huddled in the rain, still holding up their light together.",
    "prompt": "(same picture as 11)",
    "image": "11",
-   "zoom": 1.6,
-   "focus": [
-    0.5,
-    0.6
-   ]
+   "clip_src": {
+    "file": "clip-world.mp4",
+    "in": 7.0,
+    "out": 10.0
+   }
   },
   {
    "id": "13",
@@ -272,7 +277,12 @@
      "at": "restore",
      "type": "glow"
     }
-   ]
+   ],
+   "clip_src": {
+    "file": "clip-restore.mp4",
+    "in": 4.2,
+    "out": 7.0
+   }
   },
   {
    "id": "17",
@@ -282,11 +292,11 @@
    "prompt": "Hero shot: Eli (12, green tunic) standing tall on a big flat rock on the hilltop at sunrise, shepherd's staff raised high, feet planted firmly, Sam (8, blue tunic) beside him, sheep around the rock, golden rays behind.",
    "clip": "The boy raises his staff high on the rock; the wind lifts his curly hair and tunic; rays of sunrise burst out behind him; the sheep gather round.",
    "label": "STRONG",
-   "zoom": 1.5,
-   "focus": [
-    0.5,
-    0.38
-   ]
+   "clip_src": {
+    "file": "gif-rock-eli.gif",
+    "in": 0.0,
+    "out": 1.6
+   }
   },
   {
    "id": "18",
@@ -295,12 +305,12 @@
    "see": "Same picture: close on his feet planted on the rock: FIRM.",
    "prompt": "(same picture as 17)",
    "image": "17",
-   "zoom": 1.6,
-   "focus": [
-    0.5,
-    0.62
-   ],
-   "label": "FIRM"
+   "label": "FIRM",
+   "clip_src": {
+    "file": "gif-rock-eli.gif",
+    "in": 1.6,
+    "out": 3.0
+   }
   },
   {
    "id": "19",
@@ -309,7 +319,12 @@
    "see": "Same picture, wide: steadfast, with Sam and the flock: STEADFAST.",
    "prompt": "(same picture as 17)",
    "image": "17",
-   "label": "STEADFAST"
+   "label": "STEADFAST",
+   "clip_src": {
+    "file": "gif-rock-both.gif",
+    "in": 0.0,
+    "out": 1.5
+   }
   },
   {
    "id": "20",
@@ -324,7 +339,12 @@
      "type": "flash"
     }
    ],
-   "dissolve": true
+   "dissolve": true,
+   "clip_src": {
+    "file": "clip-cross.mp4",
+    "in": 6.5,
+    "out": 10.0
+   }
   },
   {
    "id": "21",
@@ -332,7 +352,12 @@
    "motion": "zoom_out",
    "see": "Same picture, pulling back wide over the hills for the Amen.",
    "prompt": "(same picture as 20)",
-   "image": "20"
+   "image": "20",
+   "clip_src": {
+    "file": "gif-rock-both.gif",
+    "in": 1.5,
+    "out": 3.0
+   }
   }
  ],
  "outro": {
