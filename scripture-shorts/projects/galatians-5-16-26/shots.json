@@ -12,7 +12,8 @@
  "hook": {
   "text": "LIVE BY|THE SPIRIT",
   "sub": "Galatians 5:16",
-  "dur": 3.0
+  "dur": 3.0,
+  "y": 0.66
  },
  "end_card": [
   "GALATIANS 5:16-26",
@@ -121,72 +122,63 @@
    "at": "but the fruit of the Spirit",
    "see": "Daniel hugging his mother at her front door.",
    "prompt": "Daniel warmly hugging his mother at the front door of her home, her eyes closed and smiling, soft afternoon light.",
-   "motion": "zoom_in",
-   "label": "LOVE"
+   "motion": "zoom_in"
   },
   {
    "id": "12",
    "at": "joy",
    "see": "Friends laughing together around an outdoor table.",
    "prompt": "Daniel and three friends laughing together around a wooden table outdoors at golden hour, string lights above, genuine joy.",
-   "motion": "pan_right",
-   "label": "JOY"
+   "motion": "pan_right"
   },
   {
    "id": "13",
    "at": "peace",
    "see": "Daniel sitting by a still lake at dawn.",
    "prompt": "Daniel sitting peacefully on a wooden jetty by a perfectly still lake at dawn, mist on the water, calm face.",
-   "motion": "zoom_out",
-   "label": "PEACE"
+   "motion": "zoom_out"
   },
   {
    "id": "14",
    "at": "forbearance",
    "see": "Daniel patiently teaching a small boy to ride a bike.",
    "prompt": "Daniel patiently holding the back of a bicycle seat while a small boy learns to ride on a quiet street, smiling and encouraging him.",
-   "motion": "pan_right",
-   "label": "PATIENCE"
+   "motion": "pan_right"
   },
   {
    "id": "15",
    "at": "kindness",
    "see": "Daniel giving a hot meal to a homeless man.",
    "prompt": "Daniel kneeling to hand a hot meal and a coffee to a homeless man sitting on the pavement, both smiling, warm evening light.",
-   "motion": "zoom_in",
-   "label": "KINDNESS"
+   "motion": "zoom_in"
   },
   {
    "id": "16",
    "at": "goodness",
    "see": "Daniel carrying groceries for an elderly woman.",
    "prompt": "Daniel carrying grocery bags up the front steps for an elderly woman, who smiles at him gratefully, sunny street.",
-   "motion": "pan_left",
-   "label": "GOODNESS"
+   "motion": "pan_left"
   },
   {
    "id": "17",
    "at": "faithfulness",
    "see": "Daniel reading an open Bible at sunrise.",
    "prompt": "Daniel at a small table by a window at sunrise reading an open Bible, a cup of coffee beside him, warm light on the pages.",
-   "motion": "push",
-   "label": "FAITHFULNESS"
+   "motion": "push"
   },
   {
    "id": "18",
    "at": "gentleness",
    "see": "Daniel helping a crying little girl up after she fell.",
    "prompt": "Daniel kneeling gently to help a little girl up after she fell in a park, softly wiping her tear, kind face.",
-   "motion": "zoom_in",
-   "label": "GENTLENESS"
+   "motion": "zoom_in"
   },
   {
    "id": "19",
    "at": "self-control",
    "see": "Daniel puts his phone face down and walks away from the dark street.",
    "prompt": "Daniel placing his glowing phone face down on a table and standing up, turning toward a bright open door, calm and decided.",
-   "motion": "push",
-   "label": "SELF-CONTROL"
+   "motion": "push"
   },
   {
    "id": "20",
