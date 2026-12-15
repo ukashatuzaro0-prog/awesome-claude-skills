@@ -18,6 +18,7 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
   image: use another shot's picture (e.g. "13a"), so one picture can serve several shots
   zoom/focus: crop in (zoom 1.3) on part of the picture centred at focus [x, y] (0..1)
   text_y: where the small extra text sits (default 0.33 of the height)
+  hook (project): {"text": "BE|HOLY", "sub": "1 Peter 1:13", "dur": 3.0, "y": 0.47} a huge title to start big
   label_y: where the label sits (default 0.70 of the height)
   caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
@@ -210,6 +211,31 @@ def label_sprite(text, W):
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).text((w / 2, h / 2), text, font=f, fill=255, anchor="mm")
     img.alpha_composite(glow_sprite(mask, GOLD, W * 0.01, 1.6, core=(255, 236, 190)))
+    return img
+
+
+def hook_sprite(hook, W):
+    """The big opening title: a few huge glowing words, and an optional small line under them."""
+    lines = hook["text"].split("|")
+    size = int(W * 0.2)
+    f = font(FONT_WORD, size)
+    while size > 40 and max(f.getlength(l) for l in lines) > W * 0.86:
+        size = int(size * 0.94)
+        f = font(FONT_WORD, size)
+    lh = int(size * 1.02)
+    pad = int(W * 0.06)
+    h = lh * len(lines) + 2 * pad
+    mask = Image.new("L", (W, h), 0)
+    d = ImageDraw.Draw(mask)
+    for i, l in enumerate(lines):
+        d.text((W / 2, pad + lh * i + lh / 2), l, font=f, fill=255, anchor="mm")
+    img = glow_sprite(mask, GOLD, W * 0.03, 2.0, core=(255, 246, 225))
+    if hook.get("sub"):
+        sub = small_text_sprite(hook["sub"], W)
+        out = Image.new("RGBA", (W, img.height + sub.height), (0, 0, 0, 0))
+        out.alpha_composite(img)
+        out.alpha_composite(sub, ((W - sub.width) // 2, img.height - pad // 2))
+        img = out
     return img
 
 
@@ -583,6 +609,8 @@ def main():
         ImageDraw.Draw(top).text((W / 2, H * 0.78), a.handle, font=font(FONT_REF, int(W * 0.03)), fill=(235, 225, 205, 120), anchor="mm")
     labels = {sh["label"]: label_sprite(sh["label"], W) for sh in shots if sh.get("label")}
     texts = {sh["text"]: small_text_sprite(sh["text"], W) for sh in shots if sh.get("text")}
+    hook = project.get("hook")
+    hook_spr = hook_sprite(hook, W) if hook else None
     big, small = project.get("end_card", [project["ref"].upper(), ""])
     end_mask = Image.new("L", (W, H), 0)
     ed = ImageDraw.Draw(end_mask)
@@ -663,6 +691,18 @@ def main():
 
         frame.alpha_composite(fade)
         frame.alpha_composite(top)
+        if hook_spr is not None and t < hook.get("dur", 3.0):
+            # starting big: the title punches in, holds, then fades as the passage takes over
+            hd = hook.get("dur", 3.0)
+            k = ease(min(1.0, t / 0.45))
+            q = min(1.0, t / 0.15) * min(1.0, (hd - t) / 0.6)
+            sc = 1.35 - 0.35 * k
+            spr = hook_spr.resize((int(hook_spr.width * sc), int(hook_spr.height * sc)), Image.BILINEAR) if sc != 1 else hook_spr.copy()
+            if q < 1:
+                spr.putalpha(spr.getchannel("A").point(lambda v, q_=q: int(v * q_)))
+            if t < 0.35:
+                frame = Image.blend(frame, Image.new("RGBA", (W, H), GOLD + (255,)), 0.35 * (1 - t / 0.35))
+            frame.alpha_composite(spr, ((W - spr.width) // 2, int(H * hook.get("y", 0.47) - spr.height / 2)))
         if t < end_card_at:
             for st, en, spr in caps:
                 if st <= t < en:
