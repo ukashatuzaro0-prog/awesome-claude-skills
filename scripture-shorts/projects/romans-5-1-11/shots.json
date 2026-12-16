@@ -1,0 +1,185 @@
+{
+ "title": "Romans 5:1-11 - Hope Does Not Put Us to Shame",
+ "ref": "Romans 5:1-11",
+ "start": "Therefore, since we have been justified",
+ "end": "now received reconciliation.",
+ "fix": {
+  "his": "His",
+  "him": "Him",
+  "son": "Son"
+ },
+ "hook": {
+  "text": "HOPE|THAT WON'T|LET YOU DOWN",
+  "sub": "Romans 5:5",
+  "dur": 3.0,
+  "y": 0.66
+ },
+ "end_card": [
+  "ROMANS 5:1-11",
+  "SCROLL BY SCROLL"
+ ],
+ "style": "Photorealistic cinematic film still, shot on a full-frame camera with a 35mm lens, natural skin texture, soft film grain, warm golden-hour or moody night light, shallow depth of field, vertical 9:16 frame, main subject in the middle third, keep the top third simple (sky, wall or soft background) for captions, no text or letters in the image. Same man and same look in every picture.",
+ "characters": {
+  "Daniel": "A Black man, about 25, short neat fade haircut and a short trimmed beard, warm brown eyes, slim build, wearing a plain olive-green crew-neck T-shirt and dark jeans. The main character in every scene.",
+  "His mother": "A Black woman in her fifties, short natural grey-streaked hair, kind face, a soft blue cardigan.",
+  "His friends": "Three friends in their twenties: a young woman with long braids in a mustard jumper, a tall young man with glasses in a grey hoodie, and a young man with curly hair in a denim jacket.",
+  "His father": "A Black man in his sixties with a short grey beard, kind tired eyes, a brown knit cardigan over a white shirt."
+ },
+ "outro": {
+  "fade": 5.5,
+  "hold": 9.0,
+  "logo": "../../assets/logo.jpg",
+  "verse": "But God demonstrates his own love for us in this: While we were still sinners, Christ died for us.",
+  "verse_ref": "Romans 5:8",
+  "message": "Whatever you are going through, there is hope in Jesus. He died for you and He will not let you down. Come to Him today.",
+  "cta": [
+   "Follow",
+   "Share",
+   "Save"
+  ],
+  "cta_small": "for more of God's Word, scroll by scroll"
+ },
+ "clip_style": "Animate this picture exactly as it is: same photorealistic look, same man and colours. Vertical 9:16. Gentle, simple, natural motion, camera almost still. No speech, no text, no new people.",
+ "shots": [
+  {
+   "id": "01",
+   "at": null,
+   "see": "Daniel standing in the rain at night under a streetlight, looking up as the rain begins to stop.",
+   "prompt": "Daniel standing alone on a wet city street at night under a streetlight, rain falling, his face lifted upward with a small hopeful look, warm light breaking through the clouds above.",
+   "motion": "push"
+  },
+  {
+   "id": "02",
+   "at": "we have peace with God",
+   "see": "Daniel sitting on a hillside at sunrise, calm, eyes closed.",
+   "prompt": "Daniel sitting on a grassy hillside at sunrise, eyes closed, a calm peaceful smile, warm golden light on his face, a soft breeze.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "03",
+   "at": "through whom we have gained access",
+   "see": "A wooden door opening into bright golden light; Daniel stepping through.",
+   "prompt": "Daniel seen from behind stepping through an old wooden door that opens into bright warm golden light, his hand on the door.",
+   "motion": "push"
+  },
+  {
+   "id": "04",
+   "at": "and we boast in the hope",
+   "see": "Daniel on a mountaintop at sunrise with arms open wide.",
+   "prompt": "Daniel standing on a rocky mountaintop at sunrise with his arms open wide, the sun rising over the clouds below him.",
+   "motion": "zoom_out"
+  },
+  {
+   "id": "05",
+   "at": "Not only so, but we also glory",
+   "see": "Daniel in a hospital waiting room, tired, holding his mother's hand.",
+   "prompt": "Daniel sitting in a hospital waiting room late at night, tired and worried, holding his mother's hand beside him, cold fluorescent light.",
+   "motion": "pan_right"
+  },
+  {
+   "id": "06",
+   "at": "suffering produces perseverance",
+   "see": "Daniel running up stadium steps in the rain, exhausted but pushing on.",
+   "prompt": "Daniel running up concrete stadium steps in the rain at dawn, soaked and exhausted but pushing on, determined face.",
+   "motion": "tilt_up"
+  },
+  {
+   "id": "07",
+   "at": "perseverance, character",
+   "see": "Daniel's hands working steadily on a carpentry bench.",
+   "prompt": "Close-up of Daniel's hands carefully sanding a piece of wood at a carpentry workbench, sawdust in a beam of morning light, steady and patient.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "08",
+   "at": "and character, hope",
+   "see": "A small green seedling breaking through cracked dry ground in morning light.",
+   "prompt": "A small green seedling breaking through cracked dry ground, a single drop of dew on its leaf, warm morning light, no people.",
+   "motion": "push"
+  },
+  {
+   "id": "09",
+   "at": "And hope does not put us to shame",
+   "see": "Daniel looking up as sunlight breaks through storm clouds.",
+   "prompt": "Daniel standing in an open field looking up as bright rays of sunlight break through dark storm clouds, his face lit with hope.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "10",
+   "at": "because God's love has been poured out",
+   "see": "Golden light pouring down on Daniel from above, like warm rain.",
+   "prompt": "Daniel standing with his eyes closed and palms open as warm golden light pours down on him from above like gentle rain, light particles around him.",
+   "motion": "push"
+  },
+  {
+   "id": "11",
+   "at": "You see, at just the right time",
+   "see": "An old clock tower at dawn, hands nearly at the hour.",
+   "prompt": "An old stone clock tower at dawn with the clock's hands nearly at the hour, birds flying past, golden sky, no people.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "12",
+   "at": "when we were still powerless",
+   "see": "Daniel lying on the floor of a dark room, exhausted and defeated.",
+   "prompt": "Daniel lying on the floor of a dark empty room, exhausted and defeated, one arm over his eyes, a faint light under the door.",
+   "motion": "static"
+  },
+  {
+   "id": "13",
+   "at": "Christ died for the ungodly",
+   "see": "A wooden cross on a hill under a dark sky, a single beam of light on it.",
+   "prompt": "A rough wooden cross on a hill under a dark stormy sky, a single beam of light falling on it.",
+   "motion": "push"
+  },
+  {
+   "id": "14",
+   "at": "Very rarely will anyone die",
+   "see": "A firefighter carrying a child out of smoke.",
+   "prompt": "A firefighter carrying a small child out of thick smoke from a burning building at night, orange glow behind them.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "15",
+   "at": "But God demonstrates his own love",
+   "see": "Daniel kneeling at the foot of the cross at sunrise, tears on his face.",
+   "prompt": "Daniel kneeling at the foot of the wooden cross on the hill as the sun rises behind it, tears on his face, warm light washing over him.",
+   "motion": "push"
+  },
+  {
+   "id": "16",
+   "at": "Since we have now been justified",
+   "see": "A heavy iron chain breaking apart in golden light.",
+   "prompt": "Close-up of a heavy iron chain snapping apart, sparks of golden light where it breaks, dark background, no people.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "17",
+   "at": "For if while we were God's enemies",
+   "see": "A father running to hug his son on a country road at sunset.",
+   "prompt": "Daniel's older father, a grey-bearded Black man in a cardigan, running down a country road at sunset to embrace Daniel, who is walking home with his head down.",
+   "motion": "pan_right"
+  },
+  {
+   "id": "18",
+   "at": "How much more, having been reconciled",
+   "see": "Daniel and his father embracing tightly, both crying with joy.",
+   "prompt": "Daniel and his father embracing tightly on the country road at sunset, both crying with joy, warm golden light.",
+   "motion": "zoom_in"
+  },
+  {
+   "id": "19",
+   "at": "Not only is this so, but we also boast",
+   "see": "Daniel walking with friends at sunrise, laughing, light all around.",
+   "prompt": "Daniel walking with his three friends along a path at sunrise, laughing together, warm golden light all around them.",
+   "motion": "pan_left"
+  },
+  {
+   "id": "20",
+   "at": "through whom we have now received",
+   "see": "Daniel looking straight into the camera with quiet hope, sunrise behind him.",
+   "prompt": "Daniel looking straight into the camera with a quiet hopeful smile, a sunrise glowing behind him, close-up portrait.",
+   "motion": "push"
+  }
+ ]
+}
