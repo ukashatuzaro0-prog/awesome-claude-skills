@@ -123,8 +123,8 @@ function ornament(ctx, y, a = 1, w = 120) {
   ctx.fillStyle = C.hi; ctx.translate(W / 2, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore();
 }
 function cornerLabel(ctx, book, part, a = 1) {
-  spaced(ctx, book, 44, 112, 21, { align: 'left', a: 0.85 * a, color: C.hi, glow: 'rgba(120,190,240,0.6)', blur: 10, ls: 4 });
-  spaced(ctx, part, 44, 140, 13, { align: 'left', a: 0.7 * a, weight: 500, ls: 3 });
+  spaced(ctx, book, 44, 112, 21, { align: 'left', a: 0.95 * a, color: C.hi, glow: 'rgba(0,0,0,0.9)', blur: 8, ls: 4 });
+  spaced(ctx, part, 44, 140, 13, { align: 'left', a: 0.9 * a, weight: 500, ls: 3, glow: 'rgba(0,0,0,0.9)', blur: 8 });
 }
 
 // ---------- compositing ----------
