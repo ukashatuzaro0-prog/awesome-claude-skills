@@ -17,6 +17,7 @@ function photo(ctx, key, lt, o = {}) {
   ctx.drawImage(im, x, y, dw, dh); ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,186,105,0.35)'; ctx.fillRect(0, 0, W, H); ctx.restore();
   if (o.dark) { ctx.fillStyle = `rgba(4,6,10,${o.dark})`; ctx.fillRect(0, 0, W, H); }
+  return (px, py) => [x + px / im.width * dw, y + py / im.height * dh]; // image pixel -> screen
 }
 const DUST = (() => { const r = rng(11); return Array.from({ length: 70 }, () => ({ x: r() * W, y: r() * H, s: 0.8 + r() * 2.4, v: 4 + r() * 12, p: r() * 6.28, d: r() - .5 })); })();
 function dust(ctx, t, a = 1, box = [0, 0, W, H]) {
