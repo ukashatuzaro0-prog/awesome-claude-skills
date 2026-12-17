@@ -34,7 +34,7 @@ function render(t) {
   // hook: heavy text from the very first frame
   const ha = 1 - ramp(t, S[1].start - 0.3, S[1].start + 0.1);
   if (ha > 0) hook(ctx, [[['NOBODY']], [['PICKED', true], ['YOU?']]], t, 330, 96, ha);
-  caption(ctx, S[0], t, 1000, { alpha: fadeWin(t, -1, S[1].start - 0.3, 0.3) });
+  caption(ctx, S[0], t, 920, { alpha: fadeWin(t, -1, S[1].start - 0.3, 0.3) });
   // verse screen
   const va = fadeWin(t, S[1].start - 0.1, S[2].start - 0.4, 0.35);
   if (va > 0) {
@@ -42,9 +42,9 @@ function render(t) {
     caption(ctx, S[1], t, 545, { size: 44, alpha: va, maxW: 580 });
     spaced(ctx, 'EPHESIANS 1:4 · NIV', W / 2, 690, 15, { a: va * 0.9, color: C.hi, weight: 500, ls: 5 });
   }
-  caption(ctx, S[2], t, 1000, { alpha: fadeWin(t, S[2].start - 0.1, S[3].start - 0.3, 0.25) });
-  caption(ctx, S[3], t, 1000, { alpha: fadeWin(t, S[3].start - 0.1, S[4].start - 0.3, 0.25) });
-  caption(ctx, S[4], t, 1000, { alpha: fadeWin(t, S[4].start - 0.1, S[5].start - 0.3, 0.25) });
+  caption(ctx, S[2], t, 920, { alpha: fadeWin(t, S[2].start - 0.1, S[3].start - 0.3, 0.25) });
+  caption(ctx, S[3], t, 920, { alpha: fadeWin(t, S[3].start - 0.1, S[4].start - 0.3, 0.25) });
+  caption(ctx, S[4], t, 920, { alpha: fadeWin(t, S[4].start - 0.1, S[5].start - 0.3, 0.25) });
   // AMEN
   const amenT = at(5, 6), aa = fadeWin(t, amenT - 0.1, S[6].start - 0.3, 0.3);
   if (aa > 0) {
@@ -53,7 +53,7 @@ function render(t) {
     ctx.font = '900 150px Montserrat'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '6px';
     ctx.shadowColor = 'rgba(243,199,110,0.9)'; ctx.shadowBlur = 40; ctx.fillStyle = C.hi; ctx.fillText('AMEN', 0, 0); ctx.restore();
   }
-  caption(ctx, S[5], t, 1000, { alpha: fadeWin(t, S[5].start - 0.1, S[6].start - 0.3, 0.25) });
+  caption(ctx, S[5], t, 920, { alpha: fadeWin(t, S[5].start - 0.1, S[6].start - 0.3, 0.25) });
   // series label, small in the corner (never a title card)
   cornerLabel(ctx, 'EPHESIANS', 'PART 1 OF 8', 1 - ramp(t, S[6].start - 0.3, S[6].start));
 }

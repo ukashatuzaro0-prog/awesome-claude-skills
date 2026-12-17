@@ -74,9 +74,9 @@ function render(t) {
     hook(ctx, [word.split(' ').map(w => [w, true])], 99, 318, 68, a); ctx.restore();
   });
   S.forEach((s, i) => { if (i === L.end) return;
-    caption(ctx, s, t, 1000, { alpha: fadeWin(t, s.start - 0.1, CUT === 'short' && i === 0 ? FT[0] - 0.05 : (S[i + 1] ? S[i + 1].start : DUR) - 0.3, CUT === 'short' && i === 0 ? 0.05 : 0.25) }); });
-  if (CUT === 'short') caption(ctx, S[L.end], t, 1000, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, DUR + 1, 0.25) });
-  else caption(ctx, S[L.end], t, 1000, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, at(6, 3) - 0.2, 0.2) });
+    caption(ctx, s, t, 920, { alpha: fadeWin(t, s.start - 0.1, CUT === 'short' && i === 0 ? FT[0] - 0.05 : (S[i + 1] ? S[i + 1].start : DUR) - 0.3, CUT === 'short' && i === 0 ? 0.05 : 0.25) }); });
+  if (CUT === 'short') caption(ctx, S[L.end], t, 920, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, DUR + 1, 0.25) });
+  else caption(ctx, S[L.end], t, 920, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, at(6, 3) - 0.2, 0.2) });
   cornerLabel(ctx, 'EPHESIANS', 'NEW SERIES', 1 - ramp(t, endStart - 0.1, endStart + 0.2));
 }
 window.READY = loadImages(IMGS);
