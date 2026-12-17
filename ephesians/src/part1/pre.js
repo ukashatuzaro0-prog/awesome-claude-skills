@@ -122,4 +122,4 @@ const TL = {
   }
  ],
  "total": 25.846
-}; const FOCUS = { pitch: [0.62, 0.36], beam: [0.55, 0.3], lamp: [0.12, 0.53] };
+}; const FOCUS = { pitch: [0.62, 0.36], beam: [0.55, 0.3], lamp: [0.13, 0.5] };

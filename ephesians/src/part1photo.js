@@ -1,7 +1,7 @@
 // Ephesians Part 1 (photo design). Needs TL (timeline from the narration) and FOCUS (where the man/lamp are in each picture).
-const S = TL.segs, DUR = TL.total + 2.2;
+const S = TL.segs, DUR = TL.total + 0.8;
 const at = (i, k) => parseSeg(S[i])[k].t;           // time of word k in line i
-const IMGS = { pitch: 'img/pitch.png', beam: 'img/beam.png', paul: 'img/paul.png' };
+const IMGS = { logo: 'img/logo.png', pitch: 'img/pitch.png', beam: 'img/beam.png', paul: 'img/paul.png' };
 const F = FOCUS;
 
 const SCENES = [
@@ -21,16 +21,8 @@ const SCENES = [
   { start: S[5].start - 0.2, end: S[6].start - 0.1, fade: 0.4, draw: (c, t, lt) => {
       photo(c, 'beam', lt + 9, { z0: 1.04, z1: 1.0, dur: 4, blur: 6, dark: 0.55 });
       rays(c, t, W / 2, -60, 0.8, 0.8); dust(c, t, 0.9); } },
-  { start: S[6].start - 0.2, end: DUR + 1, fade: 0.4, draw: (c, t, lt) => {
-      c.fillStyle = '#07090d'; c.fillRect(0, 0, W, H);
-      glow(c, W / 2, 560, 600, GOLD, 0.12); dust(c, t, 0.6);
-      const a = ease(ramp(lt, 0.1, 0.8));
-      spaced(c, 'SCROLL BY SCROLL', W / 2, 470, 18, { a, ls: 6 });
-      spaced(c, 'EPHESIANS', W / 2, 540, 64, { a, color: C.hi, glow: 'rgba(243,199,110,0.8)', blur: 28, ls: 8 });
-      c.save(); c.globalAlpha = a; c.font = 'italic 500 34px "Cormorant Garamond"'; c.textAlign = 'center'; c.fillStyle = C.text;
-      c.fillText('Who You Are in Christ', W / 2, 610); c.restore();
-      ornament(c, 660, a * 0.8);
-      spaced(c, 'PART 2 · FORGIVEN IN FULL', W / 2, 700, 15, { a: a * 0.85, weight: 500, ls: 4 }); } },
+  { start: S[6].start - 0.2, end: DUR + 1, fade: 0.4, draw: (c, t, lt) => endCard(c, t, lt,
+      { followAt: S[6].start - 0.3, follow: [[['FOLLOW']], [['FOR'], ['PART', true], ['2', true]], [['TOMORROW']]], sub: 'FORGIVEN IN FULL' }) },
 ];
 
 function render(t) {
@@ -62,7 +54,6 @@ function render(t) {
     ctx.shadowColor = 'rgba(243,199,110,0.9)'; ctx.shadowBlur = 40; ctx.fillStyle = C.hi; ctx.fillText('AMEN', 0, 0); ctx.restore();
   }
   caption(ctx, S[5], t, 1000, { alpha: fadeWin(t, S[5].start - 0.1, S[6].start - 0.3, 0.25) });
-  caption(ctx, S[6], t, 1000, { size: 42, alpha: fadeWin(t, S[6].start - 0.1, DUR + 1, 0.25) });
   // series label, small in the corner (never a title card)
   cornerLabel(ctx, 'EPHESIANS', 'PART 1 OF 8', 1 - ramp(t, S[6].start - 0.3, S[6].start));
 }

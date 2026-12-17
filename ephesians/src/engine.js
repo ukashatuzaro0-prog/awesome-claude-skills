@@ -85,7 +85,7 @@ function parseSeg(seg) {
   toks.forEach((k, i) => k.t = seg.words ? seg.words[i] : seg.start + span * i / n);
   return (seg._w = toks);
 }
-function fontFor(k, size) { return k.hi ? `italic 600 ${size}px "Cormorant Garamond"` : `500 ${size}px "Cormorant Garamond"`; }
+function fontFor(k, size) { return k.hi ? `italic ${C.capW || 600} ${size}px "Cormorant Garamond"` : `${C.capW || 500} ${size}px "Cormorant Garamond"`; }
 function layout(ctx, toks, size, maxW) {
   const lines = [[]]; let lw = 0; ctx.font = fontFor({}, size); const sp = ctx.measureText(' ').width;
   for (const k of toks) { ctx.font = fontFor(k, size); k.w = ctx.measureText(k.s).width;
@@ -94,18 +94,20 @@ function layout(ctx, toks, size, maxW) {
   return { lines, sp };
 }
 function caption(ctx, seg, t, cy, o = {}) {
-  const size = o.size || 46, lh = size * 1.2, toks = parseSeg(seg);
+  const size = (o.size || 46) * (C.capScale || 1), lh = size * 1.2, toks = parseSeg(seg);
   const a = o.alpha ?? fadeWin(t, seg.start - 0.15, seg.hold ?? seg.end + 0.6, 0.3);
   if (a <= 0) return;
-  const { lines, sp } = layout(ctx, toks, size, o.maxW || 560);
+  const { lines, sp } = layout(ctx, toks, size, (o.maxW || 560) * (C.capScale ? 1.12 : 1));
   let y = cy - (lines.length - 1) * lh / 2;
   ctx.save(); ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 14;
   for (const ln of lines) {
     const tw = ln.reduce((s, k) => s + k.w, 0) + sp * (ln.length - 1); let x = W / 2 - tw / 2;
     for (const k of ln) {
       const r = ramp(t, k.t - 0.05, k.t + 0.25), wa = C.dim + (1 - C.dim) * r;
-      ctx.globalAlpha = a * wa; ctx.font = fontFor(k, size); ctx.fillStyle = k.hi ? C.hi : C.text;
-      ctx.fillText(k.s, x, y + (1 - r) * 4); x += k.w + sp;
+      ctx.globalAlpha = a * wa; ctx.font = fontFor(k, size); ctx.fillStyle = k.hi ? (C.capHi || C.hi) : C.text;
+      const yy = y + (C.dim < 1 ? (1 - r) * 4 : 0);
+      if (C.capStroke) { ctx.save(); ctx.shadowBlur = 0; ctx.lineWidth = C.capStroke; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.strokeText(k.s, x, yy); ctx.restore(); }
+      ctx.fillText(k.s, x, yy); x += k.w + sp;
     }
     y += lh;
   }

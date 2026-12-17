@@ -32,4 +32,4 @@ const CUT = 'short'; const TL = {
   }
  ],
  "total": 10.366
-}; const F = { paulw: [0.12, 0.53], hand: [0.5, 0.72, 0.95, 0.1] };
+}; const F = { paulw: [0.13, 0.5], hand: [0.5, 0.72, 0.95, 0.1] };

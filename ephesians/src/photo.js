@@ -1,5 +1,7 @@
 // Photo-style additions for the Ephesians series: gold accent, graded stills with motion, dust, rays, lamp flicker.
 C.hi = '#f3c76e';
+// subtitles: bigger, solid white, whole line at once, dark outline for bright pictures
+Object.assign(C, { text: '#ffffff', capHi: '#ffffff', dim: 1, capW: 700, capScale: 1.2, capStroke: 5 });
 const GOLD = 'rgba(243,199,110,A)';
 const IMG = {};
 function loadImages(map) {
@@ -68,4 +70,36 @@ function hook(ctx, lines, t, cy, size, a = 1) {
     y += lh;
   }
   ctx.restore();
+}
+
+// Corner label with the channel logo (replaces the plain label)
+function cornerLabel(ctx, book, part, a = 1) {
+  if (a <= 0) return;
+  const lg = IMG.logo;
+  if (lg) { const w = 54, h = w * lg.height / lg.width; ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 10; ctx.drawImage(lg, 40, 124 - h / 2, w, h); ctx.restore(); }
+  spaced(ctx, book, 106, 114, 21, { align: 'left', a: 0.95 * a, color: C.hi, glow: 'rgba(0,0,0,0.9)', blur: 8, ls: 4 });
+  spaced(ctx, part, 106, 140, 13, { align: 'left', a: 0.9 * a, weight: 500, ls: 3, glow: 'rgba(0,0,0,0.9)', blur: 8 });
+}
+// One end card: logo + series title, then (from followAt) the big follow line.
+function endCard(c, t, lt, o) {
+  c.fillStyle = '#07090d'; c.fillRect(0, 0, W, H); glow(c, W / 2, 560, 620, GOLD, 0.14); dust(c, t, 0.6);
+  const a = ease(ramp(lt, 0.0, 0.45)), f = o.followAt == null ? 0 : ease(ramp(t, o.followAt, o.followAt + 0.3));
+  const lg = IMG.logo;
+  if (lg) { const w = 230 - 60 * f, h = w * lg.height / lg.width, y = 330 - 90 * f;
+    c.save(); c.globalAlpha = a; c.shadowColor = 'rgba(243,199,110,0.5)'; c.shadowBlur = 30; c.drawImage(lg, W / 2 - w / 2, y - h / 2, w, h); c.restore(); }
+  const ta = a * (1 - f);
+  if (ta > 0) {
+    spaced(c, 'SCROLL BY SCROLL', W / 2, 480, 18, { a: ta, ls: 6 });
+    spaced(c, 'EPHESIANS', W / 2, 550, 72, { a: ta, color: C.hi, glow: 'rgba(243,199,110,0.85)', blur: 32, ls: 9 });
+    c.save(); c.globalAlpha = ta; c.font = 'italic 600 38px "Cormorant Garamond"'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('Who You Are in Christ', W / 2, 625); c.restore();
+    ornament(c, 672, ta * 0.8);
+    if (o.line) spaced(c, o.line, W / 2, 712, 17, { a: ta * 0.95, weight: 600, ls: 4 });
+  }
+  if (f > 0) {
+    spaced(c, 'EPHESIANS', W / 2, 360, 26, { a: f, color: C.hi, ls: 7 });
+    const pop = 1 + 0.06 * (1 - f);
+    c.save(); c.translate(W / 2, 560); c.scale(pop, pop); c.translate(-W / 2, -560);
+    hook(c, o.follow, 99, 560, 92, f); c.restore();
+    if (o.sub) spaced(c, o.sub, W / 2, 730, 17, { a: f * 0.95, weight: 600, ls: 4, color: C.hi });
+  }
 }

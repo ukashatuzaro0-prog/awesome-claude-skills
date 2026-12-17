@@ -1,7 +1,7 @@
 // Ephesians trailer (full cut and under-15s cut). Needs TL, CUT ('full'|'short').
-const S = TL.segs, DUR = TL.total + (CUT === 'full' ? 2.0 : 1.6);
+const S = TL.segs, DUR = TL.total + (CUT === 'full' ? 0.8 : 1.0);
 const at = (i, k) => parseSeg(S[i])[k].t;
-const IMGS = Object.fromEntries(['phone', 'paulw', 'hand', 'pitch', 'stain', 'treadmill', 'road', 'roots', 'stone', 'clock', 'armour'].map(k => [k, `img/tr_${k}.png`]));
+const IMGS = Object.fromEntries([['logo', 'img/logo.png']].concat(['phone', 'paulw', 'hand', 'pitch', 'stain', 'treadmill', 'road', 'roots', 'stone', 'clock', 'armour'].map(k => [k, `img/tr_${k}.png`])));
 const FL = [ // the 8 parts, each flashed on its word
   ['pitch', 'CHOSEN', 1], ['stain', 'FORGIVEN', 2], ['treadmill', 'SAVED BY GRACE', 3], ['road', 'BROUGHT NEAR', 4],
   ['roots', 'LOVED BEYOND MEASURE', 5], ['stone', 'FORGIVE', 6], ['clock', 'USE YOUR TIME', 7], ['armour', 'STAND', 8]];
@@ -26,19 +26,10 @@ FL.forEach(([img], k) => add(FT[k], FT[k + 1], 0.04, (c, t, lt) => {
   const map = photo(c, img, lt, img === 'armour' ? { z0: 1.1, z1: 1.0, dur: 1.6, fy0: .3, fy1: .3 } : { z0: 1.28, z1: 1.08, dur: 1.6 }); dust(c, t, 0.6);
   if (img === 'armour') armourOfLight(c, map, lt);
   const fl = 1 - ramp(lt, 0, 0.18); if (fl > 0) { c.fillStyle = `rgba(255,235,190,${0.55 * fl})`; c.fillRect(0, 0, W, H); } }));
-// end card
-add(endStart, DUR + 1, 0.4, (c, t, lt) => {
-  c.fillStyle = '#07090d'; c.fillRect(0, 0, W, H); glow(c, W / 2, 560, 620, GOLD, 0.14); dust(c, t, 0.6);
-  const a = ease(ramp(lt, 0.05, 0.7));
-  spaced(c, 'SCROLL BY SCROLL', W / 2, 450, 18, { a, ls: 6 });
-  const pop = 1 + 0.06 * (1 - ease(ramp(lt, 0, 0.6)));
-  c.save(); c.translate(W / 2, 525); c.scale(pop, pop); c.translate(-W / 2, -525);
-  spaced(c, 'EPHESIANS', W / 2, 525, 72, { a, color: C.hi, glow: 'rgba(243,199,110,0.85)', blur: 32, ls: 9 }); c.restore();
-  c.save(); c.globalAlpha = a; c.font = 'italic 500 36px "Cormorant Garamond"'; c.textAlign = 'center'; c.fillStyle = C.text;
-  c.fillText('Who You Are in Christ', W / 2, 600); c.restore();
-  ornament(c, 650, a * 0.8);
-  spaced(c, '8 PARTS · STARTS 26 DECEMBER', W / 2, 690, 16, { a: a * 0.9, weight: 500, ls: 4 });
-});
+// one end card, then the follow line (full cut)
+add(endStart, DUR + 1, 0.35, (c, t, lt) => endCard(c, t, lt, CUT === 'full'
+  ? { line: '8 PARTS · STARTS 26 DECEMBER', followAt: at(6, 3) - 0.15, follow: [[['FOLLOW']], [['FOR'], ['PART', true], ['1', true]], [['TOMORROW']]], sub: 'CHOSEN BEFORE YOU WERE BORN' }
+  : { line: '8 PARTS · STARTS 26 DECEMBER' }));
 
 // golden armour made of light, drawn over the young man (image pixel coords of tr_armour.png)
 function armourOfLight(c, map, lt) {
@@ -84,7 +75,8 @@ function render(t) {
   });
   S.forEach((s, i) => { if (i === L.end) return;
     caption(ctx, s, t, 1000, { alpha: fadeWin(t, s.start - 0.1, CUT === 'short' && i === 0 ? FT[0] - 0.05 : (S[i + 1] ? S[i + 1].start : DUR) - 0.3, CUT === 'short' && i === 0 ? 0.05 : 0.25) }); });
-  caption(ctx, S[L.end], t, 1000, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, DUR + 1, 0.25) });
+  if (CUT === 'short') caption(ctx, S[L.end], t, 1000, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, DUR + 1, 0.25) });
+  else caption(ctx, S[L.end], t, 1000, { size: 42, alpha: fadeWin(t, S[L.end].start - 0.1, at(6, 3) - 0.2, 0.2) });
   cornerLabel(ctx, 'EPHESIANS', 'NEW SERIES', 1 - ramp(t, endStart - 0.1, endStart + 0.2));
 }
 window.READY = loadImages(IMGS);
