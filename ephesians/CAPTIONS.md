@@ -1,6 +1,6 @@
 # Ephesians: Scroll By Scroll — post captions
 
-One set per video for each platform. Copy and paste as written.
+One video per part, posted to all three platforms. Each platform gets its own caption. Copy and paste as written.
 
 - **TikTok:** the hook question first, a short line, the AMEN call, 4 to 5 hashtags.
 - **Facebook Reels:** a little longer and personal, the verse written out, ask people to share, 2 to 3 hashtags.
@@ -16,14 +16,10 @@ Verses are NIV. Check them against your own Bible before posting.
 > Do you really know who you are in Christ? Paul wrote Ephesians from a prison cell, and it changes how you see yourself. 8 parts, one a day, starting tomorrow. Follow so you don't miss Part 1.
 > #Ephesians #BibleStudy #NewSeries #ScrollByScroll #Christian
 
-**Facebook (full trailer)**
+**Facebook**
 > Do you really know who you are in Christ?
 > About 2,000 years ago, Paul sat in chains and wrote a short letter to the church in Ephesus. Starting tomorrow, we're going through it together in 8 short parts: chosen, forgiven, saved by grace, brought near, loved beyond measure, and how to live it out.
 > Follow the page so Part 1 shows up in your feed tomorrow.
-> #Ephesians #ScrollByScroll
-
-**Facebook (under 15 seconds cut)**
-> Ephesians. 8 parts. Starts tomorrow. Who are you in Christ? Follow so you don't miss Part 1.
 > #Ephesians #ScrollByScroll
 
 **YouTube Shorts**
