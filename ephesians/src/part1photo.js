@@ -1,5 +1,5 @@
 // Ephesians Part 1 (photo design). Needs TL (timeline from the narration) and FOCUS (where the man/lamp are in each picture).
-const S = TL.segs, DUR = TL.total + 0.8;
+const S = TL.segs, DUR = TL.total + 1.6;
 const at = (i, k) => parseSeg(S[i])[k].t;           // time of word k in line i
 const IMGS = { logo: 'img/logo.png', pitch: 'img/pitch.png', beam: 'img/beam.png', paul: 'img/paul.png' };
 const F = FOCUS;
@@ -9,13 +9,13 @@ const SCENES = [
       photo(c, 'pitch', t, { z0: 1.16, z1: 1.03, dur: 5, fx0: F.pitch[0], fy0: F.pitch[1], fx1: F.pitch[0], fy1: F.pitch[1] - 0.02 });
       dust(c, t, 0.8); } },
   { start: S[1].start - 0.2, end: S[2].start - 0.1, fade: 0.45, draw: (c, t, lt) => {
-      photo(c, 'paul', lt, { z0: 1.16, z1: 1.05, dur: 7, fx0: .5, fy0: .45, fx1: .5, fy1: .5, dark: 0.5 });
+      photo(c, 'paul', lt, { z0: 1.16, z1: 1.04, dur: 8, fx0: .5, fy0: .45, fx1: .5, fy1: .5, dark: 0.5 });
       lamp(c, t, F.lamp[0] * W, F.lamp[1] * H, 360, 0.9); dust(c, t, 0.4); } },
   { start: S[2].start - 0.2, end: at(2, 11) - 0.2, fade: 0.45, draw: (c, t, lt) => {
       photo(c, 'pitch', lt, { z0: 1.06, z1: 1.3, dur: 6, fx0: .5, fy0: .5, fx1: F.pitch[0], fy1: F.pitch[1] });
       dust(c, t, 0.8); } },
   { start: at(2, 11) - 0.4, end: S[5].start - 0.1, fade: 0.5, draw: (c, t, lt) => {
-      photo(c, 'beam', lt, { z0: 1.25, z1: 1.04, dur: 9, fx0: F.beam[0], fy0: F.beam[1], fx1: .5, fy1: .5 });
+      photo(c, 'beam', lt, { z0: 1.25, z1: 1.04, dur: 13, fx0: F.beam[0], fy0: F.beam[1], fx1: .5, fy1: .5 });
       const boost = 0.6 + 0.6 * ease(ramp(t, at(4, 5) - 0.2, at(4, 7) + 0.3));
       rays(c, t, F.beam[0] * W, -60, boost, 0.6); dust(c, t, boost); } },
   { start: S[5].start - 0.2, end: S[6].start - 0.1, fade: 0.4, draw: (c, t, lt) => {
