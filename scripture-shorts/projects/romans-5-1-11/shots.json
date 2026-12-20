@@ -46,7 +46,8 @@
    "at": null,
    "see": "Daniel standing in the rain at night under a streetlight, looking up as the rain begins to stop.",
    "prompt": "Daniel standing alone on a wet city street at night under a streetlight, rain falling, his face lifted upward with a small hopeful look, warm light breaking through the clouds above.",
-   "motion": "push"
+   "motion": "push",
+   "caption_y": 0.87
   },
   {
    "id": "02",
@@ -74,7 +75,8 @@
    "at": "Not only so, but we also glory",
    "see": "Daniel in a hospital waiting room, tired, holding his mother's hand.",
    "prompt": "Daniel sitting in a hospital waiting room late at night, tired and worried, holding his mother's hand beside him, cold fluorescent light.",
-   "motion": "pan_right"
+   "motion": "pan_right",
+   "gen_prompt": "a worried young Black man in an olive t-shirt sitting in a hospital waiting room at night holding the hand of his mother, an older Black woman, cold fluorescent light"
   },
   {
    "id": "06",
@@ -102,14 +104,16 @@
    "at": "And hope does not put us to shame",
    "see": "Daniel looking up as sunlight breaks through storm clouds.",
    "prompt": "Daniel standing in an open field looking up as bright rays of sunlight break through dark storm clouds, his face lit with hope.",
-   "motion": "zoom_in"
+   "motion": "zoom_in",
+   "gen_prompt": "a young man seen from behind standing in a wide open field looking up at bright sun rays breaking through dark storm clouds, hope"
   },
   {
    "id": "10",
    "at": "because God's love has been poured out",
    "see": "Golden light pouring down on Daniel from above, like warm rain.",
    "prompt": "Daniel standing with his eyes closed and palms open as warm golden light pours down on him from above like gentle rain, light particles around him.",
-   "motion": "push"
+   "motion": "push",
+   "gen_prompt": "a young Black man with eyes closed and palms open upward, warm golden light rays pouring down on him from the sky, glowing particles in the air"
   },
   {
    "id": "11",
@@ -144,14 +148,16 @@
    "at": "But God demonstrates his own love",
    "see": "Daniel kneeling at the foot of the cross at sunrise, tears on his face.",
    "prompt": "Daniel kneeling at the foot of the wooden cross on the hill as the sun rises behind it, tears on his face, warm light washing over him.",
-   "motion": "push"
+   "motion": "push",
+   "gen_prompt": "a young Black man in an olive t-shirt kneeling with head bowed at the foot of a large wooden cross on a grassy hill at sunrise"
   },
   {
    "id": "16",
    "at": "Since we have now been justified",
    "see": "A heavy iron chain breaking apart in golden light.",
    "prompt": "Close-up of a heavy iron chain snapping apart, sparks of golden light where it breaks, dark background, no people.",
-   "motion": "zoom_in"
+   "motion": "zoom_in",
+   "gen_prompt": "close-up of a rusty iron chain snapped in two, the broken link glowing with golden sparks, dark background"
   },
   {
    "id": "17",
@@ -179,7 +185,8 @@
    "at": "through whom we have now received",
    "see": "Daniel looking straight into the camera with quiet hope, sunrise behind him.",
    "prompt": "Daniel looking straight into the camera with a quiet hopeful smile, a sunrise glowing behind him, close-up portrait.",
-   "motion": "push"
+   "motion": "push",
+   "caption_y": 0.8
   }
  ]
 }
