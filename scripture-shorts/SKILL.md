@@ -94,6 +94,18 @@ another picture until its own exists.
 ```
 Pick a verse heard in the video, and keep the message to about three short lines.
 
+## Made here, with nothing from the user
+
+- **Narration (series voice "A")**: `scripts/narrate.py --text "..." --out passage.mp3` reads any text with the
+  free Piper voice en_US-ryan-high (clear, steady American man), slowed slightly with a light room echo, and writes
+  passage.json word timings for assemble.py. Use it for passages or messages that are not in the audio Bible.
+  Never imitate a real narrator's voice; a user's own voice only from their own recording and with their OK.
+- **Realistic pictures**: `scripts/local_images.py shots.json OUTDIR 11,22` makes each shot's picture with
+  SDXL-Turbo on the CPU (about 10 s each, no key). Make 2-3 seeds per shot, look at a contact sheet, remake
+  misses with a short `gen_prompt`, then enlarge the picks to 1080x1920. Faces vary a little between shots.
+- **Drawn styles**: `scripts/scenes.py` (paper-cut or stained glass) draws every shot from a `scene` block.
+- **Big opening**: project `hook` {"text": "LIVE BY|THE SPIRIT", "sub": "Galatians 5:16", "dur": 3, "y": 0.66}.
+
 ## Rights and originality (tell the user)
 - Modern translations are copyrighted (NIV: Biblica; ESV: Crossway; NLT: Tyndale). Their permission terms usually allow short quotations but not complete books, and a narrator's recording has its own copyright. The KJV, WEB and BSB translations are free to use.
 - Use your own images, AI images you generated, or public-domain paintings. Don't use thumbnails or footage from other channels, and don't copy another creator's watermark or exact look.
