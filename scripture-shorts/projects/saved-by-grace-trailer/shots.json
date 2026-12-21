@@ -38,9 +38,9 @@
    "at": null,
    "motion": "push",
    "caption_y": 0.82,
-   "see": "You walking through a busy market at dusk with a long handwritten list, worried.",
+   "see": "You (young Middle Eastern man, mustard-yellow tunic) walking through an ancient market at dusk with a long list, worried.",
    "prompt": "",
-   "gen_prompt": "wide shot of a busy colourful market street at dusk with tall awnings and hanging lanterns filling the top half, a small chibi young Nigerian man with dark brown skin in a mustard-yellow t-shirt and grey jeans walking in the lower half holding a long paper list, worried face, cute chibi cartoon illustration, soft warm storybook colours"
+   "gen_prompt": "a young Middle Eastern man in a bright mustard-yellow tunic, olive skin, short black curly hair, worried face, walking and holding a long paper scroll list, ancient Middle Eastern market street at dusk with stone houses, clay pots and oil lamps above him, cute chibi cartoon illustration, big round head, soft warm storybook colours"
   },
   {
    "id": "02",
@@ -66,7 +66,7 @@
    "label": "JAMES",
    "see": "James with his scroll in a village street, looking at a hungry woman and child.",
    "prompt": "",
-   "gen_prompt": "a chibi man with a short square black beard and black hair tied back, forest-green tunic, holding a scroll, looking with concern at a poor woman and small child sitting by a wall in an old village street at evening, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical",
+   "gen_prompt": "a chibi Middle Eastern man with light-brown skin, long narrow face, black hair tied back, short square black beard, forest-green tunic, holding a scroll, looking with concern at a poor Middle Eastern mother in a sand-coloured headcloth and her small child sitting hungry by a stone wall in an ancient village street at evening, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight",
    "label_y": 0.9
   },
   {
@@ -75,7 +75,7 @@
    "motion": "push",
    "see": "A tall closed wooden gate glowing at night, You small in front of it.",
    "prompt": "",
-   "gen_prompt": "a tall closed ancient wooden gate glowing with soft golden light at night, a tiny chibi young man in a mustard-yellow t-shirt standing small in front of it looking up, starry sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical"
+   "gen_prompt": "a tall closed ancient wooden city gate glowing with soft golden light at night, a tiny chibi young Middle Eastern man in a mustard-yellow tunic standing small in front of it looking up, starry sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight"
   },
   {
    "id": "06",
@@ -83,7 +83,7 @@
    "motion": "zoom_out",
    "see": "You at a crossroads at sunrise, one path to a hill with a wooden cross.",
    "prompt": "",
-   "gen_prompt": "a green hill at sunrise with a big old wooden cross on top, a dirt path winding up to it, a tiny cartoon boy in a yellow t-shirt seen from behind at the bottom of the path, golden sky, cute chibi cartoon illustration, soft warm storybook colours"
+   "gen_prompt": "a green hill at sunrise with a big old wooden cross on top, a dirt path winding up to it, a tiny chibi young man in a mustard-yellow tunic seen from behind at the bottom of the path, golden sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight"
   },
   {
    "id": "07",
