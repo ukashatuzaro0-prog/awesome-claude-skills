@@ -20,7 +20,9 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
   text_y: where the small extra text sits (default 0.33 of the height)
   hook (project): {"text": "BE|HOLY", "sub": "1 Peter 1:13", "dur": 3.0, "y": 0.47} a huge title to start big
   captions (project): "karaoke" = the spoken word in gold, the rest white, on a dark band
-  label_y: where the label sits (default 0.70 of the height)
+  label_y / label_x: where the label sits (default 0.70 down, centred); put it under the person it names
+  tag (project): a readable pill at the top (y 0.115, below TikTok's top bar) in place of the small ref line;
+                 "tag": "" drops the top line
   caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
   fx type: flash | shake | glow | sparkle | flicker
@@ -655,7 +657,17 @@ def main():
     fade[..., 3] = alpha[:, None].astype(np.uint8)
     fade = Image.fromarray(fade, "RGBA")
     top = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(top).text((W / 2, H * 0.045), project["ref"], font=font(FONT_REF, int(W * 0.034)), fill=(235, 225, 205, 200), anchor="mm")
+    tag = project.get("tag")
+    if tag is None:
+        ImageDraw.Draw(top).text((W / 2, H * 0.045), project["ref"], font=font(FONT_REF, int(W * 0.034)), fill=(235, 225, 205, 200), anchor="mm")
+    elif tag:
+        # a readable pill below TikTok's top bar
+        tf = font(FONT_WORD, int(W * 0.036))
+        d = ImageDraw.Draw(top)
+        x0, y0, x1, y1 = d.textbbox((W / 2, H * 0.115), tag, font=tf, anchor="mm")
+        px, py = int(W * 0.035), int(W * 0.016)
+        d.rounded_rectangle((x0 - px, y0 - py, x1 + px, y1 + py), radius=(y1 - y0 + 2 * py) // 2, fill=(12, 10, 8, 150), outline=GOLD + (200,), width=max(2, W // 400))
+        d.text((W / 2, H * 0.115), tag, font=tf, fill=(250, 240, 215, 255), anchor="mm")
     if a.handle:
         ImageDraw.Draw(top).text((W / 2, H * 0.78), a.handle, font=font(FONT_REF, int(W * 0.03)), fill=(235, 225, 205, 120), anchor="mm")
     labels = {sh["label"]: label_sprite(sh["label"], W) for sh in shots if sh.get("label")}
@@ -756,6 +768,8 @@ def main():
             frame.alpha_composite(spr, ((W - spr.width) // 2, int(H * hook.get("y", 0.47) - spr.height / 2)))
         if t < end_card_at:
             for st, en, spr in caps:
+                if hook_spr is not None and t < hook.get("dur", 3.0):
+                    break  # the hook already shows these words
                 if st <= t < en:
                     q = 1.0 if karaoke else min(1.0, (t - st) / 0.08)
                     s = spr if q >= 1 else spr.copy()
@@ -770,7 +784,7 @@ def main():
                 q = min(1.0, (t - sh["t"]) / 0.25) if n == 0 or shots[n - 1].get("label") != sh["label"] else 1.0
                 s = spr.copy()
                 s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
-                frame.alpha_composite(s, ((W - spr.width) // 2, int(H * sh.get("label_y", 0.70))))
+                frame.alpha_composite(s, (int(W * sh.get("label_x", 0.5) - spr.width / 2), int(H * sh.get("label_y", 0.70))))
         elif outro:
             # the last picture slowly fades away, the title card glows over it, then the closing card
             if t < outro_at:

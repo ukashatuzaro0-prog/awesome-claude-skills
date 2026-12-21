@@ -7,3 +7,13 @@
 - James: light-brown skin, long narrow face, black hair tied back, short square black beard, forest-green tunic, scroll.
 - Captions: "karaoke" (spoken word gold, rest white, dark band). Big opening question at the top (hook y 0.15).
 - Narration: voice A (scripts/narrate.py). Corner tag in "ref": "Part N of 8 · Saved by Grace".
+
+## Same face every time
+"You" is one master picture (images/01.jpg). For other scenes, make the background with no people
+(add "no people" to gen_prompt), cut "You" out of 01 with rembg (isnet-anime) and paste him in with a soft
+shadow, big enough to read (about 0.4-0.55 of the height). Never ask the model to draw him again.
+
+## Top of the frame
+- tag: a readable pill at y 0.115, below TikTok's top bar ("TRAILER · SAVED BY GRACE", "PART 1 OF 8 · SAVED BY GRACE").
+- hook at y 0.27, only while its words are spoken (captions are hidden while it shows).
+- Name tags sit under the person they name (label_x, label_y).

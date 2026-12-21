@@ -11,8 +11,8 @@
  "captions": "karaoke",
  "hook": {
   "text": "CAN YOU|EARN HEAVEN?",
-  "dur": 2.6,
-  "y": 0.15
+  "dur": 1.75,
+  "y": 0.27
  },
  "end_card": [
   "SAVED BY GRACE",
@@ -37,7 +37,6 @@
    "id": "01",
    "at": null,
    "motion": "push",
-   "caption_y": 0.82,
    "see": "You (young Middle Eastern man, mustard-yellow tunic) walking through an ancient market at dusk with a long list, worried.",
    "prompt": "",
    "gen_prompt": "a young Middle Eastern man in a bright mustard-yellow tunic, olive skin, short black curly hair, worried face, walking and holding a long paper scroll list, ancient Middle Eastern market street at dusk with stone houses, clay pots and oil lamps above him, cute chibi cartoon illustration, big round head, soft warm storybook colours"
@@ -54,10 +53,24 @@
    "id": "03",
    "at": "But the Bible says",
    "motion": "zoom_in",
-   "label": "PAUL",
    "see": "Paul's chained hand writing a letter (from the Ephesians series).",
    "prompt": "",
    "image": "paul"
+  },
+  {
+   "id": "03b",
+   "at": "for it is by grace",
+   "motion": "zoom_in",
+   "image": "paul2",
+   "zoom": 1.7,
+   "focus": [
+    0.32,
+    0.45
+   ],
+   "label": "PAUL",
+   "label_y": 0.7,
+   "see": "Paul's face at his desk, writing (from the Ephesians series).",
+   "prompt": ""
   },
   {
    "id": "04",
@@ -67,7 +80,8 @@
    "see": "James with his scroll in a village street, looking at a hungry woman and child.",
    "prompt": "",
    "gen_prompt": "a chibi Middle Eastern man with light-brown skin, long narrow face, black hair tied back, short square black beard, forest-green tunic, holding a scroll, looking with concern at a poor Middle Eastern mother in a sand-coloured headcloth and her small child sitting hungry by a stone wall in an ancient village street at evening, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight",
-   "label_y": 0.9
+   "label_y": 0.52,
+   "label_x": 0.72
   },
   {
    "id": "05",
@@ -75,7 +89,7 @@
    "motion": "push",
    "see": "A tall closed wooden gate glowing at night, You small in front of it.",
    "prompt": "",
-   "gen_prompt": "a tall closed ancient wooden city gate glowing with soft golden light at night, a tiny chibi young Middle Eastern man in a mustard-yellow tunic standing small in front of it looking up, starry sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight"
+   "gen_prompt": "a tall closed ancient wooden city gate glowing with soft golden light at night, stone path in front, starry sky, cute chibi cartoon illustration, soft warm storybook colours, simple rounded shapes, warm lamplight, no people"
   },
   {
    "id": "06",
@@ -83,7 +97,7 @@
    "motion": "zoom_out",
    "see": "You at a crossroads at sunrise, one path to a hill with a wooden cross.",
    "prompt": "",
-   "gen_prompt": "a green hill at sunrise with a big old wooden cross on top, a dirt path winding up to it, a tiny chibi young man in a mustard-yellow tunic seen from behind at the bottom of the path, golden sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight"
+   "gen_prompt": "a green hill at sunrise with a big old wooden cross on top, a wide dirt path in the foreground winding up to it, golden sky, cute chibi cartoon illustration, soft warm storybook colours, simple rounded shapes, warm lamplight, no people"
   },
   {
    "id": "07",
@@ -93,5 +107,6 @@
    "see": "Back to the market and the list (loops to the start).",
    "prompt": ""
   }
- ]
+ ],
+ "tag": "TRAILER \u00b7 SAVED BY GRACE"
 }
