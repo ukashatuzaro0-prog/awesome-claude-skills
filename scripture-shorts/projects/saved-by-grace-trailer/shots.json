@@ -1,0 +1,97 @@
+{
+ "title": "Saved by Grace - Trailer: Can you earn heaven?",
+ "ref": "Trailer \u00b7 Saved by Grace",
+ "start": "Can you earn heaven?",
+ "end": "see God. Can you earn heaven?",
+ "fix": {
+  "Pray more, you more,": "Pray more. Give more.",
+  "eight -part": "8-part",
+  "part one.": "Part 1."
+ },
+ "captions": "karaoke",
+ "hook": {
+  "text": "CAN YOU|EARN HEAVEN?",
+  "dur": 2.6,
+  "y": 0.15
+ },
+ "end_card": [
+  "SAVED BY GRACE",
+  "SCROLL BY SCROLL"
+ ],
+ "outro": {
+  "fade": 5.0,
+  "hold": 8.0,
+  "logo": "../../assets/logo.jpg",
+  "verse": "For it is by grace you have been saved, through faith.",
+  "verse_ref": "Ephesians 2:8",
+  "message": "Heaven is not earned. It is a gift from Jesus. Part 1 is coming soon.",
+  "cta": [
+   "Follow",
+   "Share",
+   "Save"
+  ],
+  "cta_small": "Saved by Grace \u00b7 an 8-part series"
+ },
+ "shots": [
+  {
+   "id": "01",
+   "at": null,
+   "motion": "push",
+   "caption_y": 0.82,
+   "see": "You walking through a busy market at dusk with a long handwritten list, worried.",
+   "prompt": "",
+   "gen_prompt": "wide shot of a busy colourful market street at dusk with tall awnings and hanging lanterns filling the top half, a small chibi young Nigerian man with dark brown skin in a mustard-yellow t-shirt and grey jeans walking in the lower half holding a long paper list, worried face, cute chibi cartoon illustration, soft warm storybook colours"
+  },
+  {
+   "id": "02",
+   "at": "Pray more",
+   "motion": "zoom_in",
+   "see": "Close-up of his hands ticking the list by lamplight, a pile of coins.",
+   "prompt": "",
+   "gen_prompt": "close-up of cartoon hands ticking boxes on a long paper checklist with a pencil on a wooden table, a small pile of gold coins beside it, oil lamp light, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical"
+  },
+  {
+   "id": "03",
+   "at": "But the Bible says",
+   "motion": "zoom_in",
+   "label": "PAUL",
+   "see": "Paul's chained hand writing a letter (from the Ephesians series).",
+   "prompt": "",
+   "image": "paul"
+  },
+  {
+   "id": "04",
+   "at": "And James says",
+   "motion": "pan_right",
+   "label": "JAMES",
+   "see": "James with his scroll in a village street, looking at a hungry woman and child.",
+   "prompt": "",
+   "gen_prompt": "a chibi man with a short square black beard and black hair tied back, forest-green tunic, holding a scroll, looking with concern at a poor woman and small child sitting by a wall in an old village street at evening, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical",
+   "label_y": 0.9
+  },
+  {
+   "id": "05",
+   "at": "So which one is it",
+   "motion": "push",
+   "see": "A tall closed wooden gate glowing at night, You small in front of it.",
+   "prompt": "",
+   "gen_prompt": "a tall closed ancient wooden gate glowing with soft golden light at night, a tiny chibi young man in a mustard-yellow t-shirt standing small in front of it looking up, starry sky, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical"
+  },
+  {
+   "id": "06",
+   "at": "A new 8-part journey",
+   "motion": "zoom_out",
+   "see": "You at a crossroads at sunrise, one path to a hill with a wooden cross.",
+   "prompt": "",
+   "gen_prompt": "a green hill at sunrise with a big old wooden cross on top, a dirt path winding up to it, a tiny cartoon boy in a yellow t-shirt seen from behind at the bottom of the path, golden sky, cute chibi cartoon illustration, soft warm storybook colours"
+  },
+  {
+   "id": "07",
+   "at": "Because one question",
+   "motion": "push",
+   "image": "01",
+   "see": "Back to the market and the list (loops to the start).",
+   "prompt": ""
+  }
+ ]
+}

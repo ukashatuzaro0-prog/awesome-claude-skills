@@ -16,7 +16,7 @@ pipe = AutoPipelineForText2Image.from_pretrained("stabilityai/sdxl-turbo", torch
 CH={"Daniel's older father, a grey-bearded Black man in a cardigan":"an older Black man with a grey beard in a brown cardigan",
     "his father":"the older grey-bearded man","his mother":"his mother, a Black woman in her fifties",
     "Daniel":"a young Black man with a short fade haircut and short beard in an olive-green t-shirt"}
-STYLE=", photorealistic cinematic film still, 35mm lens, natural skin texture, soft film grain, shallow depth of field, vertical composition"
+STYLE=os.environ.get("GEN_STYLE", ", photorealistic cinematic film still, 35mm lens, natural skin texture, soft film grain, shallow depth of field, vertical composition")
 for sh in proj["shots"]:
     if only and sh["id"] not in only: continue
     p=sh.get("gen_prompt") or sh["prompt"]

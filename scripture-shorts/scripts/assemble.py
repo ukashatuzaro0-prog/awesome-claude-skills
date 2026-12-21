@@ -19,6 +19,7 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
   zoom/focus: crop in (zoom 1.3) on part of the picture centred at focus [x, y] (0..1)
   text_y: where the small extra text sits (default 0.33 of the height)
   hook (project): {"text": "BE|HOLY", "sub": "1 Peter 1:13", "dur": 3.0, "y": 0.47} a huge title to start big
+  captions (project): "karaoke" = the spoken word in gold, the rest white, on a dark band
   label_y: where the label sits (default 0.70 of the height)
   caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
@@ -198,6 +199,47 @@ def caption_sprite(words, W, max_w, size):
             d.text((x, y), txt, font=f, fill=255, anchor="ls")
             x += adv
     return glow_sprite(mask, LAMP, size * 0.2)
+
+
+def karaoke_sprites(words, W, max_w, size):
+    """One card, drawn once per word: the spoken word in gold, the rest white, on a dark rounded band."""
+    items = []
+    for w in words:
+        txt = display(w)
+        if txt:
+            f = font(FONT_WORD, int(size * (0.72 if norm(txt) in STOPWORDS else 1)))
+            items.append((txt, f, f.getlength(txt + " "), f.getlength(txt)))
+    lines, cur, cw = [], [], 0
+    for it in items:
+        if cur and cw + it[3] > max_w:
+            lines.append(cur)
+            cur, cw = [], 0
+        cur.append(it)
+        cw += it[2]
+    if cur:
+        lines.append(cur)
+    lh = int(size * 1.08)
+    pad = int(size * 0.32)
+    h = lh * len(lines) + 2 * pad
+    widest = max(sum(it[2] for it in l) - (l[-1][2] - l[-1][3]) for l in lines)
+    pos = []
+    for n, line in enumerate(lines):
+        width = sum(it[2] for it in line) - (line[-1][2] - line[-1][3])
+        x = (W - width) / 2
+        for it in line:
+            pos.append((x, pad + lh * n + int(size * 0.86), it))
+            x += it[2]
+    out = []
+    for k in range(len(pos)):
+        img = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        bx = (W - widest) / 2 - size * 0.45
+        d.rounded_rectangle([bx, 0, W - bx, h], radius=size * 0.35, fill=(12, 10, 8, 175))
+        for j, (x, y, (txt, f, _, _)) in enumerate(pos):
+            d.text((x + 2, y + 3), txt, font=f, fill=(0, 0, 0, 160), anchor="ls")
+            d.text((x, y), txt, font=f, fill=(GOLD + (255,)) if j == k else (255, 255, 255, 255), anchor="ls")
+        out.append(img)
+    return out
 
 
 def label_sprite(text, W):
@@ -591,9 +633,18 @@ def main():
     # captions: phrase cards in the top third
     groups = make_cards([{"w": w["w"], "s": w["s"], "e": w["e"]} for w in passage])
     caps = []
+    karaoke = project.get("captions") == "karaoke"
     for k, g in enumerate(groups):
         st = g[0]["s"] - 0.08
         en = groups[k + 1][0]["s"] - 0.08 if k + 1 < len(groups) else end_card_at
+        if karaoke:  # gold follows the spoken word
+            sprs = karaoke_sprites([w["w"] for w in g], W, W * 0.84, int(W * 0.082))
+            ws = [w for w in g if display(w["w"])]
+            for j, spr in enumerate(sprs):
+                c0 = st if j == 0 else ws[j]["s"] - 0.05
+                c1 = ws[j + 1]["s"] - 0.05 if j + 1 < len(ws) else en
+                caps.append((c0, c1, spr))
+            continue
         spr = caption_sprite([w["w"] for w in g], W, W * 0.86, int(W * 0.095))
         caps.append((st, en, spr))
 
@@ -706,7 +757,7 @@ def main():
         if t < end_card_at:
             for st, en, spr in caps:
                 if st <= t < en:
-                    q = min(1.0, (t - st) / 0.08)
+                    q = 1.0 if karaoke else min(1.0, (t - st) / 0.08)
                     s = spr if q >= 1 else spr.copy()
                     if q < 1:
                         s.putalpha(s.getchannel("A").point(lambda v, q_=q: int(v * q_)))
