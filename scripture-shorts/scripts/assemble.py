@@ -21,7 +21,7 @@ characters, shots[ {id, at, see, prompt, motion, label, text, dissolve, fx[{at, 
   hook (project): {"text": "BE|HOLY", "sub": "1 Peter 1:13", "dur": 3.0, "y": 0.47} a huge title to start big
   captions (project): "karaoke" = the spoken word in gold, the rest white, on a dark band
   label_y / label_x: where the label sits (default 0.70 down, centred); put it under the person it names
-  tag (project): a readable pill at the top (y 0.115, below TikTok's top bar) in place of the small ref line;
+  tag (project): a readable pill at the top (y 0.125, below TikTok's top bar) in place of the small ref line;
                  "tag": "" drops the top line
   caption_y: move this shot's captions down (default 0.20 of the height) to keep something in view
   motion: push | zoom_in | zoom_out | pan_left | pan_right | tilt_up | static
@@ -662,12 +662,12 @@ def main():
         ImageDraw.Draw(top).text((W / 2, H * 0.045), project["ref"], font=font(FONT_REF, int(W * 0.034)), fill=(235, 225, 205, 200), anchor="mm")
     elif tag:
         # a readable pill below TikTok's top bar
-        tf = font(FONT_WORD, int(W * 0.036))
+        tf = font(FONT_WORD, int(W * 0.05))
         d = ImageDraw.Draw(top)
-        x0, y0, x1, y1 = d.textbbox((W / 2, H * 0.115), tag, font=tf, anchor="mm")
+        x0, y0, x1, y1 = d.textbbox((W / 2, H * 0.125), tag, font=tf, anchor="mm")
         px, py = int(W * 0.035), int(W * 0.016)
         d.rounded_rectangle((x0 - px, y0 - py, x1 + px, y1 + py), radius=(y1 - y0 + 2 * py) // 2, fill=(12, 10, 8, 150), outline=GOLD + (200,), width=max(2, W // 400))
-        d.text((W / 2, H * 0.115), tag, font=tf, fill=(250, 240, 215, 255), anchor="mm")
+        d.text((W / 2, H * 0.125), tag, font=tf, fill=(250, 240, 215, 255), anchor="mm")
     if a.handle:
         ImageDraw.Draw(top).text((W / 2, H * 0.78), a.handle, font=font(FONT_REF, int(W * 0.03)), fill=(235, 225, 205, 120), anchor="mm")
     labels = {sh["label"]: label_sprite(sh["label"], W) for sh in shots if sh.get("label")}

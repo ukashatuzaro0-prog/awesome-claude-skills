@@ -42,34 +42,46 @@
    "gen_prompt": "a young Middle Eastern man in a bright mustard-yellow tunic, olive skin, short black curly hair, worried face, walking and holding a long paper scroll list, ancient Middle Eastern market street at dusk with stone houses, clay pots and oil lamps above him, cute chibi cartoon illustration, big round head, soft warm storybook colours"
   },
   {
+   "id": "01b",
+   "at": "Many of us",
+   "motion": "zoom_in",
+   "image": "lamp",
+   "see": "You reading his list by lamplight at home (master cut-out on a no-people room).",
+   "prompt": ""
+  },
+  {
    "id": "02",
    "at": "Pray more",
    "motion": "zoom_in",
-   "see": "Close-up of his hands ticking the list by lamplight, a pile of coins.",
+   "see": "His list and a pile of plain gold coins.",
    "prompt": "",
-   "gen_prompt": "close-up of cartoon hands ticking boxes on a long paper checklist with a pencil on a wooden table, a small pile of gold coins beside it, oil lamp light, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight, vertical"
+   "gen_prompt": "flat cartoon illustration, a neat stack of plain blank smooth gold coins next to a paper list with empty tick boxes and a pencil, wooden table, warm oil lamp light, simple clean shapes, no text, no symbols"
   },
   {
    "id": "03",
    "at": "But the Bible says",
    "motion": "zoom_in",
-   "see": "Paul's chained hand writing a letter (from the Ephesians series).",
-   "prompt": "",
-   "image": "paul"
+   "image": "paul",
+   "label": "PAUL",
+   "label_x": 0.62,
+   "label_y": 0.6,
+   "see": "Paul in a dim prison cell by amber lamplight, writing; chain on his right wrist to a ring on the desk (chain drawn by hand).",
+   "prompt": ""
   },
   {
    "id": "03b",
    "at": "for it is by grace",
-   "motion": "zoom_in",
-   "image": "paul2",
-   "zoom": 1.7,
+   "motion": "push",
+   "image": "paul",
+   "zoom": 1.45,
    "focus": [
-    0.32,
-    0.45
+    0.52,
+    0.38
    ],
    "label": "PAUL",
-   "label_y": 0.7,
-   "see": "Paul's face at his desk, writing (from the Ephesians series).",
+   "label_x": 0.62,
+   "label_y": 0.74,
+   "see": "Close on Paul's face.",
    "prompt": ""
   },
   {
@@ -77,11 +89,11 @@
    "at": "And James says",
    "motion": "pan_right",
    "label": "JAMES",
-   "see": "James with his scroll in a village street, looking at a hungry woman and child.",
+   "see": "James alone with his scroll in a village street.",
    "prompt": "",
-   "gen_prompt": "a chibi Middle Eastern man with light-brown skin, long narrow face, black hair tied back, short square black beard, forest-green tunic, holding a scroll, looking with concern at a poor Middle Eastern mother in a sand-coloured headcloth and her small child sitting hungry by a stone wall in an ancient village street at evening, cute chibi cartoon illustration, big round head, small body, soft warm storybook colours, simple rounded shapes, warm lamplight",
-   "label_y": 0.52,
-   "label_x": 0.72
+   "gen_prompt": "a single chibi Middle Eastern man standing alone, light-brown skin, long narrow face, black hair tied back, short square black beard, forest-green tunic, holding a rolled scroll, serious kind face, ancient village stone street at evening, only one person, cute chibi cartoon illustration",
+   "label_y": 0.66,
+   "label_x": 0.5
   },
   {
    "id": "05",
@@ -103,8 +115,16 @@
    "id": "07",
    "at": "Because one question",
    "motion": "push",
+   "image": "cross",
+   "see": "You standing at the cross on the hill (master cut-out).",
+   "prompt": ""
+  },
+  {
+   "id": "08",
+   "at": "see God. Can you",
+   "motion": "push",
    "image": "01",
-   "see": "Back to the market and the list (loops to the start).",
+   "see": "Back to the market street (loops to the start).",
    "prompt": ""
   }
  ],

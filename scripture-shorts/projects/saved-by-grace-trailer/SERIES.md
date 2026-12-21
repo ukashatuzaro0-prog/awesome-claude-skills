@@ -17,3 +17,12 @@ shadow, big enough to read (about 0.4-0.55 of the height). Never ask the model t
 - tag: a readable pill at y 0.115, below TikTok's top bar ("TRAILER · SAVED BY GRACE", "PART 1 OF 8 · SAVED BY GRACE").
 - hook at y 0.27, only while its words are spoken (captions are hidden while it shows).
 - Name tags sit under the person they name (label_x, label_y).
+
+## Paul
+images/paul.jpg: Paul in a dim stone cell by amber lamplight (no glasses: use the negative prompt
+"glasses, spectacles" with guidance 2, 4 steps). The chain is drawn by paul_fix.py on his RIGHT wrist and runs
+to an iron ring on the desk, all inside the frame. Close-ups crop this same picture (zoom/focus).
+
+## Variety
+Use each background at most twice, never back to back. The street is only the opening and the loop ending.
+comp2.py puts the "You" cut-out into the room and cross scenes.
