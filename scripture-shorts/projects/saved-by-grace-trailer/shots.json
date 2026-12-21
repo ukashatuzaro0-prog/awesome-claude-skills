@@ -63,9 +63,9 @@
    "motion": "zoom_in",
    "image": "paul",
    "label": "PAUL",
-   "label_x": 0.62,
-   "label_y": 0.6,
-   "see": "Paul in a dim prison cell by amber lamplight, writing; chain on his right wrist to a ring on the desk (chain drawn by hand).",
+   "label_x": 0.5,
+   "label_y": 0.8,
+   "see": "Chibi Paul (cream tunic, deep blue cloak) in a dim prison cell by amber lamplight, chain on his right wrist to a ring on the desk. Built by paul_chibi.py.",
    "prompt": ""
   },
   {
@@ -73,15 +73,15 @@
    "at": "for it is by grace",
    "motion": "push",
    "image": "paul",
-   "zoom": 1.45,
+   "zoom": 1.12,
    "focus": [
-    0.52,
-    0.38
+    0.5,
+    0.4
    ],
    "label": "PAUL",
-   "label_x": 0.62,
-   "label_y": 0.74,
-   "see": "Close on Paul's face.",
+   "label_x": 0.5,
+   "label_y": 0.8,
+   "see": "Closer on the same Paul picture (same face).",
    "prompt": ""
   },
   {

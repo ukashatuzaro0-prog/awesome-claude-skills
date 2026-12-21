@@ -19,9 +19,12 @@ shadow, big enough to read (about 0.4-0.55 of the height). Never ask the model t
 - Name tags sit under the person they name (label_x, label_y).
 
 ## Paul
-images/paul.jpg: Paul in a dim stone cell by amber lamplight (no glasses: use the negative prompt
-"glasses, spectacles" with guidance 2, 4 steps). The chain is drawn by paul_fix.py on his RIGHT wrist and runs
-to an iron ring on the desk, all inside the frame. Close-ups crop this same picture (zoom/focus).
+Chibi like "You": bald, short grey beard, kind face, cream tunic and hood, DEEP BLUE cloak.
+Master figure: SDXL-Turbo seed 118 of "one single chibi character standing, full body, plain white
+background, ... cream tunic, deep blue cloak ..." (a single figure on white is what keeps him chibi; scene
+prompts with "old man" turn him realistic and add glasses). paul_chibi.py cuts him out, darkens the cloak to
+navy, sets him behind a drawn desk in a dim cell (cell_5), draws the chain from his RIGHT wrist to an iron
+ring on the desk, and grades the room amber. Every Paul shot crops this one picture, so his face never changes.
 
 ## Variety
 Use each background at most twice, never back to back. The street is only the opening and the loop ending.

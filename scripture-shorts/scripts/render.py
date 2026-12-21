@@ -95,6 +95,8 @@ def make_cards(words, max_words=4, max_chars=18):
         pending = []
         if all(norm(w["w"]) in STOPWORDS for w in c):
             pending = c
+        elif len(c) == 1 and len(norm(c[0]["w"])) <= 3 and out and not re.search(r"[.!?]$", out[-1][-1]["w"]):
+            out[-1] += c  # no lone "8," or "26," on a card of its own
         else:
             out.append(c)
     if pending:
