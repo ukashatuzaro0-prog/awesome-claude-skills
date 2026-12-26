@@ -115,15 +115,17 @@ function moveAbroad(lg, name) { // a new country starts from its current real sq
 /* ---------- transfers between the other clubs ---------- */
 function clubDeal() {
   const b = pick(G.clubs); if (b.id === G.me || squad(b.id).length > 27) return; const s = strength(b.id);
-  const c = Object.values(G.P).filter(p => p.c >= 0 && p.c !== b.id && p.c !== G.me && p.pl !== 2 && value(p) < b.money * .8 && ovr(p) > s - 3 && ovr(p) < s + 5); if (!c.length) return;
+  const c = Object.values(G.P).filter(p => p.c >= 0 && p.c !== b.id && p.c !== G.me && p.pl !== 2 && value(p) < room(b) * .75 && ovr(p) > s - 3 && ovr(p) < s + 5); if (!c.length) return;
   const p = pick(c), from = p.c, mates = squad(from); if (mates.length < 21 || mates.filter(q => q.pos === p.pos).length <= ({ GK: 2, DF: 7, MF: 6, FW: 4 })[p.pos]) return;
-  const fee = Math.round(value(p) * rnd(.95, 1.25) / 5000) * 5000; b.money -= fee; club(from).money += fee; p.c = b.id; p.no = 0; number(b.id);
+  const fee = Math.round(value(p) * rnd(.95, 1.25) / 5000) * 5000; b.fund -= fee; club(from).fund += fee; p.c = b.id; p.no = 0; number(b.id);
   G.market = G.market.filter(m => m.id !== p.id); G.moves.unshift({ n: p.n, a: club(from).name, b: b.name, f: fee, r: G.round, s: G.season }); G.moves.length = Math.min(G.moves.length, 15);
 }
 
 /* ---------- bring older saves up to date ---------- */
 function migrate(g) {
   if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl', 'pd', 'sn']) p[k] = p[k] || 0; p.st = p.st || ''; }
-  for (const c of g.clubs) c.ch = c.ch || newChair(); g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
+  // market entries marked ap came from opening a profile, which no longer lists anyone
+  for (const c of g.clubs) { c.ch = c.ch || newChair(); if (c.fund === undefined) c.fund = fundFor(c); } g.short = g.short || []; g.cold = g.cold || []; g.market = g.market.filter(m => !m.ap);
+  g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
   const old = G; G = g; if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
 }
