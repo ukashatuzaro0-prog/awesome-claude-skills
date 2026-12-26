@@ -5,7 +5,7 @@ const divs = () => G.lg ? LEAGUES[G.lg].d : ['Premier Division', 'Second Divisio
 const size = d => G.clubs.reduce((n, c) => n + (c.div === d), 0), rounds = (d = me().div) => 2 * (size(d) - 1);
 const rank10 = c => 1 + (place(c) - 1) * 9 / (size(club(c).div) - 1); // league position on a 1 to 10 scale
 const FIRST = 'Adam Ben Callum Dan Elliot Finn George Harry Isaac Jack Kieran Liam Marcus Nathan Owen Paul Reece Sam Tom Will Ade Kofi Musa Emeka Tunde Ibrahim Yaw Sadiq Luca Marco Matteo Diego Pablo Javi Bruno Rui Tiago Nuno Hugo Theo Antoine Jules Lars Emil Oskar Nils Jan Milan Luka Ivan Kenji Haru Min Jae Omar Karim Yusuf Mateus Rafa Leon Felix'.split(' ');
-const LAST = 'Archer Barlow Cole Dawes Ellison Frost Grant Hale Ingram Jarvis Keane Lowe Marsh Nolan Oakes Pryce Quinn Rowe Shaw Tate Vance Ward York Adeyemi Boateng Danso Eze Bello Mensah Okoro Sarr Traore Bianchi Conti Ferri Romano Alves Costa Duarte Lopes Moreno Navarro Ortega Reyes Santos Vidal Blanc Dubois Laurent Moreau Berg Dahl Holm Lind Novak Petrov Kovac Horvat Sato Mori Tanaka Park Kim Haddad Nasser Aziz Becker Vogel Krause Weiss'.split(' ');
+const LAST = 'Archer Barlow Cole Dawes Ellison Frost Grant Hale Ingram Jarvis Keane Lowe Marsh Nolan Oakes Pryce Quinn Rowe Shaw Tate Vance Ward York Afolabi Boateng Danso Eze Bello Mensah Okoro Sarr Traore Bianchi Conti Ferri Romano Alves Costa Darvelo Lopes Morilla Navarro Ortega Reyes Sandoval Vidal Blanc Dubois Laurent Moreau Berg Dahl Holmby Lind Novak Petrov Kovac Horvat Sato Mori Tanaka Park Kim Haddad Nasser Aziz Becker Vogel Krause Weiss'.split(' ');
 const OFFS = {
   GK: { pac: -25, sho: -45, pas: -12, dri: -30, def: -30, phy: 0, ref: 0 }, DF: { pac: -4, sho: -24, pas: -8, dri: -12, def: 2, phy: 4, ref: -50 },
   MF: { pac: 0, sho: -8, pas: 3, dri: 2, def: -7, phy: -3, ref: -50 }, FW: { pac: 3, sho: 2, pas: -8, dri: 0, def: -32, phy: -2, ref: -50 }
@@ -21,7 +21,7 @@ const SQUADS = {}; // league > club > squad, from players.json (made by tools/bu
 function loadSquads(rows) { for (const r of rows) (SQUADS[r.l] = SQUADS[r.l] || {})[r.c] = String(r.p).replace(/[<>&"]/g, ''); }
 function mkReal(line, c, base) {
   const [n, st, age, r, pot, no] = line.split('|'), p = mkPlayer(STYLES[st][0], +r || Math.round(base + rnd(-5, 3)), +age || ri(20, 31), c, st);
-  Object.assign(p, { n, no: +no, sk: 2, hr: 0, rl: 1 }); if (+pot) p.pot = Math.max(+pot, ovr(p)); return p; // one neutral look for real people, rather than a guess at theirs
+  Object.assign(p, { n, no: +no }, WORLD.real ? { sk: 2, hr: 0, rl: 1 } : {}); if (+pot) p.pot = Math.max(+pot, ovr(p)); return p; // one neutral look for real people, rather than a guess at theirs
 }
 function mkPlayer(pos, target, age, c, st = '') {
   const p = { id: ++G.nid, n: nameFor(c), pos, age, c, fit: ri(88, 100), mor: ri(50, 72), inj: 0, susp: 0, yc: 0, g: 0, a: 0, ap: 0, rs: 0, no: 0, sk: ri(0, 4), hr: ri(0, 5), pl: 0, up: 0, pac: 0, sho: 0, pas: 0, dri: 0, def: 0, phy: 0, ref: 0, pot: 0, st, pe: pick(TK), tk: 0, bn: 0, pm: 0, want: 0, rl: 0 }, shape = st && STYLES[st][2] || {};
@@ -220,7 +220,7 @@ function weekly(p) {
   p.fit = Math.min(100, p.fit + (rest ? 40 : mine && G.train === 'fit' ? 34 : 27) + tg * 1.5 - Math.max(0, p.age - 30)); p.fit = Math.round(p.fit);
   if (!p.pl && p.c >= 0 && ovr(p) > 60 && mine) p.mor = Math.max(20, p.mor - 1);
   const o = ovr(p), keys = Object.keys(WEIGHTS[p.pos]), bump = v => { const f = v > 0 && work && Math.random() < .45 && Math.random() < easy(p, work) ? work : mine && p.pos !== 'GK' && Math.random() < .5 ? pick(FOCUS[G.train]) : pick(keys); if (v < 0 && f === work && Math.random() < .6) return; p[f] = clamp(p[f] + v, 8, 98); };
-  if (o < p.pot && p.age < 28) { if (!rest && Math.random() < ((p.age < 22 ? .3 : .17) + tg * .05 + (mine ? coachLv(p.pos, c) * .06 : 0) + (work ? .04 : 0) + (p.pl ? loan(p.id) ? .6 : .12 : 0) + (p.pe === 'pro' ? .12 : 0)) * clamp((92 - o) / 24, .1, 1) * pace) { bump(1); bump(1); } }
+  if (o < p.pot && p.age < 28) { if (!rest && Math.random() < ((p.age < 22 ? .3 : .17) + tg * .05 + (mine ? coachLv(p.pos, c) * .06 : 0) + (work ? .04 : 0) + (p.pl ? loan(p.id) ? .6 : .12 : 0) + (p.pe === 'pro' ? .12 : 0)) * clamp((92 - o) / 24, .1, 1) * pace * (p.pos === 'GK' ? .3 : 1)) { bump(1); bump(1); } }
   else if (p.age > 31 && Math.random() < (p.age - 30) * (p.pe === 'pro' ? .018 : .035) * pace) bump(-1);
   if (mine && ovr(p) > o) p.up = (p.up || 0) + 1;
 }
@@ -297,7 +297,7 @@ function upgrade(k) {
 const goingUp = T => T.filter(t => !RESERVES.includes(club(t.id).name)).slice(0, movers()).map(t => t.id);
 function endSeason() {
   const T = [table(0), table(1)], d = me().div, pos = place(G.me), exp = G.exp, sum = { cn: me().name, dn: divs()[me().div], season: G.season, div: d, pos, club: G.me, champs: [T[0][0].id, T[1][0].id], up: goingUp(T[1]), down: T[0].slice(-movers()).map(t => t.id) }, r10 = rank10(G.me);
-  const next = cupPlaces(T[0].map(t => t.id)); sum.cups = G.cups.filter(c => c.w !== undefined).map(c => [cupName(c), club(c.w).name, c.w === G.me ? 1 : 0]); sum.eu = next && (next.cl.includes(G.me) ? 'Champions League' : next.el.includes(G.me) ? 'Europa League' : '');
+  const next = cupPlaces(T[0].map(t => t.id)); sum.cups = G.cups.filter(c => c.w !== undefined).map(c => [cupName(c), club(c.w).name, c.w === G.me ? 1 : 0]); sum.eu = next && (next.cl.includes(G.me) ? WORLD.euro.cl[0] : next.el.includes(G.me) ? WORLD.euro.el[0] : '');
   sum.prize = Math.round((d ? 900000 : 6e6) * (11 - r10) / 10 / 50000) * 50000 + (sum.up.includes(G.me) ? 2500000 : 0); me().money += sum.prize;
   const sc = Object.values(G.P).filter(p => p.c >= 0 && club(p.c).div === d).sort((a, b) => b.g - a.g)[0]; sum.top = [sc.n, sc.g, sc.c];
   G.board = clamp(G.board + (exp - pos) * 45 / (size(d) - 1) + (pos === 1 ? 20 : 0) + (sum.up.includes(G.me) ? 15 : 0) - (sum.down.includes(G.me) ? 25 : 0), 0, 100);

@@ -211,3 +211,10 @@ Dijon|DFC|#d8232a|#ffffff|plain|Gaston-Gérard|15.5|63
 Sochaux|FCS|#ffd200|#0a2a6b|plain|Auguste-Bonal|20|64`] }
 };
 const RESERVES = ['Real Sociedad B', 'Celta Fortuna']; // reserve sides may not go up
+/* everything else that names something real. tools/build_invented.py swaps this whole file for one with invented names, so keep real names out of the other files */
+const WORLD = {
+  save: 'touchline-save-1', code: 'TOUCHLINE1.', real: true, euro: { cl: ['Champions League', 'Champions'], el: ['Europa League', 'Europa'] },
+  intro: 'Real clubs in their 2026–27 divisions. Personalities, ratings and everything that happens are fiction.', pick: 'Choose a real club to replace.', back: 'Back to real clubs',
+  credit: '<p class="sm dim">Squads: <a href="https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11">Transfermarkt player values, November 2026</a> by minmaxxxer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Second divisions: <a href="https://en.wikipedia.org/">Wikipedia</a> club pages, December 2026, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Ratings are our estimates. Personalities, results and events are fiction. Not endorsed by any club, league or player.</p>'
+};
+const HOME_CUP = { eng: ['FA Cup', 'Wembley Stadium'], esp: ['Copa del Rey', 'Neutral ground'], ita: ['Coppa Italia', 'Stadio Olimpico'], ger: ['DFB-Pokal', 'Olympiastadion'], fra: ['Coupe de France', 'Stade de France'] }; // the cup of each country, and where its final is played

@@ -279,8 +279,7 @@ function coachesPick() { let n = 0; for (const p of squad(G.me)) if (!G.ind[p.id
 function endingNews() { const L = ending(); if (L.length) news(`${L.length} ${L.length > 1 ? 'contracts end' : 'contract ends'} this season. See Contracts on the Squad page.`); }
 
 /* ---------- cups: one for the country, and two for Europe ---------- */
-const HOME_CUP = { eng: ['FA Cup', 'Wembley Stadium'], esp: ['Copa del Rey', 'Neutral ground'], ita: ['Coppa Italia', 'Stadio Olimpico'], ger: ['DFB-Pokal', 'Olympiastadion'], fra: ['Coupe de France', 'Stade de France'] };
-const cupName = c => c.k === 'cl' ? 'Champions League' : c.k === 'el' ? 'Europa League' : (HOME_CUP[G.lg] || ['League Cup'])[0];
+const cupName = c => WORLD.euro[c.k] ? WORLD.euro[c.k][0] : (HOME_CUP[G.lg] || ['League Cup'])[0];
 const KO = ['Final', 'Semi-finals', 'Quarter-finals', 'Round of 16', 'Round of 32'], EUS = ['Quarter-final, first leg', 'Quarter-final, second leg', 'Semi-final, first leg', 'Semi-final, second leg', 'Final'];
 const stageName = (c, st) => c.k !== 'dom' ? st < 6 ? `Matchday ${st + 1}` : EUS[st - 6] : st === 0 && c.pre ? 'First round' : KO[c.n - 1 - st];
 /* Clubs abroad are built from the real squads whenever they are needed, always the same way, so a career does not have to store them.
@@ -299,7 +298,7 @@ function foreign(id) {
     return ABROAD[id] = { club: k, P };
   } finally { Math.random = luck; G = old; }
 }
-/* who plays in Europe: the top four of each country in the Champions League, the next three and the cup winners in the Europa League */
+/* who plays in Europe: the top four of each country in the main cup (cl), the next three and the cup winners in the second one (el) */
 function cupPlaces(order) {
   if (!G.lg) return null; const W = k => (G.cups.find(c => c.k === k) || {}).w, cl = order.slice(0, 4), el = [], cw = W('dom');
   for (const k of ['cl', 'el']) { const w = W(k); if (w !== undefined && w < 1000 && !cl.includes(w) && cl.length < 5) cl.push(w); } // the holders defend their place, or step up
