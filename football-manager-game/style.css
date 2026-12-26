@@ -90,3 +90,4 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 .vs{display:grid;grid-template-columns:44px 1fr 44px;gap:4px 8px;align-items:center;text-align:center;font-size:15px;padding:5px 0}.vs b{font:700 20px var(--hd)}.vs .bar{grid-column:1/-1;display:flex;background:none;gap:3px}.vs .bar i{background:var(--card)}.vs .bar i+i{background:var(--dim)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stack{display:grid;gap:12px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}#big.on{animation-duration:2.2s!important}}
+.drill{display:flex;align-items:center;gap:8px;text-align:left;font-size:18px}.drill[aria-pressed=true]{background:var(--card);color:var(--onc)}

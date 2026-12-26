@@ -248,6 +248,20 @@ const GROW = ['At their peak', 'Close to their peak', 'Plenty of room to grow', 
 const scoutCost = (c = me()) => Math.round((c.div ? 250000 : 1e6) * (scoutsOf(c) - 1) * (G.lg ? Math.max(1, c.cap / 30000) : 1) / 10000) * 10000;
 function hire() { const c = me(), n = scoutCost(); if (scoutsOf(c) >= SCOUT_MAX || c.money < n) return false; c.money -= n; c.sco = scoutsOf(c) + 1; return true; }
 
+/* ---------- individual training: G.ind = { player: [skill or 'rest', what it was when they began] }. Coaches: club.co = { GK, DF, MF, FW }, 0 to 3 ---------- */
+const SKILLS = { ref: 'Goalkeeping', pac: 'Pace', sho: 'Shooting', pas: 'Passing', dri: 'Dribbling', def: 'Defending', phy: 'Strength', rest: 'Extra rest' };
+const COACH = { GK: ['Goalkeeping coach', 'goalkeepers'], DF: ['Defence coach', 'defenders'], MF: ['Midfield coach', 'midfielders'], FW: ['Attack coach', 'forwards'] }, COACH_MAX = 3;
+const coachLv = (pos, c = me()) => c && c.co && c.co[pos] || 0, coachSum = c => c.co ? Object.values(c.co).reduce((a, b) => a + b, 0) : 0;
+const coachCost = (pos, c = me()) => Math.round((c.div ? 200000 : 600000) * 2 ** coachLv(pos, c) * (G.lg ? Math.max(1, c.cap / 30000) : 1) / 10000) * 10000;
+function hireCoach(pos) { const c = me(), n = coachCost(pos); if (coachLv(pos) >= COACH_MAX || c.money < n) return false; c.money -= n; c.co = { ...c.co, [pos]: coachLv(pos) + 1 }; return true; }
+const ownWork = id => G.ind[id] && G.P[id] && G.P[id].c === G.me ? G.ind[id][0] : ''; // nothing while they are out on loan
+const easy = (p, k) => clamp(1 - (p[k] - ovr(p)) / 20, .15, 1); // a skill far above the rest of their game is slow to raise
+const canGrow = p => p.age < 28 && ovr(p) < p.pot;
+const skillsFor = p => p.pos === 'GK' ? ['ref', 'pas', 'phy', 'pac'] : ['pac', 'sho', 'pas', 'dri', 'def', 'phy'];
+const drill = (id, k) => { if (k === 'team') delete G.ind[id]; else G.ind[id] = [k, k === 'rest' ? 0 : G.P[id][k]]; };
+const bestSkill = p => Object.entries(WEIGHTS[p.pos]).map(([k, w]) => [w * easy(p, k), k]).sort((a, b) => b[0] - a[0])[0][1];
+function coachesPick() { let n = 0; for (const p of squad(G.me)) if (!G.ind[p.id] && canGrow(p)) { drill(p.id, bestSkill(p)); n++; } return n; }
+
 function endingNews() { const L = ending(); if (L.length) news(`${L.length} ${L.length > 1 ? 'contracts end' : 'contract ends'} this season. See Contracts on the Squad page.`); }
 
 /* ---------- cups: one for the country, and two for Europe ---------- */
@@ -383,6 +397,7 @@ function migrate(g) {
   g.plans = g.plans || [null, null, null];
   const old = G; G = g; for (const c of g.clubs) if (c.id === g.me) { c.roles = c.roles || oldRoles(c.tac); c.tac = fullTac(c.tac); c.sets = c.sets || {}; c.mark = c.mark || 0; } else if (!WAYS[c.way]) setWay(c.id); else c.tac = fullTac(c.tac);
   g.cs = g.cs || {}; if (!g.cups) { startCups(g.me < 0 ? 0 : g.round / rounds()); if (g.me >= 0 && g.cups.length) news(`New this season: ${g.cups.map(cupName).join(', ')}. See Cups on the League page.`, 'good'); }
+  if (!g.ind) { g.ind = {}; if (g.me >= 0) news('New: individual training and coaches. See Training on the Squad page.', 'good'); }
   g.loans = (g.loans || []).filter(l => g.P[l.id]);
   if (!g.kn) { g.kn = [...g.short]; g.sj = []; g.met = []; g.nr = 0; if (g.me >= 0) news('New: scouts. Players you have not seen show a rating range until a scout watches them. See Scouts on the Transfers page.', 'good'); }
   if (!g.pre) { // careers from before contracts: nobody is lost at the end of a season that is already well under way
