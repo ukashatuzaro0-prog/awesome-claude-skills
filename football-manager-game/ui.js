@@ -44,15 +44,15 @@ const head = (t, x = true) => `<div class="row" style="margin-bottom:14px"><h2 c
 
 /* ---------- saving: this browser at once, the player's account when signed in ---------- */
 const KEY = 'touchline-save-1'; let cloud = null, cloudReady = false, local = null, writing = false, dirty = false;
-try { local = JSON.parse(localStorage.getItem(KEY)); Object.assign(set, JSON.parse(localStorage.getItem(KEY + '-set')) || {}); } catch (e) { local = null; }
+try { local = unpack(localStorage.getItem(KEY)); Object.assign(set, JSON.parse(localStorage.getItem(KEY + '-set')) || {}); } catch (e) { local = null; }
 const keepSet = () => { try { localStorage.setItem(KEY + '-set', JSON.stringify(set)); } catch (e) { } };
 function save() {
-  if (!G || G.me < 0) return; G.at = Date.now(); const s = JSON.stringify(G); local = G;
+  if (!G || G.me < 0) return; G.at = Date.now(); const s = pack(G); local = G;
   try { localStorage.setItem(KEY, s); } catch (e) { } dirty = true; clearTimeout(save.t); save.t = setTimeout(push, 1200);
 }
 async function push() {
   if (!cloud || writing || !dirty) return; writing = true; dirty = false;
-  try { await cloud.set({ json: JSON.stringify(G), at: G.at }); } catch (e) { dirty = true; } writing = false;
+  try { await cloud.set({ json: pack(local), at: local.at }); } catch (e) { dirty = true; } writing = false;
 }
 async function findCloud() {
   if (!window.claude?.use) return;
@@ -60,7 +60,7 @@ async function findCloud() {
   const doc = db.doc('data/users/' + await user.id() + '/career'), s = await doc.get();
   if (cloudReady) return; // answered too late: keep to this browser rather than risk overwriting
   if (!s.exists && s.metadata?.fromCache) return;
-  cloud = doc; if (s.exists && s.data().at > (local?.at || 0)) local = JSON.parse(s.data().json);
+  cloud = doc; if (s.exists && s.data().at > (local?.at || 0)) local = unpack(s.data().json);
 }
 
 /* ---------- screens ---------- */
@@ -68,9 +68,15 @@ function title() {
   nav.hidden = true;
   view.innerHTML = `<div id="title">${titleArt()}<div><h1>Touch<br>line</h1><p>Pick the side, work the market and run your club from the dugout.</p></div><div class="go">${cloudReady ? (local ? btn('resume', `Continue with ${local.clubs[local.me].name}`) + btn('fresh', 'New career', 'alt') : btn('fresh', 'Start a career')) : '<button class="btn" disabled>Looking for your save…</button>'}</div></div>`;
 }
+const flag3 = l => `<span style="width:48px;height:34px;flex:none;border-radius:4px;overflow:hidden;display:flex;flex-direction:${l.v ? 'row' : 'column'}">${l.n === 'England' ? '<svg viewBox="0 0 48 34"><path d="M0 0h48v34H0z" fill="#fff"/><path d="M20 0h8v34h-8zM0 13h48v8H0z" fill="#c8202f"/></svg>' : l.flag.map((c, i) => `<i style="flex:${l.n === 'Spain' && i === 1 ? 2 : 1};background:${c}"></i>`).join('')}</span>`;
+function leagues() {
+  nav.hidden = true;
+  view.innerHTML = `<div class="pad"><h1>Choose a country</h1><p class="dim" style="margin-top:8px">Real clubs in their 2026–27 divisions. Players and ratings are made up.</p></div>` + Object.entries(LEAGUES).map(([k, l]) => `<button class="pickc" style="min-height:76px" data-act="league:${k}">${flag3(l)}<span class="grow"><b style="display:block;font-size:19px">${l.n}</b><span class="sm dim">${l.d.join(' and ')}</span></span><span class="sm dim">${l.t.join('\n').split('\n').length} clubs</span></button>`).join('') + `<div class="pad">${btn('quit0', 'Back', 'alt')}</div>`;
+  view.scrollTop = 0;
+}
 function chooser(list, act, heading, note) {
   nav.hidden = true;
-  view.innerHTML = `<div class="pad"><h1>${heading}</h1><p class="dim" style="margin-top:8px">${note}</p></div>` + [1, 0].map(d => { const l = list.filter(c => c.div === d); return l.length ? `<div class="sec"><h2>${DIVS[d]}</h2><span class="sm dim">Squad rating</span></div>` + l.sort((a, b) => strength(b.id) - strength(a.id)).map(c => `<button class="pickc" data-act="${act}:${c.id}">${crest(c)}<span class="grow"><b style="display:block">${c.name}</b><span class="sm dim">${c.ground}, ${c.cap.toLocaleString('en-GB')} · ${cash(c.money)}</span></span><span class="num" style="font-size:28px">${Math.round(strength(c.id))}</span></button>`).join('') : ''; }).join('') + '<div class="pad"></div>';
+  view.innerHTML = `<div class="pad"><h1>${heading}</h1><p class="dim" style="margin-top:8px">${note}</p></div>` + [0, 1].map(d => { const l = list.filter(c => c.div === d); return l.length ? `<div class="sec"><h2>${divs()[d]}</h2><span class="sm dim">Squad rating</span></div>` + l.sort((a, b) => strength(b.id) - strength(a.id)).map(c => `<button class="pickc" data-act="${act}:${c.id}">${crest(c)}<span class="grow"><b style="display:block">${c.name}</b><span class="sm dim">${c.ground}, ${c.cap.toLocaleString('en-GB')} · ${cash(c.money)}</span></span><span class="num" style="font-size:28px">${Math.round(strength(c.id))}</span></button>`).join('') : ''; }).join('') + '<div class="pad"></div>';
   view.scrollTop = 0;
 }
 function render() {
@@ -82,13 +88,13 @@ function render() {
 const form = c => { const t = table(club(c).div).find(t => t.id === c); return t.f.length ? t.f.join(' ') : 'No games yet'; };
 const SCREEN = {
   home() {
-    const f = nextFix(), c = me(), pos = place(G.me), T = table(c.div), i = Math.max(0, Math.min(5, pos - 3)), lastF = G.fix.find(x => x.r === G.round - 1 && (x.h === G.me || x.a === G.me));
-    const top = f ? `<div class="hero">${heroArt()}<div><div class="row" style="padding:14px 16px 0"><h2 class="grow">Round ${G.round + 1} of ${ROUNDS}</h2><span class="sm">${club(f.h).ground}</span></div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${ord(place(f.h))}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${ord(place(f.a))}, rated ${Math.round(strength(f.a))}</span></div></div></div></div><div class="pad" style="background:#287d42">${btn('play', 'Go to match')}</div>`
-      : `<div class="hero">${heroArt()}<div class="pad" style="min-height:220px"><h1>Season ${G.season} is over</h1><p style="margin-top:8px;font-size:18px">You finished ${ord(pos)} in the ${DIVS[c.div]}.</p></div></div><div class="pad" style="background:#287d42">${btn('season', 'See the season review')}</div>`;
+    const f = nextFix(), c = me(), pos = place(G.me), T = table(c.div), i = Math.max(0, Math.min(T.length - 5, pos - 3)), lastF = G.fix.find(x => x.r === G.round - 1 && (x.h === G.me || x.a === G.me));
+    const top = f ? `<div class="hero">${heroArt()}<div><div class="row" style="padding:14px 16px 0"><h2 class="grow">Round ${G.round + 1} of ${rounds()}</h2><span class="sm">${club(f.h).ground}</span></div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${ord(place(f.h))}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${ord(place(f.a))}, rated ${Math.round(strength(f.a))}</span></div></div></div></div><div class="pad" style="background:#287d42">${btn('play', 'Go to match')}</div>`
+      : `<div class="hero">${heroArt()}<div class="pad" style="min-height:220px"><h1>Season ${G.season} is over</h1><p style="margin-top:8px;font-size:18px">You finished ${ord(pos)} in the ${divs()[c.div]}.</p></div></div><div class="pad" style="background:#287d42">${btn('season', 'See the season review')}</div>`;
     return top + `<div class="stats"><div><b>${ord(pos)}</b><span>Expected ${ord(G.exp)}</span></div><div><b class="${c.money < 0 ? 'bad' : ''}">${cash(c.money)}</b><span>Balance</span></div><div><b>${lastF ? (([x, y]) => `${x > y ? 'W' : x < y ? 'L' : 'D'} ${x}–${y}`)(lastF.h === G.me ? [lastF.hs, lastF.as] : [lastF.as, lastF.hs]) : '–'}</b><span>Last result</span></div></div>`
       + G.offers.map(o => { const p = G.P[o.id]; return `<div class="offer stack"><p><b>${club(o.c).name}</b> offer <b>${cash(o.fee)}</b> for ${p.n} (${p.pos}, ${ovr(p)}). Worth ${cash(value(p))}.</p><div class="g2">${btn('sell:' + o.id, 'Accept')}${btn('reject:' + o.id, 'Reject', 'alt')}</div></div>`; }).join('')
-      + `<div class="pad"><div class="row" style="margin-bottom:8px"><h3 class="grow">Board confidence</h3><b>${G.board}%</b></div>${bar(G.board)}</div>`
-      + `<div class="sec"><h2>${DIVS[c.div]}</h2><span class="sm dim">Form ${form(G.me)}</span></div>${tbl(T.slice(i, i + 5), c.div, i)}`
+      + `<div class="pad"><div class="row" style="margin-bottom:8px"><h3 class="grow">Board confidence</h3><b>${Math.round(G.board)}%</b></div>${bar(G.board)}</div>`
+      + `<div class="sec"><h2>${divs()[c.div]}</h2><span class="sm dim">Form ${form(G.me)}</span></div>${tbl(T.slice(i, i + 5), c.div, i)}`
       + `<div class="sec"><h2>News</h2></div><ul class="list" style="padding:0 16px 24px">${G.news.slice(0, 10).map(n => `<li><span class="${n.k}">${n.t}</span> <span class="sm dim">${n.r ? 'Round ' + n.r : 'Pre-season'}</span></li>`).join('')}</ul>`;
   },
   squad() {
@@ -102,10 +108,10 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
   },
   league() {
     if (div === null) div = me().div; let body;
-    if (sub === 'table') body = tbl(table(div), div, 0) + `<p class="pad sm dim">${div ? 'Top two go up.' : 'Bottom two go down.'}</p>`;
+    if (sub === 'table') body = tbl(table(div), div, 0) + `<p class="pad sm dim">${(n => div ? `Top ${n} go up.` : `Bottom ${n} go down.`)(movers() === 3 ? 'three' : 'two')}${div && G.lg === 'esp' ? ' Reserve sides cannot be promoted.' : ''}</p>`;
     else if (sub === 'fix') body = G.fix.filter(f => f.h === G.me || f.a === G.me).sort((a, b) => a.r - b.r).map(f => `<div class="sec" style="padding:12px 16px 4px"><span class="sm dim">Round ${f.r + 1}</span></div>${fx(f)}`).join('');
     else { const L = k => Object.values(G.P).filter(p => p.c >= 0 && club(p.c).div === div && p[k] > 0).sort((a, b) => b[k] - a[k] || a.ap - b.ap).slice(0, 10); body = [['g', 'Goals'], ['a', 'Assists']].map(([k, t]) => `<div class="sec"><h2>${t}</h2></div>${L(k).map(p => `<button class="pl" data-act="info:${p.id}"><span class="pos">${p.pos}</span><span><b class="ell" style="display:block">${p.n}</b><span class="sm dim">${club(p.c).name}</span></span><span></span><span class="num">${p[k]}</span></button>`).join('') || '<p class="pad dim">Nobody yet. The season has just started.</p>'}`).join(''); }
-    return `<div class="pad stack"><h1>League</h1>${seg('sub', sub, [['table', 'Table'], ['fix', 'Your fixtures'], ['top', 'Top players']])}${sub !== 'fix' ? seg('div', div, [[0, 'Premier'], [1, 'Second']]) : ''}</div>${body}`;
+    return `<div class="pad stack"><h1>League</h1>${seg('sub', sub, [['table', 'Table'], ['fix', 'Your fixtures'], ['top', 'Top players']])}${sub !== 'fix' ? seg('div', div, divs().map((n, i) => [i, n])) : ''}</div>${body}`;
   },
   market() {
     const L = G.market.map(m => [m, G.P[m.id]]).filter(([m, p]) => p && (mk === 'all' || p.pos === mk)).sort((a, b) => ovr(b[1]) - ovr(a[1]));
@@ -118,11 +124,11 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
 <div class="pad stack"><h2>Training focus</h2>${seg('train', G.train, [['fit', 'Fitness'], ['att', 'Attack'], ['def', 'Defence'], ['tec', 'Passing']])}<p class="sm dim">${{ fit: 'Faster recovery between matches, with gains in pace and strength.', att: 'Gains in shooting and dribbling.', def: 'Gains in defending and strength.', tec: 'Gains in passing and dribbling.' }[G.train]}</p></div>
 <div class="pad"><h2 style="margin-bottom:10px">Facilities</h2>${U.map(([k, t, d]) => `<div class="up"><div><h3>${t}</h3><p class="sm dim">${d}</p><div class="pips" aria-label="Level ${c[k]} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= c[k] ? 'on' : ''}"></i>`).join('')}</div></div>${c[k] < 6 ? `<button class="btn mini" data-act="up:${k}" ${c.money < upCost(k) ? 'disabled' : ''}>${cash(upCost(k))}</button>` : '<span class="dim">Complete</span>'}</div>`).join('')}</div>
 <div class="pad"><h2 style="margin-bottom:10px">Money</h2>${f ? `<ul class="list">${[['Gate receipts', f.gate, f.att ? f.att.toLocaleString('en-GB') + ' fans' : 'Away'], ['Sponsors', f.sponsor, ''], ['Wages', -f.wages, ''], ['Facility upkeep', -f.up, '']].map(([t, v, n]) => `<li class="row"><span class="grow">${t} <span class="sm dim">${n}</span></span><b class="${v < 0 ? 'bad' : v ? 'good' : ''}">${cash(v)}</b></li>`).join('')}<li class="row"><b class="grow">Last week</b><b>${cash(f.gate + f.sponsor - f.wages - f.up)}</b></li></ul>` : `<p class="dim">Weekly wages are ${cash(w)}. Income arrives after your first match.</p>`}</div>
-${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><ul class="list">${G.hist.map(h => `<li>Season ${h.season}: ${ord(h.pos)} with ${club(h.club).name}, ${DIVS[h.div]}</li>`).join('')}</ul></div>` : ''}
+${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><ul class="list">${G.hist.map(h => `<li>Season ${h.season}: ${ord(h.pos)} with ${club(h.club).name}, ${divs()[h.div]}</li>`).join('')}</ul></div>` : ''}
 <div class="pad stack">${btn('sound', set.sound ? 'Turn sound off' : 'Turn sound on', 'alt')}${btn('quit', 'Back to title', 'alt')}</div>`;
   }
 };
-const tbl = (T, d, off) => `<table><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${T.map((t, i) => { const n = off + i, c = club(t.id); return `<tr class="${t.id === G.me ? 'me' : ''} ${d === 1 && n < 2 ? 'zone' : d === 0 && n > 7 ? 'drop' : ''}"><td>${n + 1}</td><td><span class="row" style="gap:8px">${crest(c)}<span class="ell">${c.name}</span></span></td><td>${t.p}</td><td>${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td><td>${t.pts}</td></tr>`; }).join('')}</tbody></table>`;
+const tbl = (T, d, off) => { const up = d === 1 ? goingUp(table(1)) : [], N = size(d); return `<table><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${T.map((t, i) => { const n = off + i, c = club(t.id); return `<tr class="${t.id === G.me ? 'me' : ''} ${up.includes(t.id) ? 'zone' : d === 0 && n >= N - movers() ? 'drop' : ''}"><td>${n + 1}</td><td><span class="row" style="gap:8px">${crest(c)}<span class="ell">${c.name}</span></span></td><td>${t.p}</td><td>${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td><td>${t.pts}</td></tr>`; }).join('')}</tbody></table>`; };
 const fx = f => `<div class="fx ${f.h === G.me || f.a === G.me ? 'me' : ''}"><span class="ell">${club(f.h).name}</span><b>${f.hs === undefined ? 'v' : f.hs + '–' + f.as}</b><span class="ell">${club(f.a).name}</span></div>`;
 const tactics = (t, act) => [['ment', 'Mentality', ['Defend', 'Balanced', 'Attack']], ['press', 'Pressing', ['Stand off', 'Normal', 'High']], ['pass', 'Passing', ['Short', 'Mixed', 'Direct']]].map(([k, n, o]) => `<div><h3 style="margin-bottom:6px">${n}</h3>${seg(`${act}:${k}`, t[k], o.map((x, i) => [i - 1, x]))}</div>`).join('');
 
@@ -230,14 +236,14 @@ function done() {
   const all = M.all().sort((a, b) => b.rt - a.rt), mine = all.filter(a => a.s === us), d = M.score[us] - M.score[1 - us]; swell(d > 0 ? .4 : .1, 2);
   open(`<h2 style="text-align:center">${d > 0 ? 'You win' : d < 0 ? 'You lose' : 'It ends level'}</h2>${scoreHead()}${goals()}<p style="margin-bottom:10px">Player of the match: <b>${all[0].p.n}</b>, ${Math.min(10, all[0].rt).toFixed(1)}</p>${mstats()}<h3 style="margin:16px 0 6px">Your marks</h3><div class="g2" style="gap:2px 18px">${mine.map(a => `<div class="row"><span class="grow ell">${last(a.p)}</span><b>${clamp(a.rt, 3.5, 10).toFixed(1)}</b></div>`).join('')}</div><div style="margin-top:18px">${btn('after', 'Continue')}</div>`, () => A.after());
 }
-const wait = () => new Promise(r => setTimeout(r));
 
 /* ---------- actions ---------- */
 const A = {
   close, tab(t) { tab = t; sel = null; render(); if (view.dataset.tab === t) view.scrollTop = 0; },
   resume() { G = local; M = null; syncOrder(); if (G.over) return A.sacked(); render(); },
   fresh() { if (local && !A.sure) { return open(head('Start again?') + `<p style="margin-bottom:16px">Taking a new job replaces your career with ${local.clubs[local.me].name}.</p>${btn('fresh2', 'Choose a new club')}`); } A.fresh2(); },
-  fresh2() { sheetClose = null; close(); newGame(); chooser(G.clubs, 'job', 'Choose your club', 'The Second Division is the longer climb. The Premier Division gives you money and less patience.'); },
+  fresh2() { sheetClose = null; close(); leagues(); }, quit0() { title(); },
+  league(k) { newGame(k); chooser(G.clubs, 'job', 'Choose your club', `Start in the ${divs()[0]}, or take on the longer climb from the ${divs()[1]}.`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`); },
   job(i) { takeJob(+i); tab = 'home'; div = null; sel = null; save(); render(); },
   quit() { save(); title(); }, sound() { set.sound = !set.sound; keepSet(); render(); },
   form(f) { me().form = f; save(); render(); }, tac(k, v) { me().tac[k] = +v; save(); render(); }, auto() { autoOrder(); sel = null; save(); render(); toast('Best available side picked'); },
@@ -259,12 +265,14 @@ const A = {
   skip() { open(head('Skip to full time?') + `<p style="margin-bottom:16px">Your assistant makes the changes for the rest of the match.</p>${btn('skip2', 'Skip to the result')}`); },
   skip2() { sheetClose = null; close(); M.finish(); seen = M.events.length; },
   async after() { if (busy || !M) return; busy = true; sheetClose = null;
-    open(`<h2>Other results</h2><p class="dim" style="margin-top:8px">Finishing the round…</p>`, null); await new Promise(r => setTimeout(r, 40));
-    const m = M, r = G.round; cancelAnimationFrame(raf); playRound(F, m); M = null; F = null; ro.disconnect(); save(); swell(0, 0); tab = 'home'; busy = false;
+    open(`<h2>Other results</h2><div class="bar" style="margin-top:14px"><i id="rp" style="width:0"></i></div>`, null); cancelAnimationFrame(raf);
+    const m = M, r = G.round, todo = otherFixtures(F), sims = []; // a few at a time, so the phone stays responsive
+    for (const x of todo) { if (sims.length % 2 === 0) { $('#rp').style.width = sims.length / todo.length * 100 + '%'; await new Promise(r => setTimeout(r)); } sims.push([x, makeMatch(x).finish()]); }
+    playRound(F, m, sims); M = null; F = null; ro.disconnect(); save(); swell(0, 0); tab = 'home'; busy = false;
     open(head(`Round ${r + 1} results`) + `<div style="margin:0 -16px 16px">${G.fix.filter(f => f.r === r && f.d === me().div).map(fx).join('')}</div>${btn('close', 'Back to the club')}`, () => { if (G.over) A.sacked(); else render(); }); },
-  season() { if (G.round < ROUNDS) return; const s = endSeason(); save(); sel = null; div = null;
+  season() { if (G.round < rounds()) return; const s = endSeason(); save(); sel = null; div = null;
     const won = s.pos === 1, up = s.up.includes(G.me), dn = s.down.includes(G.me);
-    open(head(won ? 'Champions' : up ? 'Promoted' : dn ? 'Relegated' : `You finished ${ord(s.pos)}`, false) + `<div class="row" style="margin-bottom:14px">${crest(me()).replace('class="crest"', 'class="crest" style="width:72px;height:84px;flex:none"')}<p>${won ? `${me().name} win the ${DIVS[s.div]}. ` : ''}${up ? 'You will play in the Premier Division next season. ' : dn ? 'You will play in the Second Division next season. ' : ''}Prize money of ${cash(s.prize)} is in the bank.</p></div><ul class="list">${[...s.champs.map((c, i) => [`${DIVS[i]} winners`, club(c).name]), ['Going up', s.up.map(c => club(c).name).join(', ')], ['Going down', s.down.map(c => club(c).name).join(', ')], ['Top scorer', `${s.top[0]}, ${s.top[1]}`], ...(s.out.length ? [['Retired', s.out.join(', ')]] : [])].map(([a, b]) => `<li class="row"><span class="dim grow">${a}</span><span class="r">${b}</span></li>`).join('')}</ul><h3 style="margin:14px 0 4px">From the academy</h3>${s.youth.map(i => { const p = G.P[i]; return `<div class="row" style="padding:6px 0"><span class="pos" style="width:38px">${p.pos}</span><span class="grow">${p.n}, ${p.age}</span><span class="num" style="font-size:22px">${ovr(p)}</span></div>`; }).join('')}<div style="margin-top:16px">${btn('close', `Start season ${G.season}`)}</div>`, () => { if (G.over) A.sacked(); else render(); }); },
+    open(head(won ? 'Champions' : up ? 'Promoted' : dn ? 'Relegated' : `You finished ${ord(s.pos)}`, false) + `<div class="row" style="margin-bottom:14px">${crest(me()).replace('class="crest"', 'class="crest" style="width:72px;height:84px;flex:none"')}<p>${won ? `${me().name} win the ${divs()[s.div]}. ` : ''}${up ? `You will play in the ${divs()[0]} next season. ` : dn ? `You will play in the ${divs()[1]} next season. ` : ''}Prize money of ${cash(s.prize)} is in the bank.</p></div><ul class="list">${[...s.champs.map((c, i) => [`${divs()[i]} winners`, club(c).name]), ['Going up', s.up.map(c => club(c).name).join(', ')], ['Going down', s.down.map(c => club(c).name).join(', ')], ['Top scorer', `${s.top[0]}, ${s.top[1]}`], ...(s.out.length ? [['Retired', s.out.join(', ')]] : [])].map(([a, b]) => `<li class="row"><span class="dim grow">${a}</span><span class="r">${b}</span></li>`).join('')}</ul><h3 style="margin:14px 0 4px">From the academy</h3>${s.youth.map(i => { const p = G.P[i]; return `<div class="row" style="padding:6px 0"><span class="pos" style="width:38px">${p.pos}</span><span class="grow">${p.n}, ${p.age}</span><span class="num" style="font-size:22px">${ovr(p)}</span></div>`; }).join('')}<div style="margin-top:16px">${btn('close', `Start season ${G.season}`)}</div>`, () => { if (G.over) A.sacked(); else render(); }); },
   sacked() { const L = G.clubs.filter(c => c.id !== G.me).sort((a, b) => strength(a.id) - strength(b.id)).slice(0, 5); chooser(L, 'job', 'You have been sacked', `${me().name} have let you go. These clubs would take you on.`); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const [f, ...a] = b.dataset.act.split(':'); A[f](...a); });

@@ -162,7 +162,7 @@ class Match {
           if (o && hyp(o.x, o.y, tx, ty) < 13) { const w = a.role === 'DF' ? .42 : .25; tx += (o.x - tx) * w; ty += (o.y + (s ? -1.6 : 1.6) - ty) * w; }
         }
       }
-      a.run -= dt; a.hot *= 1 - dt * .05; if (a.run < -4 && a.role !== 'DF' && Math.random() < dt * .5) a.run = 2;
+      a.run -= dt; a.hot *= 1 - dt * .022; if (a.run < -4 && a.role !== 'DF' && Math.random() < dt * .5) a.run = 2;
       if (a.stun > 0) { a.stun -= dt; sp *= .25; }
       const dx = tx - a.x, dy = ty - a.y, dist = Math.sqrt(dx * dx + dy * dy) || 1e-6;
       const mx = (5 + clamp(a.p.pac / 100, .2, 1) * 3.6) * (.82 + .18 * a.en / 100) * sp;
@@ -200,7 +200,7 @@ class Match {
     const dg = hyp(a.x, a.y, PW / 2, gy), o = this.near(a.x, a.y, q => q.s !== s && q.role !== 'GK'), nd = o ? hyp(o.x, o.y, a.x, a.y) : 20;
     const ang = Math.abs(a.x - PW / 2) / (Math.abs(a.y - gy) + 1);
     if (dg < 29 && a.role !== 'GK') {
-      let q = dg < 11 ? 1 : dg < 17 ? .85 : dg < 23 ? .6 : a.role === 'MF' ? .4 : .2;
+      let q = dg < 11 ? 1 : dg < 17 ? .85 : dg < 23 ? .6 : a.role === 'MF' ? .45 : .2;
       if (ang > 1.4) q *= .35;
       if (Math.random() < q * (.5 + this.p01(a, 'sho') * .7)) return this.shoot(a, nd);
     }
@@ -219,7 +219,7 @@ class Match {
         if (t > .1 && t < .95 && hyp(q.x, q.y, a.x + (x - a.x) * t, a.y + (y - a.y) * t) < 1.6 + t * D * .05) lane++;
       }
       const inBox = wide && this.prog(s, y) > .84 && Math.abs(x - PW / 2) < 17;
-      const v = (this.prog(s, y) - pr) * gw + Math.min(open, 8) * .28 - lane * 1.1 - Math.abs(D - pref) * .045 + (inBox ? 2.2 : 0) + rnd(2.6) + (m.role === 'MF' && pr > .55 ? (m.d > .55 ? 1.5 : 2) : 0) - m.hot * .9;
+      const v = (this.prog(s, y) - pr) * gw + Math.min(open, 8) * .28 - lane * 1.1 - Math.abs(D - pref) * .045 + (inBox ? 2.2 : 0) + rnd(2.6) + (m.role === 'MF' && pr > .55 ? (m.d > .55 ? 2 : 2.6) : 0) - m.hot * 1.9;
       if (v > bs) { bs = v; best = { m, x, y, D, open, lane, cross: inBox }; }
     }
     if (a.role !== 'GK' && !(best && best.cross) && (!best || (nd > 5 && Math.random() < .55) || (nd > 2.5 && Math.random() < .12 + this.p01(a, 'dri') * .2))) { a.think = rnd(.35, .8); return; }
@@ -265,9 +265,10 @@ class Match {
   shoot(a, nd, kind) {
     const s = a.s, gy = this.goalY(s), st = this.stats[s], gk = this.gk(1 - s), dg = hyp(a.x, a.y, PW / 2, gy);
     const ang = Math.abs(a.x - PW / 2) / (Math.abs(a.y - gy) + 1);
-    let xg = kind === 'pen' ? .77 : 1.04 * Math.exp(-dg / 12) / (1 + ang * ang * .5) * (nd < 2 ? .72 : nd < 3.5 ? .88 : 1.08) * (kind === 'head' ? .62 : 1);
+    let xg = kind === 'pen' ? .77 : 1.3 * Math.exp(-dg / 12) / (1 + ang * ang * .5) * (nd < 2 ? .72 : nd < 3.5 ? .88 : 1.08) * (kind === 'head' ? .62 : 1);
+    if (!kind || kind === 'head') xg *= a.role === 'FW' && a.fx === .5 ? .66 : 1.12; // a lone centre-forward draws two markers
     if (kind === 'fk') xg = .075;
-    st.shots++; st.xg += xg;
+    st.shots++; a.hot += 2; st.xg += xg;
     const sk = kind === 'head' ? this.eff(a, 'phy') * .8 + this.eff(a, 'sho') * .2 : this.eff(a, 'sho');
     const pg = kind === 'pen' ? clamp(xg + (sk - this.eff(gk, 'ref')) * .003, .55, .92) : clamp(xg * Math.pow(sk / 64, .8) / Math.pow(this.eff(gk, 'ref') / 66, .8), .005, .85);
     let res, x1, y1 = gy;
