@@ -77,10 +77,36 @@ async function findCloud() {
   cloud = doc; if (s.exists && s.data().at > (local?.at || 0)) local = unpack(s.data().json);
 }
 
+/* ---------- moving a career: the whole save as one code to copy and paste ---------- */
+const CODE = 'TOUCHLINE1.';
+const squeeze = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(S)).arrayBuffer());
+async function toCode(json) {
+  const b = await squeeze(new TextEncoder().encode(json), new CompressionStream('gzip')); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return CODE + btoa(s);
+}
+async function fromCode(t) { // null unless it is a whole career
+  try {
+    t = t.replace(/\s+/g, ''); if (!t.startsWith(CODE) || t.length > 1e6) return null;
+    const json = new TextDecoder().decode(await squeeze(Uint8Array.from(atob(t.slice(CODE.length)), c => c.charCodeAt(0)), new DecompressionStream('gzip')));
+    if (/<|\\"|\\u00/i.test(json)) return null; // names go straight into the page, and no real save holds these
+    const g = unpack(json); return g && g.clubs[g.me] && Object.keys(g.P).length > 100 && Array.isArray(g.fix) ? g : null;
+  } catch (e) { return null; }
+}
+
+/* ---------- home screen and offline: only where the page has a manifest, so not on claude.ai ---------- */
+const APP = !!document.querySelector('link[rel=manifest]') && 'serviceWorker' in navigator, installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const canInstall = () => APP && !installed(); let ask = null, offline = false;
+if (APP) {
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  addEventListener('appinstalled', () => { ask = null; if (!M && (!G || G.me < 0)) title(); });
+  const first = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { offline = true; if (first && installed()) toast('Ready to play offline'); }).catch(() => { });
+  if (installed()) navigator.storage?.persist?.().catch(() => { });
+}
+
 /* ---------- screens ---------- */
 function title() {
   nav.hidden = true;
-  view.innerHTML = `<div id="title">${titleArt()}<div><h1>Touch<br>line</h1><p>Pick the side, work the market and run your club from the dugout.</p></div><div class="go">${cloudReady ? (local ? btn('resume', `Continue with ${local.clubs[local.me].name}`) + btn('fresh', 'New career', 'alt') : btn('fresh', 'Start a career')) : '<button class="btn" disabled>Looking for your save…</button>'}</div></div>`;
+  view.innerHTML = `<div id="title">${titleArt()}<div><h1>Touch<br>line</h1><p>Pick the side, work the market and run your club from the dugout.</p></div><div class="go">${cloudReady ? (local ? btn('resume', `Continue with ${local.clubs[local.me].name}`) + btn('fresh', 'New career', 'alt') : btn('fresh', 'Start a career')) + `<div class="g2">${btn('bring', 'Bring in a career', 'alt small')}${canInstall() ? btn('install', 'Add to home screen', 'alt small') : ''}</div>` : '<button class="btn" disabled>Looking for your save…</button>'}</div></div>`;
 }
 const flag3 = l => `<span style="width:48px;height:34px;flex:none;border-radius:4px;overflow:hidden;display:flex;flex-direction:${l.v ? 'row' : 'column'}">${l.n === 'England' ? '<svg viewBox="0 0 48 34"><path d="M0 0h48v34H0z" fill="#fff"/><path d="M20 0h8v34h-8zM0 13h48v8H0z" fill="#c8202f"/></svg>' : l.flag.map((c, i) => `<i style="flex:${l.n === 'Spain' && i === 1 ? 2 : 1};background:${c}"></i>`).join('')}</span>`;
 const CREDIT = '<p class="sm dim">Squads: <a href="https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11">Transfermarkt player values, November 2026</a> by minmaxxxer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Second divisions: <a href="https://en.wikipedia.org/">Wikipedia</a> club pages, December 2026, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Ratings are our estimates. Personalities, results and events are fiction. Not endorsed by any club, league or player.</p>';
@@ -193,7 +219,7 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
 <div class="pad"><h2 style="margin-bottom:10px">Money</h2>${f ? `<ul class="list">${[['Gate receipts', f.gate, f.att ? f.att.toLocaleString('en-GB') + ' fans' : 'Away'], ['Sponsors', f.sponsor, ''], ['Wages', -f.wages, ''], ['Facility upkeep', -f.up, '']].map(([t, v, n]) => `<li class="row"><span class="grow">${t} <span class="sm dim">${n}</span></span><b class="${v < 0 ? 'bad' : v ? 'good' : ''}">${cash(v)}</b></li>`).join('')}<li class="row"><b class="grow">Last week</b><b>${cash(f.gate + f.sponsor - f.wages - f.up)}</b></li></ul>` : `<p class="dim">Weekly wages are ${cash(w)}. Income arrives after your first match.</p>`}</div>
 ${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><ul class="list">${G.hist.map(h => `<li>Season ${h.season}: ${ord(h.pos)} with ${h.cn}, ${h.dn}</li>`).join('')}</ul></div>` : ''}
 <div class="pad stack"><h2>Your career</h2><p class="dim">Reputation ${Math.round(G.rep)} of 100. ${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) || 'No'} job${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) === 1 ? '' : 's'} open to you now.</p>${btn('career', 'Look for a new club')}</div>
-<div class="pad stack">${btn('sound', set.sound ? 'Turn sound off' : 'Turn sound on', 'alt')}${btn('quit', 'Back to title', 'alt')}${G.lg ? CREDIT : ''}</div>`;
+<div class="pad stack">${btn('sound', set.sound ? 'Turn sound off' : 'Turn sound on', 'alt')}${btn('move', 'Move this career to another device', 'alt')}${btn('quit', 'Back to title', 'alt')}${G.lg ? CREDIT : ''}</div>`;
   }
 };
 const tbl = (T, d, off) => { const up = d === 1 ? goingUp(table(1)) : [], N = size(d); return `<table><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${T.map((t, i) => { const n = off + i, c = club(t.id); return `<tr class="${t.id === G.me ? 'me' : ''} ${up.includes(t.id) ? 'zone' : d === 0 && n >= N - movers() ? 'drop' : ''}"><td>${n + 1}</td><td><button class="row" style="gap:8px;width:100%" data-act="clubinfo:${t.id}">${crest(c)}<span class="ell">${c.name}</span></button></td><td>${t.p}</td><td>${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td><td>${t.pts}</td></tr>`; }).join('')}</tbody></table>`; };
@@ -325,7 +351,19 @@ const A = {
     if (!await squads) { toast('The squads did not load. Check your connection and try again.'); squads = getSquads(); return; }
     newGame(k); chooser(G.clubs, 'job', 'Choose your club', `Start in ${theDiv(divs()[0])}, or take on the longer climb from ${theDiv(divs()[1])}.`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`); },
   job(i) { takeJob(+i); tab = 'home'; div = null; sel = null; save(); render(); },
-  quit() { save(); title(); }, sound() { set.sound = !set.sound; keepSet(); render(); },
+  quit() { save(); title(); },
+  async move() {
+    save(); let code; try { code = await toCode(pack(G)); } catch (e) { return toast('This browser is too old to make a code. Update it and try again.'); }
+    open(head('Move this career') + `<div class="stack"><p>This code holds your whole career. Copy it, open Touchline on the other device or from your home screen, tap Bring in a career and paste it.</p><textarea id="code" class="code" readonly aria-label="Career code">${code}</textarea>${btn('copycode', 'Copy the code')}<p class="sm dim">The two copies are separate from then on. Keep playing in one of them.</p></div>`);
+  },
+  async copycode() { const t = $('#code'); try { await navigator.clipboard.writeText(t.value); toast('Copied. Paste it in the other copy.'); } catch (e) { t.focus(); t.select(); toast('Press and hold the code, then tap Copy.'); } },
+  bring() { open(head('Bring in a career') + `<div class="stack"><p>In the copy you have been playing, go to Club and tap Move this career to another device. Copy the code and paste it here.</p><textarea id="code" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Career code" placeholder="Paste the code"></textarea>${local ? `<p>This replaces your career with ${local.clubs[local.me].name} here.</p>` : ''}${btn('bring2', 'Load this career')}</div>`); },
+  async bring2() { const g = await fromCode($('#code').value); if (!g) return toast('That is not a complete career code. Copy it again.'); G = g; M = null; save(); push(); close(); title(); toast(`${g.clubs[g.me].name} is ready to continue`); },
+  async install() {
+    if (ask) { const a = ask; ask = null; a.prompt(); return; }
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    open(head('Add to home screen') + `<div class="stack"><ol class="steps">${(ios ? ['Tap the Share button in Safari.', 'Choose Add to Home Screen, then Add.', 'Open Touchline from its new icon once while you are online.'] : ['Open your browser’s menu.', 'Choose Add to Home screen or Install app.', 'Open Touchline from its new icon once while you are online.']).map(t => `<li>${t}</li>`).join('')}</ol><p>After that it works with no connection.</p>${ios ? '<p class="hint">Start or bring in your career after you open it from the icon. Safari and the icon keep separate saves.</p>' : ''}</div>`);
+  }, sound() { set.sound = !set.sound; keepSet(); render(); },
   form(f) { me().form = f; save(); render(); }, tac(k, v) { me().tac[k] = +v; save(); render(); }, auto() { autoOrder(); sel = null; save(); render(); toast('Best available side picked'); },
   slot(id) { id = +id; if (sel === null) sel = id; else if (sel === id) sel = null; else { const a = G.order.indexOf(sel), b = G.order.indexOf(id); [G.order[a], G.order[b]] = [G.order[b], G.order[a]]; sel = null; save(); } render(); },
   info(id) { if (G.P[id] && G.P[id].c !== G.me) A.buy(id); else profile(+id); }, inbox, news() { newsAll = !newsAll; render(); }, tm(v) { tm = v; view.scrollTop = 0; render(); },
