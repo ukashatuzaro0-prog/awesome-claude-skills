@@ -109,7 +109,7 @@ function abroadOffers() {
   return all.sort(() => Math.random() - .5).slice(0, 3);
 }
 function moveAbroad(lg, name) { // a new country starts from its current real squads; your record comes with you
-  const { hist, rep, season, train } = G; newGame(lg); Object.assign(G, { hist, rep, season, train }); takeJob(G.clubs.find(c => c.name === name).id);
+  const { hist, rep, season, train } = G, plans = G.plans.map(p => p && { ...p, roles: {} }); newGame(lg); Object.assign(G, { hist, rep, season, train, plans }); takeJob(G.clubs.find(c => c.name === name).id);
 }
 
 /* ---------- transfers between the other clubs ---------- */
@@ -127,5 +127,7 @@ function migrate(g) {
   // market entries marked ap came from opening a profile, which no longer lists anyone
   for (const c of g.clubs) { c.ch = c.ch || newChair(); if (c.fund === undefined) c.fund = fundFor(c); } g.short = g.short || []; g.cold = g.cold || []; g.market = g.market.filter(m => !m.ap);
   g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
-  const old = G; G = g; if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
+  g.plans = g.plans || [null, null, null];
+  const old = G; G = g; for (const c of g.clubs) if (c.id === g.me) { c.roles = c.roles || oldRoles(c.tac); c.tac = fullTac(c.tac); c.sets = c.sets || {}; c.mark = c.mark || 0; } else if (!WAYS[c.way]) setWay(c.id); else c.tac = fullTac(c.tac);
+  if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
 }

@@ -47,7 +47,7 @@ function number(c) {
   for (const p of squad(c).sort((a, b) => 'GDMF'.indexOf(a.pos[0]) - 'GDMF'.indexOf(b.pos[0]))) if (!p.no) { while (used.has(n)) n++; p.no = n; used.add(n); }
 }
 function newGame(lg) {
-  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null, short: [], cold: [], jobs: [], talks: [], moves: [], abroad: [] };
+  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null, plans: [null, null, null], short: [], cold: [], jobs: [], talks: [], moves: [], abroad: [] };
   LEAGUES[lg].t.forEach((rows, div) => rows.split('\n').forEach(l => {
     const [name, sh, c1, c2, pat, ground, cap, r] = l.split('|'), base = +r, id = G.clubs.length;
     G.clubs.push({ id, name, sh, c1, c2, pat, ground, div, base, cap: Math.round(cap * 1000), money: Math.round((div ? 12 * Math.exp((base - 62) * .12) : 25 * Math.exp((base - 70) * .19))) * 1e5, stad: 1, tg: div ? 1 : 2, ya: div ? 1 : 2, form: pick(Object.keys(FORMS)), tac: { ment: 0, press: ri(-1, 1), pass: ri(-1, 1) } });
@@ -55,6 +55,7 @@ function newGame(lg) {
     if (real) { const seen = new Set(); for (const p of real.split(';').map(l => mkReal(l, id, base))) { if (seen.has(p.no)) p.no = 0; seen.add(p.no); } if (squad(id).length > 15) k.base = Math.round(strength(id)); }
     fill(id, base - 1, true); k.fund = fundFor(k);
   }));
+  for (const c of G.clubs) setWay(c.id);
   schedule(); refreshMarket();
 }
 function fill(c, base, fresh) {
@@ -118,10 +119,66 @@ function repair() { // swap unavailable starters; returns the changes made
 }
 function side(c) {
   const k = club(c);
-  if (c === G.me) { const o = G.order.map(i => G.P[i]); return { club: k, xi: o.slice(0, 11), bench: o.slice(11).filter(ok).slice(0, 7), form: k.form, tac: { ...k.tac }, ai: false }; }
-  const { xi, rest } = autoPick(squad(c), k.form); return { club: k, xi, bench: rest.slice(0, 7), form: k.form, tac: { ...k.tac }, ai: true };
+  if (c === G.me) { const o = G.order.map(i => G.P[i]); return { club: k, xi: o.slice(0, 11), bench: o.slice(11).filter(ok).slice(0, 7), form: k.form, tac: { ...k.tac }, ai: false, roles: { ...k.roles }, sets: { ...k.sets }, mark: k.mark || 0 }; }
+  const { xi, rest } = autoPick(squad(c), k.form); return { club: k, xi, bench: rest.slice(0, 7), form: k.form, tac: fullTac(k.tac), ai: true, roles: {}, sets: {}, mark: 0 };
 }
-const makeMatch = f => new Match(side(f.h), side(f.a));
+const makeMatch = f => { const h = side(f.h), a = side(f.a); prepare(h, a); prepare(a, h); return new Match(h, a); };
+
+/* ---------- how clubs like to play ---------- */
+const WAYS = { // the words, the settings, and which squads they suit (each strength is compared with the rest of the division)
+  press: ['press high and try to win the ball early', { press: 1, line: 1, tempo: 1, tackle: 1 }, s => s.pac + s.phy * .5 + s.lead * 2],
+  poss: ['keep the ball with short, patient passing', { pass: -1, tempo: -1, line: 1, brk: -1 }, s => s.pas * 1.6 + s.lead * 3],
+  count: ['sit deep and break quickly', { line: -1, press: -1, pass: 1, brk: 1 }, s => s.fast * .8 - s.lead * 3],
+  block: ['defend deep and narrow, and give little away', { ment: -1, line: -1, press: -1, wide: -1, brk: -1 }, s => s.def * 1.4 - s.lead * 4],
+  wing: ['attack down both wings', { wide: 1, tempo: 1 }, s => s.dri * .8 + s.pac * .6],
+  long: ['play long and direct', { pass: 1, press: 1, wide: 1 }, s => s.phy * 1.4 - s.lead * 2],
+  attack: ['throw players forward', { ment: 1, press: 1 }, s => s.sho * 1.4 + s.lead * 2],
+  mixed: ['play a balanced game', {}, () => 1]
+};
+/* ready-made plans for the manager */
+const PLANS = [
+  ['Balanced', 'No risks and no surprises.', {}],
+  ['Keep the ball', 'Short, patient passing that starves them of chances.', { pass: -1, tempo: -1, wide: 1, line: 1, brk: -1 }],
+  ['High press', 'Win it back early. Tiring, and open to quick forwards.', { press: 1, line: 1, tempo: 1, tackle: 1 }],
+  ['Counter-attack', 'Sit off them, then break at speed.', { press: -1, line: -1, pass: 1, brk: 1 }],
+  ['Wing play', 'Stretch the pitch and attack early. Open at both ends.', { ment: 1, wide: 1, tempo: 1 }],
+  ['Shut the door', 'Few goals at either end. Good for holding a lead.', { ment: -1, press: -1, line: -1, wide: -1, brk: -1 }]
+];
+const samePlan = t => PLANS.findIndex(p => Object.entries(fullTac(p[2])).every(([k, v]) => t[k] === v));
+const avg = (L, k) => L.length ? L.reduce((n, p) => n + p[k], 0) / L.length : 60;
+function squadShape(c) {
+  const L = squad(c).filter(p => p.pos !== 'GK').sort((a, b) => ovr(b) - ovr(a)).slice(0, 14), s = {}; for (const k of ['pac', 'sho', 'pas', 'dri', 'def', 'phy']) s[k] = avg(L, k);
+  s.fast = avg(L.filter(p => p.pos === 'FW'), 'pac'); const m = ['pac', 'sho', 'pas', 'dri', 'def', 'phy'].reduce((n, k) => n + s[k], 0) / 6; for (const k in s) s[k] -= m; // what they are good at, not how good they are
+  const n = size(club(c).div); s.lead = (n / 2 - target(c)) / n * 2; return s;
+}
+let usual = {}; // the average club in a division
+function setWay(c, keep) {
+  const k = club(c), s = squadShape(c), key = [G.cid, G.season, k.div].join(); if (!usual[key]) { const L = G.clubs.filter(x => x.div === k.div).map(x => squadShape(x.id)); usual = { [key]: Object.fromEntries(Object.keys(s).map(q => [q, avg(L, q)])) }; }
+  for (const q in s) if (q !== 'lead') s[q] -= usual[key][q];
+  if (!keep || !WAYS[k.way]) k.way = Object.keys(WAYS).map(w => [w, WAYS[w][2](s) + rnd(12)]).sort((a, b) => b[1] - a[1])[0][0]; k.tac = fullTac(WAYS[k.way][1]);
+}
+/* computer managers look at the opponent too, though not every time */
+function prepare(t, o) {
+  if (!t.ai || Math.random() < .45) return; const u = fullTac(o.tac), front = p => p.filter(q => q.pos === 'FW').reduce((n, q) => Math.max(n, q.pac), 0), back = avg(t.xi.filter(p => p.pos === 'DF'), 'pac');
+  if (t.tac.line > 0 && front(o.xi) > back + 12) t.tac.line = 0; else if (u.press > 0 && t.tac.pass < 1) t.tac.pass++; else if (u.line > 0 && t.tac.tempo < 1) t.tac.tempo++; else if (u.line < 0 && t.tac.tempo > -1) t.tac.tempo--;
+  const star = [...o.xi].filter(p => p.pos !== 'GK').sort((a, b) => ovr(b) - ovr(a))[0]; if (star && ovr(star) > t.xi.reduce((n, p) => n + ovr(p), 0) / t.xi.length + 5 && Math.random() < .5) t.mark = star.id;
+}
+/* the assistant's look at the next opponent: every line here is something the match engine really does */
+function scout(c) {
+  const k = club(c), t = fullTac(k.tac), { xi } = autoPick(squad(c), k.form), us = G.order.slice(0, 11).map(i => G.P[i]).filter(Boolean), of = (L, r) => L.filter(p => p.pos === r), best = L => [...L].sort((a, b) => b.pac - a.pac)[0];
+  const quick = best(of(xi, 'FW')), ours = best(of(us, 'FW')), theirBack = avg(of(xi, 'DF'), 'pac'), ourBack = avg(of(us, 'DF'), 'pac'), stars = xi.filter(p => p.pos !== 'GK').sort((a, b) => ovr(b) - ovr(a)), tips = [];
+  if (t.press > 0) tips.push(['pass', 1, 'Long passing goes over their high press.']);
+  if (t.line > 0) tips.push(['tempo', 1, ours && ours.pac > theirBack + 4 ? `Their line is high. A fast tempo lets ${ours.n} run in behind.` : 'Their line is high, so a fast tempo hurts them.']);
+  if (quick && quick.pac > ourBack + 8) tips.push(['line', -1, `${quick.n} is quicker than your defence. A deep line takes the space away.`]);
+  if (t.line < 0) tips.push(['tempo', -1, 'They sit deep. A slow tempo works better than rushing.']);
+  const F = FORMS[k.form], weak = xi.map((p, i) => ({ p, r: Math.round(rate(p, 'DF')), role: F[i][0], x: F[i][1] })).filter(a => a.role === 'DF').sort((a, b) => a.r - b.r)[0]; // their left is our right
+  if (weak && weak.r < avg(of(xi, 'DF').map(p => ({ r: rate(p, 'DF') })), 'r') - 2) tips.push(['focus', weak.x < .34 ? 1 : weak.x > .66 ? -1 : 2, `${weak.p.n} is their weakest defender, rated ${weak.r}. Attack ${weak.x < .34 ? 'down your right' : weak.x > .66 ? 'down your left' : 'through the middle'}.`]);
+  if (t.wide > 0) tips.push(['wide', 1, 'They play wide. Match their width to keep the game tight, or go narrow for an open one.']);
+  if (t.wide < 0) tips.push(['wide', 1, 'They play narrow. Your width opens the game up at both ends.']);
+  const gap = strength(c) - strength(G.me); if (gap > 4) tips.push(['ment', -1, 'They are stronger than you. Defend keeps the score down.']); else if (gap < -4) tips.push(['ment', 1, 'You are the stronger side. Attack makes more chances for both teams, and that suits you.']);
+  if (!tips.length) tips.push([null, 0, `${stars[0].n} is their best player. Think about man-marking.`]);
+  return { way: WAYS[k.way] ? WAYS[k.way][0] : WAYS.mixed[0], tac: t, form: k.form, xi, stars: stars.slice(0, 3), tips, theirBack, ourBack, quick, ours };
+}
 
 function apply(f, m) {
   f.hs = m.score[0]; f.as = m.score[1];
@@ -181,6 +238,7 @@ function tidy() { // drop anything that points at a player who has left
   const mine = x => G.P[x] && G.P[x].c === G.me;
   G.talks = G.talks.filter(t => mine(t.id)); G.offers = G.offers.filter(o => mine(o.id) && club(o.c)); G.listed = G.listed.filter(mine); G.market = G.market.filter(m => G.P[m.id] && G.P[m.id].c === m.c);
   G.offers = G.offers.filter(o => club(o.c).fund >= o.fee); G.short = G.short.filter(i => G.P[i] && G.P[i].c !== G.me);
+  const c = me(); if (c && c.sets) { for (const i in c.roles) if (!mine(i) || !c.roles[i]) delete c.roles[i]; for (const k in c.sets) if (!mine(c.sets[k])) delete c.sets[k]; if (!G.P[c.mark]) c.mark = 0; }
 }
 /* what the other clubs can spend: about twice the price of a player at their level, topped up over the season */
 const fundFor = c => Math.round(2.2e4 * Math.exp((c.base - 40) * .165) * 2.2 / 1e5) * 1e5 || 1e5;
@@ -247,14 +305,14 @@ function endSeason() {
   }
   const c = me(), n = squad(G.me).length > 26 ? 1 : ri(2, 3);
   for (let i = 0; i < n; i++) { const y = mkPlayer(pick(['GK', 'DF', 'DF', 'MF', 'MF', 'FW', 'FW']), Math.round((c.div ? 47 : 53) + c.ya * 2 + rnd(-3, 5)), ri(16, 18), G.me); y.pot = clamp(y.pot + ri(4, 8) + c.ya * 2, 0, 94); sum.youth.push(y.id); }
-  for (const k of G.clubs) { fill(k.id, k.base - 3); if (k.id !== G.me) k.form = Math.random() < .3 ? pick(Object.keys(FORMS)) : k.form; }
+  for (const k of G.clubs) { fill(k.id, k.base - 3); if (k.id !== G.me) { k.form = Math.random() < .3 ? pick(Object.keys(FORMS)) : k.form; setWay(k.id, Math.random() < .65); } }
   G.season++; G.round = 0; G.offers = []; G.listed = []; G.fin = []; G.news = []; schedule(); for (const c of G.clubs) c.fund = clamp(c.fund, fundFor(c), fundFor(c) * 2); for (let i = 0; i < 24; i++) clubDeal(); refreshMarket(); syncOrder(); G.talks = []; G.jobs = []; for (const p of squad(G.me)) { p.bn = 0; p.pm = 0; }
   for (const c of G.clubs.filter(c => c.id !== G.me).sort(() => Math.random() - .5).slice(0, 5)) addJob(c.id); G.abroad = abroadOffers(); setObjectives(); news(`Season ${G.season} begins. The chairman wants a finish of ${ord(G.exp)} or better.`);
   if (G.board <= 0) G.over = 'sacked'; else G.board = Math.max(G.board, 25); return sum; // survivors get a little breathing space
 }
 const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 function takeJob(i) {
-  G.me = i; G.over = null; G.board = 60; G.offers = []; G.listed = []; G.fin = []; G.news = []; me().tac = { ment: 0, press: 0, pass: 0 };
+  if (G.me >= 0 && G.me !== i) setWay(G.me); G.me = i; G.over = null; G.board = 60; G.offers = []; G.listed = []; G.fin = []; G.news = []; Object.assign(me(), { tac: fullTac(), roles: {}, sets: {}, mark: 0 });
   G.round = Math.min(...G.fix.filter(f => f.d === me().div && f.hs === undefined).map(f => f.r), rounds()); G.abroad = []; G.talks = []; G.jobs = (G.jobs || []).filter(j => j.c !== i); if (G.rep === undefined) G.rep = repNeed(strength(i)); autoOrder(); setObjectives(); G.market = G.market.filter(m => m.c !== i); refreshMarket(); news(`Welcome to ${me().name}. Chairman ${chair().n} wants a finish of ${ord(G.exp)} or better.`);
 }
 

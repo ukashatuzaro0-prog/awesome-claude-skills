@@ -173,7 +173,7 @@ let newsAll = false;
 const SCREEN = {
   home() {
     const f = nextFix(), c = me(), pos = place(G.me), T = table(c.div), i = Math.max(0, Math.min(T.length - 5, pos - 3)), lastF = G.fix.find(x => x.r === G.round - 1 && (x.h === G.me || x.a === G.me));
-    const top = f ? `<div class="hero">${heroArt()}<div><div class="row" style="padding:14px 16px 0"><h2 class="grow">Round ${G.round + 1} of ${rounds()}</h2><span class="sm">${club(f.h).ground}</span></div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${ord(place(f.h))}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${ord(place(f.a))}, rated ${Math.round(strength(f.a))}</span></div></div></div></div><div class="pad" style="background:#287d42">${btn('play', 'Go to match')}</div>`
+    const top = f ? `<div class="hero">${heroArt()}<div><div class="row" style="padding:14px 16px 0"><h2 class="grow">Round ${G.round + 1} of ${rounds()}</h2><span class="sm">${club(f.h).ground}</span></div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${ord(place(f.h))}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${ord(place(f.a))}, rated ${Math.round(strength(f.a))}</span></div></div></div></div><div class="pad" style="background:#287d42">${btn('play', 'Go to match')}</div>${tipRow()}`
       : `<div class="hero strip" style="height:104px">${heroArt()}</div><div class="pad" style="background:var(--deep)"><h1>Season ${G.season} is over</h1><p style="margin-top:8px;font-size:18px">You finished ${ord(pos)} in ${theDiv(divs()[c.div])}.</p></div><div class="pad" style="background:#287d42">${btn('season', 'See the season review')}</div>`;
     return top + `<div class="stats"><div><b>${ord(pos)}</b><span>Target ${ord(G.exp)}</span></div><div><b class="${c.money < 0 ? 'bad' : ''}">${cash(c.money)}</b><span>Balance</span></div><div><b>${lastF ? (([x, y]) => `${x > y ? 'W' : x < y ? 'L' : 'D'} ${x}–${y}`)(lastF.h === G.me ? [lastF.hs, lastF.as] : [lastF.as, lastF.hs]) : '–'}</b><span>Last result</span></div></div>`
       + (n => n ? `<button class="wait" data-act="inbox"><span class="grow"><b>Waiting for your answer</b>${[G.offers.length && count(G.offers.length, 'transfer offer'), G.talks.length && count(G.talks.length, 'player request')].filter(Boolean).join(' and ')}</span><span class="num">${n}</span></button>` : '')(G.offers.length + G.talks.length)
@@ -186,7 +186,7 @@ const SCREEN = {
     return `<div class="pad stack" style="padding-bottom:12px"><div class="row"><h1 class="grow">Squad</h1>${btn('auto', 'Pick best', 'alt mini')}</div><div class="scroll">${Object.keys(FORMS).map(f => `<button data-act="form:${f}" aria-pressed="${f === c.form}">${f}</button>`).join('')}</div></div>
 <div class="pitch"><svg viewBox="0 0 100 113" preserveAspectRatio="none"><path d="M3 3H97V110H3zM3 45H97M24 110V88H76V110M38 110V101H62V110M24 3V16H76V3"/><circle cx="50" cy="45" r="11"/></svg>${F.map(([r, x, d], i) => { const p = o[i]; return p ? `<button class="slot ${sel === p.id ? 'sel' : ''}" style="left:${11 + x * 78}%;top:${89 - d * 98}%" data-act="slot:${p.id}" aria-label="${p.n}, ${r}">${kit(c, p.no, r === 'GK')}<em class="${p.pos !== r || !ok(p) ? 'off' : ''}">${Math.round(rate(p, r))}</em><b class="ell">${last(p)}</b></button>` : ''; }).join('')}</div>
 <div class="pad" style="background:var(--deep)">${sel ? `<div class="row"><span class="grow">Tap another player to swap with <b>${G.P[sel].n}</b>.</span>${btn('info:' + sel, 'Profile', 'mini')}</div>` : '<p class="dim">Tap a player, then tap another to swap them. Red ratings mean out of position or unavailable.</p>'}</div>
-<div class="pad stack">${tactics(c.tac, 'tac')}</div>
+<div class="pad stack"><div><h2>Tactics</h2><p class="dim" style="margin-top:4px">${(t => t[0].toUpperCase() + t.slice(1))(inWords(c.tac))}${(n => n ? `, ${count(n, 'role')}` : '')(Object.values(c.roles).filter(Boolean).length)}.</p></div>${btn('tacs', 'Tactics, roles and set pieces')}</div>
 <div class="sec"><h2>Bench</h2><span class="sm dim">Seven travel</span></div>${o.slice(11, 18).map(p => prow(p, 'slot:' + p.id, '', sel === p.id ? 'sel' : '')).join('')}
 ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p => prow(p, 'slot:' + p.id, '', sel === p.id ? 'sel' : '')).join('')}` : ''}<div class="pad"></div>`;
   },
@@ -224,7 +224,82 @@ ${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><u
 };
 const tbl = (T, d, off) => { const up = d === 1 ? goingUp(table(1)) : [], N = size(d); return `<table><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${T.map((t, i) => { const n = off + i, c = club(t.id); return `<tr class="${t.id === G.me ? 'me' : ''} ${up.includes(t.id) ? 'zone' : d === 0 && n >= N - movers() ? 'drop' : ''}"><td>${n + 1}</td><td><button class="row" style="gap:8px;width:100%" data-act="clubinfo:${t.id}">${crest(c)}<span class="ell">${c.name}</span></button></td><td>${t.p}</td><td>${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td><td>${t.pts}</td></tr>`; }).join('')}</tbody></table>`; };
 const fx = f => `<div class="fx ${f.h === G.me || f.a === G.me ? 'me' : ''}"><span class="ell">${club(f.h).name}</span><b>${f.hs === undefined ? 'v' : f.hs + '–' + f.as}</b><span class="ell">${club(f.a).name}</span></div>`;
-const tactics = (t, act) => [['ment', 'Mentality', ['Defend', 'Balanced', 'Attack']], ['press', 'Pressing', ['Stand off', 'Normal', 'High']], ['pass', 'Passing', ['Short', 'Mixed', 'Direct']]].map(([k, n, o]) => `<div><h3 style="margin-bottom:6px">${n}</h3>${seg(`${act}:${k}`, t[k], o.map((x, i) => [i - 1, x]))}</div>`).join('');
+/* ---------- tactics: one sheet, used before a match and during it ---------- */
+const TEAM = [
+  ['ment', 'Mentality', ['Defend', 'Balanced', 'Attack'], ['Fewer goals at both ends. Good for a lead or a stronger opponent.', 'No extra risk either way.', 'More chances for you, and more for them.']],
+  ['line', 'Defensive line', ['Deep', 'Normal', 'High'], ['Little space behind for fast strikers, but you create less.', 'A bit of cover, a bit of pressure.', 'Wins the ball sooner, but fast strikers can run in behind.']],
+  ['press', 'Pressing', ['Stand off', 'Normal', 'High'], ['Saves energy for the end, but they play in peace.', 'Closes down in your own half.', 'Wins the ball higher up, but tires you, and long balls beat it.']],
+  ['wide', 'Width', ['Narrow', 'Normal', 'Wide'], ['Compact with few chances either way. Struggles against wide teams.', 'Uses the whole pitch.', 'More chances and crosses, but more room for them. Best against narrow teams.']],
+  ['tempo', 'Tempo', ['Slow', 'Normal', 'Fast'], ['Saves energy and calms the game, but makes fewer chances. Best against a deep line.', 'Mixes patience and speed.', 'More chances at both ends, and more tiring. Best against a high line.']],
+  ['pass', 'Passing', ['Short', 'Mixed', 'Long'], ['Keeps the ball and allows less, but makes fewer chances.', 'Picks the best pass on.', 'Gets forward quickly and beats a high press, but gives the ball away.']],
+  ['tackle', 'Tackling', ['Stay on feet', 'Normal', 'Hard'], ['Far fewer fouls and cards, but you win the ball less.', 'Players tackle when the chance is there.', 'Wins the ball more, but gives away free kicks, cards and penalties.']],
+  ['brk', 'When you win the ball', ['Keep it', 'Mixed', 'Break fast'], ['Players hold their shape. Safer, but fewer chances.', 'Players choose for themselves.', 'Forwards stay up and run at once, so you defend with fewer players.']],
+  ['focus', 'Attack through', ['Left', 'Mixed', 'Right', 'Middle'], ['Good if your left side can beat their man. If not, it is easy to read.', 'The ball goes wherever there is space.', 'Good if your right side can beat their man. If not, it is easy to read.', 'Plays through midfield, but they will crowd the middle.']]
+];
+const word = (k, v) => TEAM.find(t => t[0] === k)[2][v + 1].toLowerCase(), WORD = { ment: v => ['defending', '', 'attacking'][v + 1], line: v => word('line', v) + ' line', press: v => v < 0 ? 'standing off' : 'high press', wide: v => word('wide', v), tempo: v => word('tempo', v) + ' tempo', pass: v => word('pass', v) + ' passing', tackle: v => v > 0 ? 'hard tackling' : 'careful tackling', brk: v => v > 0 ? 'breaking fast' : 'keeping the ball', focus: v => v > 1 ? 'through the middle' : `down the ${word('focus', v)}` };
+const inWords = t => TEAM.filter(([k]) => t[k]).map(([k]) => WORD[k](t[k])).join(', ') || 'balanced in everything';
+const clash = t => t.press > 0 && t.line < 0 ? 'Pressing high with a deep line leaves a hole in midfield.' : t.press < 0 && t.line > 0 ? 'A high line needs pressure on the ball. Standing off gives them time to pick a pass.' : t.ment < 0 && t.wide > 0 ? 'Defending while spread wide leaves gaps between your players.' : t.ment < 0 && t.line < 0 ? 'Defend with a deep line is very safe, but leaves few players to attack with.' : '';
+const TABS = { shape: 'Positions', team: 'Team', roles: 'Roles', kicks: 'Set pieces', mark: 'Man-mark', plans: 'Plans' };
+let tt = 'team', rSel = null;
+/* the same questions and answers whether the match is on or not */
+function board0() {
+  if (M) { const t = M.teams[us]; return { live: true, form: t.form, tac: t.tac, roles: t.roles, sets: t.sets, mark: t.mark || 0, xi: M.side(us).sort((a, b) => a.i - b.i).map(a => ({ p: a.p, role: a.role, x: a.fx })), foes: M.side(1 - us).map(a => ({ p: a.p, role: a.role, note: `${Math.round(a.en)}% energy${a.g ? `, ${count(a.g, 'goal')}` : ''}` })) }; }
+  const c = me(), f = nextFix(), opp = f ? (f.h === G.me ? f.a : f.h) : -1;
+  return { form: c.form, tac: c.tac, roles: c.roles, sets: c.sets, mark: G.P[c.mark] && G.P[c.mark].c === opp ? c.mark : 0, xi: FORMS[c.form].map(([r, x], i) => ({ p: G.P[G.order[i]], role: r, x })).filter(a => a.p), foes: opp < 0 ? [] : scout(opp).xi.map(p => ({ p, role: p.pos, note: `pace ${p.pac}` })) };
+}
+const kept = () => { if (M) { keepMatch(true); mtac(); } else { save(); render(); tacSheet(); } };
+const TAB = {
+  shape: () => board() + `<h3>Formation</h3><div class="scroll" id="forms">${Object.keys(FORMS).map(f => `<button data-act="mform:${f}" aria-pressed="${f === M.teams[us].form}">${f}</button>`).join('')}</div>`,
+  team: b => TEAM.map(([k, n, o, why]) => `<div><h3 style="margin-bottom:6px">${n}</h3>${seg(`ts:${k}`, b.tac[k], o.map((x, i) => [i - 1, x]))}<p class="sm dim why">${why[b.tac[k] + 1]}</p></div>`).join('') + (w => w ? `<p class="hint"><b>Watch out.</b> ${w}</p>` : '')(clash(b.tac)),
+  roles: b => `<p class="hint">Tap a player to give them a job. Each one helps in one way and costs you in another.</p><div>${b.xi.map(({ p, role, x }) => {
+    const L = jobsFor(role, x), now = L.includes(b.roles[p.id]) ? b.roles[p.id] : '';
+    return `<button class="pl" data-act="rsel:${p.id}" aria-expanded="${rSel === p.id}"><span class="pos">${role}</span><span><b class="ell" style="display:block">${p.n}</b><span class="sm ${now ? 'gold' : 'dim'}">${now ? JOBS[now].n : 'No special role'}</span></span><span></span><span class="num">${Math.round(rate(p, role))}</span></button>${rSel === p.id ? `<div class="opts">${['', ...L].map(k => `<button data-act="rset:${p.id}:${k}" aria-pressed="${k === now}"><b>${k ? JOBS[k].n : 'No special role'}</b><span class="sm">${k ? `${JOBS[k].up}, but ${JOBS[k].down}.` : 'Does a bit of everything.'}</span></button>`).join('')}</div>` : ''}`; }).join('')}</div>`,
+  kicks: b => [['cor', 'Corners', 'passing', 'Good passing finds a team-mate, but the taker is not in the box to head it.'], ['fk', 'Free kicks near goal', 'shooting and passing', 'Good shooting and passing scores more, but a tired player strikes it worse.'], ['pen', 'Penalties', 'shooting', 'Good shooting scores more, but low morale makes a miss likelier.']].map(([k, n, what, why]) => {
+    const L = b.xi.filter(a => a.role !== 'GK').map(a => a.p).sort((p, q) => KICK[k](q) - KICK[k](p)), id = L.some(p => p.id === b.sets[k]) ? b.sets[k] : 0;
+    return `<label class="find"><span class="hd">${n}</span><select data-kick="${k}"><option value="0" ${id ? '' : 'selected'}>Best available: ${L.length ? last(L[0]) : ''}</option>${L.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${last(p)}, ${what} ${Math.round(KICK[k](p))}</option>`).join('')}</select><p class="sm dim why">${why}</p></label>`; }).join(''),
+  mark: b => { const by = M && M.mkr[us]; return `<p class="hint">${b.mark && by ? `<b>${last(by.p)}</b> is following ${last(G.P[b.mark])}. ` : ''}One of your players follows this opponent everywhere. That player does less, but your marker is pulled out of place and the others get more room.</p><div class="opts">${[{ p: null }, ...b.foes.filter(a => a.role !== 'GK').sort((x, y) => ovr(y.p) - ovr(x.p))].map(({ p, role, note }) => `<button data-act="mset:${p ? p.id : 0}" aria-pressed="${(p ? p.id : 0) === b.mark}"><b>${p ? p.n : 'Nobody'}</b><span class="sm">${p ? `${role}, rated ${ovr(p)}, ${note}` : 'Everyone keeps their shape.'}</span></button>`).join('')}</div>`; },
+  plans: b => `<div><h3 style="margin-bottom:6px">Ready-made</h3><div class="ready">${PLANS.map((p, i) => `<button data-act="ready:${i}" aria-pressed="${i === samePlan(b.tac)}">${p[0]}</button>`).join('')}</div><p class="sm dim why">${samePlan(b.tac) < 0 ? 'You are using your own mix.' : PLANS[samePlan(b.tac)][1]} These change the team settings only.</p></div><h3>Your own</h3><p class="hint">Keep three set-ups and switch in one tap, even during a match. Each holds the formation, team settings and roles.</p>${G.plans.map((p, i) => `<div class="plan"><div><h3>Tactic ${i + 1}${p ? `, ${p.form}` : ''}</h3><p class="sm dim">${p ? inWords(p.tac) + (n => n ? `, ${count(n, 'role')}` : '')(Object.values(p.roles).filter(Boolean).length) : 'Empty'}</p></div><div class="g2">${p ? btn('puse:' + i, 'Use') : ''}${btn('psave:' + i, p ? 'Replace' : 'Save current', 'alt')}</div></div>`).join('')}`
+};
+function tacSheet(note) {
+  const b = board0(), same = sheet.querySelector('#tabs'), y = same && same.dataset.t === tt ? sheet.scrollTop : 0, x = same ? same.scrollLeft : 0, fx = sheet.querySelector('#forms')?.scrollLeft || 0;
+  if (tt === 'shape' && !M) tt = 'team';
+  open(head(note ? 'Red card' : 'Tactics') + `<div class="stack"><div class="scroll" id="tabs" data-t="${tt}">${Object.entries(TABS).filter(([k]) => M || k !== 'shape').map(([k, n]) => `<button data-act="tt:${k}" aria-pressed="${k === tt}">${n}</button>`).join('')}</div>${note && tt === 'shape' ? `<p>${note}</p>` : ''}${TAB[tt](b)}${M && M.subs[us] > 0 && M.bench(us).length ? btn('msub', `Make a sub (${M.subs[us]})`, 'alt') : ''}${btn('close', !M ? 'Done' : M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`);
+  const T = $('#tabs'), on = T.querySelector('[aria-pressed=true]'); T.scrollLeft = x; if (on.offsetLeft + on.offsetWidth > T.scrollLeft + T.clientWidth + T.offsetLeft || on.offsetLeft - T.offsetLeft < T.scrollLeft) T.scrollLeft = on.offsetLeft - T.offsetLeft - 40;
+  if ($('#forms')) $('#forms').scrollLeft = fx; sheet.scrollTop = y;
+}
+/* ---------- the assistant ---------- */
+const foe = () => { const f = nextFix(); return f ? (f.h === G.me ? f.a : f.h) : -1; };
+const tipRow = () => { const c = foe(), s = scout(c); return `<button class="tip" data-act="scout"><span class="grow"><b>Assistant’s tip</b>${club(c).name} ${s.way}. ${s.tips[0][2]}</span><span class="more">Report</span></button>`; };
+function scoutSheet() {
+  const c = foe(); if (c < 0) return; const s = scout(c), k = club(c), pace = v => Math.round(v);
+  open(`<div class="row" style="margin-bottom:12px">${crest(k).replace('class="crest"', 'class="crest" style="width:52px;height:62px;flex:none"')}<div class="grow"><h2>${k.name}</h2><p class="dim">${s.form}, rated ${Math.round(strength(c))} to your ${Math.round(strength(G.me))}</p></div><button class="x" data-act="close" aria-label="Close">${X}</button></div><div class="stack"><p>They ${s.way}: ${inWords(s.tac)}.</p>
+<div><h3 style="margin-bottom:6px">What to try</h3><ul class="list">${s.tips.map(([key, v, t]) => `<li class="row"><span class="grow">${t}</span>${key && me().tac[key] !== v ? `<button class="btn mini alt" data-act="try:${key}:${v}">${TEAM.find(x => x[0] === key)[2][v + 1]}</button>` : key ? '<span class="good sm">Set</span>' : ''}</li>`).join('')}</ul></div>
+<div><h3 style="margin-bottom:6px">Speed at the back</h3>${vsRow('Your fastest forward against their defence', s.ours ? s.ours.pac : 0, pace(s.theirBack))}${vsRow('Your defence against their fastest forward', pace(s.ourBack), s.quick ? s.quick.pac : 0)}</div>
+<div><h3 style="margin-bottom:6px">Players to watch</h3><ul class="list">${s.stars.map(p => `<li class="row"><span class="grow"><b>${p.n}</b><br><span class="sm dim">${p.pos}, rated ${ovr(p)}, pace ${p.pac}, shooting ${p.sho}</span></span><button class="btn mini alt" data-act="smark:${p.id}" aria-pressed="${me().mark === p.id}">${me().mark === p.id ? 'Marked' : 'Man-mark'}</button></li>`).join('')}</ul></div>${btn('tacs', 'Set your tactics')}</div>`);
+}
+/* what the numbers in this match are saying */
+function advice() {
+  const a = M.stats[us], b = M.stats[1 - us], t = M.teams[us], o = M.teams[1 - us], mine = M.side(us).filter(q => q.role !== 'GK'), en = mine.reduce((n, q) => n + q.en, 0) / mine.length, L = [], d = M.score[us] - M.score[1 - us], late = M.clock > 55;
+  if ((b.thru || 0) > 2 && (b.thru || 0) > (a.thru || 0) && t.tac.line > -1) L.push(`They have run in behind you ${b.thru} times. A deeper line would help.`);
+  if (o.tac.press > 0 && t.tac.pass < 1) L.push('They are pressing high. Long passing goes over it.');
+  if (o.tac.line > 0 && t.tac.tempo < 1) L.push('Their line is high. A fast tempo can catch them.');
+  if (o.tac.line < 0 && t.tac.tempo > -1) L.push('They are sitting deep. Slow the tempo and be patient.');
+  if (en < 66 && M.subs[us] > 0) { const q = [...mine].sort((x, y) => x.en - y.en)[0]; L.push(`${last(q.p)} is down to ${Math.round(q.en)}% energy. Think about a sub.`); }
+  const hot = M.side(1 - us).sort((x, y) => y.g - x.g)[0]; if (hot && hot.g > 1 && t.mark !== hot.p.id) L.push(`${last(hot.p)} has ${hot.g} goals. Man-marking would slow them down.`);
+  if (late && d > 0 && t.tac.ment > -1) L.push('You are ahead. Defend keeps the rest of the game quiet.');
+  if (late && d < 0 && t.tac.ment < 1) L.push('You are behind. Attack brings more chances, at both ends.');
+  return L.slice(0, 3).length ? L.slice(0, 3) : ['Nothing worries me. Keep going.'];
+}
+function facts() {
+  const t = M.teams[1 - us], low = M.side(us).filter(q => q.role !== 'GK').sort((x, y) => x.en - y.en).slice(0, 3), top = M.side(1 - us).sort((x, y) => y.rt - x.rt).slice(0, 2);
+  open(head('Match facts') + `<div class="stack"><div><h3 style="margin-bottom:6px">Your assistant says</h3><ul class="list">${advice().map(x => `<li>${x}</li>`).join('')}</ul></div><div>${scoreHead()}${mstats()}</div><div><h3 style="margin-bottom:4px">${t.club.name} now</h3><p>${t.form}, ${inWords(t.tac)}. ${top.map(q => `${last(q.p)} ${clamp(q.rt, 3.5, 10).toFixed(1)}`).join(' and ')} are their best so far.</p></div><div><h3 style="margin-bottom:4px">Your most tired players</h3>${low.map(q => `<div class="attr" style="grid-template-columns:7em minmax(0,1fr) 3em"><span class="ell">${last(q.p)}</span>${bar(q.en)}<b>${Math.round(q.en)}</b></div>`).join('')}</div><div class="g2">${btn('mtac2', 'Change tactics')}${btn('close', M.waiting ? 'Half-time' : 'Back')}</div></div>`);
+}
+function liveBar() { // possession and the numbers that matter, home side on the left like the score; yours is the yellow part
+  const e = $('#live'); if (!e) return; const [a, b] = M.stats, t = a.poss + b.poss, po = t ? Math.round(a.poss / t * 100) : 50, L = M.side(us).filter(q => q.role !== 'GK'), en = Math.round(L.reduce((n, q) => n + q.en, 0) / (L.length || 1));
+  const key = [po, a.shots, b.shots, a.xg.toFixed(1), b.xg.toFixed(1), en].join(); if (e.dataset.k === key) return; e.dataset.k = key;
+  e.innerHTML = `<span class="po"><b>${po}%</b><i class="${us ? 'away' : ''}"><u style="width:${po}%"></u></i><b>${100 - po}%</b></span><span class="nums"><span>Shots <b>${a.shots}–${b.shots}</b></span><span>Exp. goals <b>${a.xg.toFixed(1)}–${b.xg.toFixed(1)}</b></span><span>Energy <b class="${en < 65 ? 'bad' : ''}">${en}%</b></span></span>`;
+  e.setAttribute('aria-label', `Possession ${M.teams[0].club.name} ${po} percent. Shots ${a.shots} to ${b.shots}. Your energy ${en} percent. Open match facts`);
+}
 
 function profile(id, foot = '') {
   const p = G.P[id]; if (!p) return; const mine = p.c === G.me, c = p.c >= 0 ? club(p.c) : { ...me(), name: 'No club', c1: '#7a8a80', pat: 'plain' };
@@ -254,7 +329,7 @@ function startMatch(back) { // back: a match to carry on with
   colors = [[h.c1, h.c2, h.pat], [ac1, ac2, ap]]; if (dist3(h.c1, grass) < 75) colors[0] = [h.c2, h.c1, 'plain'];
   if (dist3(colors[0][0], colors[1][0]) < 110) colors[1] = ['#1c1c1c', '#fff', 'plain'];
   audio(); nav.hidden = true; view.dataset.tab = 'match';
-  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div></div><div id="say">${back ? 'Welcome back. Press play when you are ready.' : fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
+  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><button id="live" data-act="facts"></button><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div></div><div id="say">${back ? 'Welcome back. Press play when you are ready.' : fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
   cv = view.querySelector('canvas'); cx = cv.getContext('2d'); fit(); ro.disconnect(); ro.observe($('#cv')); ctl(); whistle(); swell(.12, 1.5); prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); keepMatch(true);
 }
 const ro = new ResizeObserver(() => M && cv && fit());
@@ -299,19 +374,20 @@ function loop(t) {
   if (!paused && sheet.hidden) { let r = dt * set.speed; while (r > 1e-4 && !M.over && !M.waiting) { const d = Math.min(r, 1 / 30); M.step(d); r -= d; } }
   const n = seen; draw(); tell(); if (!M) return;
   if (M.over || M.events.slice(n).some(e => /goal|red|pen|ht|sub|injury/.test(e.type))) keepMatch(true); else if (!paused && t - liveT > 3000) keepMatch();
-  $('#sc').textContent = M.score.join('–'); $('#ck').textContent = M.minute() + "'";
+  liveBar(); $('#sc').textContent = M.score.join('–'); $('#ck').textContent = M.minute() + "'";
   if (M.waiting && sheet.hidden) half(); else if (M.over) { cancelAnimationFrame(raf); whistle(3); done(); }
 }
 const SAY = {
   goal: e => e.kind === 'pen' ? `${last(e.p)} scores from the spot.` : e.kind === 'fk' ? `${last(e.p)} bends the free kick in.` : e.kind === 'head' ? pick([`${last(e.p)} heads it in.`, `A towering header from ${last(e.p)}.`]) : e.dg > 19 ? `${last(e.p)} scores from distance.` : pick([`${last(e.p)} finishes well.`, `${last(e.p)} makes no mistake.`, `${last(e.p)} buries it.`]),
   save: e => e.big ? `Big save by ${last(e.gk)} from ${last(e.p)}.` : `${last(e.gk)} holds the shot from ${last(e.p)}.`, wide: e => e.big ? `${last(e.p)} misses a great chance.` : pick([`${last(e.p)} shoots wide.`, `${last(e.p)} drags it past the post.`]),
   corner: e => `Corner to ${M.teams[e.s].club.name}.`, yellow: e => `Yellow card for ${last(e.p)}.`, red: e => e.why === 'second' ? `A second yellow, and ${last(e.p)} is off.` : `Straight red for ${last(e.p)}.`,
-  pen: e => `Penalty to ${M.teams[e.s].club.name}.`, penmiss: e => `${last(e.p)} misses the penalty.`, injury: e => `${last(e.p)} is hurt.`, sub: e => `${last(e.p)} replaces ${last(e.off)}.`
+  pen: e => `Penalty to ${M.teams[e.s].club.name}.`, penmiss: e => `${last(e.p)} misses the penalty.`, injury: e => `${last(e.p)} is hurt.`, thru: e => `${last(e.p)} is in behind the defence.`, offside: e => `${last(e.p)} is flagged offside.`, unmark: e => e.s === us ? `${last(e.p)} is off, so your marker is free again.` : `${last(e.p)} is no longer man-marked.`,
+  tac: e => `${M.teams[e.s].club.name} ${{ chase: 'push forward to chase the game.', hold: 'drop back to protect the lead.', plan: 'go back to their normal game.' }[e.why]}`, sub: e => `${last(e.p)} replaces ${last(e.off)}.`
 };
 function tell() {
   let red = null;
   while (seen < M.events.length) {
-    const e = M.events[seen++]; if (!SAY[e.type]) { if (e.type === 'ht') whistle(2); continue; }
+    const e = M.events[seen++]; if (e.type === 'tac' && e.s === us) continue; if (!SAY[e.type]) { if (e.type === 'ht') whistle(2); continue; }
     const t = SAY[e.type](e); $('#say').textContent = `${e.min}' ${t}`;
     if (e.type === 'goal') { const b = $('#big'); b.classList.remove('on'); void b.offsetWidth; b.querySelector('b').style.color = e.s === us ? '' : '#f5f7ef'; b.querySelector('span').textContent = `${e.p.n}, ${e.min}'`; b.classList.add('on'); swell(e.s === 0 ? .55 : .2, 2); shake = 1.2; }
     else if (/pen|red|yellow/.test(e.type)) { whistle(); swell(.2, 1); } else if (e.type === 'save' || e.type === 'wide') swell(e.big ? .32 : .16, .6); if (e.type === 'sub') ctl();
@@ -320,10 +396,10 @@ function tell() {
   if (red && !M.waiting && sheet.hidden) sentOff(red);
 }
 const vsRow = (t, a, b, f = x => x) => `<div class="vs"><b>${f(a)}</b><span>${t}</span><b>${f(b)}</b><div class="bar"><i style="flex:${a * 100 + 1}"></i><i style="flex:${b * 100 + 1}"></i></div></div>`;
-const mstats = () => { const [a, b] = M.stats, t = a.poss + b.poss || 1, pa = Math.round(a.poss / t * 100); return vsRow('Possession', pa, 100 - pa, x => x + '%') + vsRow('Shots', a.shots, b.shots) + vsRow('On target', a.on, b.on) + vsRow('Expected goals', a.xg, b.xg, x => x.toFixed(1)) + vsRow('Passes made', a.passOk, b.passOk) + vsRow('Corners', a.corners, b.corners); };
+const mstats = () => { const [a, b] = M.stats, t = a.poss + b.poss || 1, pa = Math.round(a.poss / t * 100); return vsRow('Possession', pa, 100 - pa, x => x + '%') + vsRow('Shots', a.shots, b.shots) + vsRow('On target', a.on, b.on) + vsRow('Expected goals', a.xg, b.xg, x => x.toFixed(1)) + vsRow('Passes made', a.passOk, b.passOk) + vsRow('Corners', a.corners, b.corners) + vsRow('Runs in behind', a.thru || 0, b.thru || 0); };
 const goals = () => { const l = s => M.events.filter(e => e.type === 'goal' && e.s === s).map(e => `<div>${last(e.p)} ${e.min}'</div>`).join(''); return `<div class="g2 sm" style="margin-bottom:12px"><div>${l(0)}</div><div class="r">${l(1)}</div></div>`; };
 const scoreHead = () => `<div class="sb" style="margin:0 -12px 12px"><div class="t">${crest(M.teams[0].club)}${M.teams[0].club.sh}</div><div class="s">${M.score.join('–')}</div><div class="t">${crest(M.teams[1].club)}${M.teams[1].club.sh}</div></div>`;
-function half() { open(`<h2 style="text-align:center">Half-time</h2>${scoreHead()}${goals()}${mstats()}<div class="g2" style="margin-top:16px">${btn('msub', `Make subs (${M.subs[us]})`)}${btn('mtac', 'Change tactics')}</div><h3 style="margin:18px 0 8px">What do you tell them?</h3><div class="stack">${btn('talk:praise', 'Praise them', 'alt')}${btn('talk:calm', 'Keep calm', 'alt')}${btn('talk:demand', 'Demand more', 'alt')}</div><p class="sm dim" style="margin-top:8px">The second half starts once you have spoken.</p>`, null); }
+function half() { open(`<h2 style="text-align:center">Half-time</h2>${scoreHead()}${goals()}${mstats()}<div class="g2" style="margin-top:16px">${btn('msub', `Make subs (${M.subs[us]})`)}${btn('mtac', 'Change tactics')}</div><div style="margin-top:10px">${btn('facts', 'Match facts and advice', 'alt')}</div><h3 style="margin:18px 0 8px">What do you tell them?</h3><div class="stack">${btn('talk:praise', 'Praise them', 'alt')}${btn('talk:calm', 'Keep calm', 'alt')}${btn('talk:demand', 'Demand more', 'alt')}</div><p class="sm dim" style="margin-top:8px">The second half starts once you have spoken.</p>`, null); }
 let sOff = null, sOn = null;
 function msub() { // starters and bench on one screen: tap one of each, in either order
   const mine = M.side(us).sort((a, b) => a.i - b.i), B = M.bench(us), y = sheet.querySelector('#subs') ? sheet.scrollTop : 0, off = mine.find(a => a.p.id === sOff), on = B.find(p => p.id === sOn);
@@ -346,14 +422,10 @@ function board() {
 <p class="hint">${me1 ? me1.role === 'GK' ? `Tap who should take over from <b>${last(me1.p)}</b>.` : `Tap where <b>${last(me1.p)}</b> should go.` : 'Tap a player, then a space or a team-mate.'}</p>
 <div class="pitch" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3 3H97V97H3zM3 40H97M24 97V78H76V97M38 97V89H62V97M24 3V14H76V3"/></svg>${gaps.map(i => `<button class="gap" style="${at(F[i][1], F[i][2])}" data-act="mslot:${i}" aria-label="Empty ${F[i][0]} position"></button>`).join('')}${T.sort((a, b) => a.i - b.i).map(a => `<button class="slot ${a.p.id === mSel ? 'sel' : ''}" aria-pressed="${a.p.id === mSel}" style="${at(a.fx, a.d)}" data-act="mpos:${a.p.id}" aria-label="${a.p.n}, ${a.role}">${kit(me(), a.p.no, a.role === 'GK')}<em class="${a.p.pos !== a.role ? 'off' : ''}">${Math.round(rate(a.p, a.role))}</em><b class="ell">${last(a.p)}</b></button>`).join('')}</div><p class="sm dim">Red ratings are out of position. A gap in defence gives the other side better chances.</p>`;
 }
-function mtac(note) {
-  const t = M.teams[us], y = sheet.querySelector('#board') ? sheet.scrollTop : 0, x = y || sheet.querySelector('#board') ? sheet.querySelector('.scroll').scrollLeft : 0, can = M.subs[us] > 0 && M.bench(us).length;
-  if (note !== undefined) mtac.note = note;
-  open(head(mtac.note ? 'Red card' : 'Tactics') + `<div class="stack">${mtac.note ? `<p>${mtac.note}</p>` : ''}${board()}<h3>Formation</h3><div class="scroll">${Object.keys(FORMS).map(f => `<button data-act="mform:${f}" aria-pressed="${f === t.form}">${f}</button>`).join('')}</div>${tactics(t.tac, 'mt')}${can ? btn('msub', `Make a sub (${M.subs[us]})`, 'alt') : ''}${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`);
-  sheet.scrollTop = y; sheet.querySelector('.scroll').scrollLeft = x;
-}
+function mtac(note) { if (note !== undefined) mtac.note = note; tacSheet(mtac.note); }
 function moved(ok) { if (ok) { mSel = null; keepMatch(true); } mtac(); }
 function sentOff(e) { // our red card: stop and let the manager reshape
+  tt = 'shape';
   const g = M.side(us).find(a => a.role === 'GK'), gk = g && g.p.pos !== 'GK', sub = gk && M.subs[us] > 0 && M.bench(us).find(p => p.pos === 'GK'); mSel = null;
   mtac(`${e.p.n} is off and you have ${M.side(us).length} players.${gk ? ` ${last(g.p)} has gone in goal.${sub ? ` Make a sub to bring on ${last(sub)}, your spare keeper.` : ''}` : ' Move someone into the gap, or tap a formation to spread everyone out again.'}`);
 }
@@ -385,7 +457,7 @@ const A = {
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
     open(head('Add to home screen') + `<div class="stack"><ol class="steps">${(ios ? ['Tap the Share button in Safari.', 'Choose Add to Home Screen, then Add.', 'Open Touchline from its new icon once while you are online.'] : ['Open your browser’s menu.', 'Choose Add to Home screen or Install app.', 'Open Touchline from its new icon once while you are online.']).map(t => `<li>${t}</li>`).join('')}</ol><p>After that it works with no connection.</p>${ios ? '<p class="hint">Start or bring in your career after you open it from the icon. Safari and the icon keep separate saves.</p>' : ''}</div>`);
   }, sound() { set.sound = !set.sound; keepSet(); render(); },
-  form(f) { me().form = f; save(); render(); }, tac(k, v) { me().tac[k] = +v; save(); render(); }, auto() { autoOrder(); sel = null; save(); render(); toast('Best available side picked'); },
+  form(f) { me().form = f; save(); render(); }, auto() { autoOrder(); sel = null; save(); render(); toast('Best available side picked'); },
   slot(id) { id = +id; if (sel === null) sel = id; else if (sel === id) sel = null; else { const a = G.order.indexOf(sel), b = G.order.indexOf(id); [G.order[a], G.order[b]] = [G.order[b], G.order[a]]; sel = null; save(); } render(); },
   info(id) { if (G.P[id] && G.P[id].c !== G.me) A.buy(id); else profile(+id); }, inbox, news() { newsAll = !newsAll; render(); }, tm(v) { tm = v; view.scrollTop = 0; render(); },
   by(k) { flip = by === k && !flip; by = k; render(); },
@@ -408,14 +480,27 @@ const A = {
   release2(id) { const p = G.P[id]; if (squad(G.me).length <= 16) return toast('You need at least 16 players.'); if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return toast('You cannot release your only goalkeeper.'); me().money -= wage(p) * 6; delete G.P[id]; tidy(); sel = null; syncOrder(); save(); close(); render(); toast(`${p.n} released`); },
   play() { sel = null; startMatch(); },
   pause() { paused = !paused; ctl(); }, speed() { set.speed = { 1: 2, 2: 4, 4: 1 }[set.speed] || 1; keepSet(); ctl(); },
-  mtac() { mSel = null; mtac(''); }, mpos(id) {
+  mtac() { mSel = null; tt = 'shape'; mtac(''); }, mtac2() { mSel = null; tt = 'team'; mtac(''); }, facts() { facts(); },
+  tacs() { tt = 'team'; rSel = null; tacSheet(); }, tt(k) { tt = k; rSel = null; mSel = null; tacSheet(M ? mtac.note : ''); },
+  ts(k, v) { if (M) M.setTac(us, { [k]: +v }); else me().tac[k] = +v; kept(); },
+  rsel(id) { rSel = rSel === +id ? null : +id; tacSheet(M ? mtac.note : ''); }, rset(id, k) { if (M) M.setRole(us, +id, k); else me().roles[id] = k; rSel = null; kept(); },
+  mset(id) { if (M) M.setMark(us, +id); else me().mark = +id; kept(); },
+  psave(i) { const b = board0(); G.plans[i] = { form: b.form, tac: { ...b.tac }, roles: { ...b.roles } }; kept(); toast(`Saved as tactic ${+i + 1}`); },
+  puse(i) {
+    const p = G.plans[i]; if (!p) return; const roles = { ...p.roles };
+    if (M) { M.teams[us].roles = roles; M.setTac(us, p.tac); M.setForm(us, p.form); } else Object.assign(me(), { form: p.form, tac: { ...p.tac }, roles });
+    kept(); toast(`Tactic ${+i + 1} is on`);
+  },
+  ready(i) { const t = fullTac(PLANS[i][2]); if (M) M.setTac(us, t); else me().tac = t; kept(); },
+  scout() { scoutSheet(); }, try(k, v) { me().tac[k] = +v; save(); render(); scoutSheet(); }, smark(id) { me().mark = me().mark === +id ? 0 : +id; save(); render(); scoutSheet(); },
+  mpos(id) {
     id = +id; const a = M.on(us, id); if (!a) return; if (a.role === 'GK' && a.p.pos === 'GK') return toast(`${last(a.p)} stays in goal`); // so a slip cannot put a striker between the posts
     if (!mSel || mSel === id) { mSel = mSel === id ? null : id; return mtac(); }
     const b = M.on(us, mSel), goal = a.role === 'GK' ? b : b && b.role === 'GK' ? a : null; moved(M.swap(us, mSel, id)); if (goal) toast(`${last(goal.p)} is now in goal`);
   },
   mslot(i) { if (!mSel) return toast('Tap a player first, then the space.'); i = +i; const g = M.on(us, mSel); if (g && g.role === 'GK') return toast('Someone has to stay in goal. Tap a team-mate to swap.'); moved(M.takeSlot(us, mSel, i)); },
   msub() { sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
-  mform(f) { mSel = null; M.setForm(us, f); keepMatch(); mtac(); }, mt(k, v) { M.teams[us].tac[k] = +v; keepMatch(); mtac(); },
+  mform(f) { mSel = null; M.setForm(us, f); keepMatch(); mtac(); },
   talk(k) { const d = M.score[us] - M.score[1 - us]; // right words depend on the score, with some luck
     const e = { praise: d > 0 ? .03 : d === 0 ? .01 : -.03, calm: d > 0 ? .01 : .02, demand: d < 0 ? .04 : d === 0 ? .02 : -.02 }[k] + rnd(-.02, .02); M.boost[us] = 1 + e; close(); M.resume(); keepMatch(true); $('#say').textContent = e > .015 ? 'The players come out fired up.' : e < -.01 ? 'That did not go down well in the dressing room.' : 'The players take it on board.'; },
   skip() { open(head('Skip to full time?') + `<p style="margin-bottom:16px">Your assistant makes the changes for the rest of the match.</p>${btn('skip2', 'Skip to the result')}`); },
@@ -439,6 +524,7 @@ document.addEventListener('click', e => { // a tap on open grass moves the picke
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const [f, ...a] = b.dataset.act.split(':'); A[f](...a); });
 shade.addEventListener('click', () => { if (!busy && !(M && (M.over || M.waiting))) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden && !busy && !(M && (M.over || M.waiting))) close(); if (e.key === ' ' && M && sheet.hidden && e.target === document.body) { e.preventDefault(); A.pause(); } });
+document.addEventListener('change', e => { const k = e.target.dataset.kick; if (!k) return; (M ? M.teams[us].sets : me().sets)[k] = +e.target.value; if (M) keepMatch(true); else save(); });
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; $('#res').innerHTML = found(); } });
 addEventListener('pagehide', () => keepMatch(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (M && !busy) { if (!paused) { paused = true; ctl(); } keepMatch(true); } if (ac) ac.suspend(); push(); } else if (ac && set.sound) ac.resume(); });
