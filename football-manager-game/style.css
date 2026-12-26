@@ -91,3 +91,4 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stack{display:grid;gap:12px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}#big.on{animation-duration:2.2s!important}}
 .drill{display:flex;align-items:center;gap:8px;text-align:left;font-size:18px}.drill[aria-pressed=true]{background:var(--card);color:var(--onc)}
+#cv canvas{transition:opacity .25s}#skim{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 24px var(--hd);pointer-events:none;opacity:0;transition:opacity .25s}#cv.skim canvas{opacity:.3}#cv.skim #skim{opacity:1}

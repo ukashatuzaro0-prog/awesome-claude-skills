@@ -175,7 +175,7 @@ const SCREEN = {
   home() {
     const f = nextFix(), c = me(), pos = place(G.me), T = table(c.div), i = Math.max(0, Math.min(T.length - 5, pos - 3)), lastF = G.fix.find(x => x.r === G.round - 1 && (x.h === G.me || x.a === G.me));
     const where = i => club(i).land || `${ord(place(i))}${f.k && club(i).div !== c.div ? ` in ${divs()[club(i).div]}` : ''}`, comp = f && f.k && G.cups.find(x => x.k === f.k), g1 = f && f.two && f.ko.agg;
-    const top = f ? `<div class="hero">${heroArt(!!comp)}<div><div class="row" style="padding:14px 16px 0">${comp ? `<div class="grow"><h2>${cupName(comp)}</h2><p class="sm">${stageName(comp, f.st)}, ${ground(f)}</p></div>` : `<h2 class="grow">Round ${G.round + 1} of ${rounds()}</h2><span class="sm r">${club(f.h).ground}</span>`}</div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${where(f.h)}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${where(f.a)}, rated ${Math.round(strength(f.a))}</span></div></div></div></div>${g1 ? `<p class="leg">First leg: ${club(f.a).name} ${g1[1]}–${g1[0]} ${club(f.h).name}</p>` : ''}<div class="pad" style="background:#287d42">${btn('play', 'Go to match')}</div>${tipRow()}`
+    const top = f ? `<div class="hero">${heroArt(!!comp)}<div><div class="row" style="padding:14px 16px 0">${comp ? `<div class="grow"><h2>${cupName(comp)}</h2><p class="sm">${stageName(comp, f.st)}, ${ground(f)}</p></div>` : `<h2 class="grow">Round ${G.round + 1} of ${rounds()}</h2><span class="sm r">${club(f.h).ground}</span>`}</div><div class="tie"><div>${crest(club(f.h))}<h3>${club(f.h).name}</h3><span class="sm">${where(f.h)}, rated ${Math.round(strength(f.h))}</span></div><span class="v">v</span><div>${crest(club(f.a))}<h3>${club(f.a).name}</h3><span class="sm">${where(f.a)}, rated ${Math.round(strength(f.a))}</span></div></div></div></div>${g1 ? `<p class="leg">First leg: ${club(f.a).name} ${g1[1]}–${g1[0]} ${club(f.h).name}</p>` : ''}<div class="pad" style="background:#287d42">${btn('play', 'Go to match')}<div style="margin-top:10px">${seg('seeing', set.speed ? 1 : 0, [[1, 'Full match'], [0, 'Highlights']])}</div></div>${tipRow()}`
       : `<div class="hero strip" style="height:104px">${heroArt()}</div><div class="pad" style="background:var(--deep)"><h1>Season ${G.season} is over</h1><p style="margin-top:8px;font-size:18px">You finished ${ord(pos)} in ${theDiv(divs()[c.div])}.${(L => L.length ? ` You won the ${L.join(' and the ')}.` : '')(G.cups.filter(x => x.w === G.me).map(cupName))}</p></div><div class="pad" style="background:#287d42">${btn('season', 'See the season review')}</div>`;
     return top + `<div class="stats"><div><b>${ord(pos)}</b><span>Target ${ord(G.exp)}</span></div><div><b class="${c.money < 0 ? 'bad' : ''}">${cash(c.money)}</b><span>Balance</span></div><div><b>${G.lr || lastF ? (([x, y]) => `${x > y ? 'W' : x < y ? 'L' : 'D'} ${x}–${y}`)(G.lr || (lastF.h === G.me ? [lastF.hs, lastF.as] : [lastF.as, lastF.hs])) : '–'}</b><span>Last result</span></div></div>`
       + (n => n ? `<button class="wait" data-act="inbox"><span class="grow"><b>Waiting for your answer</b>${[G.offers.length && count(G.offers.length, 'transfer offer'), G.talks.length && count(G.talks.length, 'player request')].filter(Boolean).join(' and ')}</span><span class="num">${n}</span></button>` : '')(G.offers.length + G.talks.length)
@@ -316,11 +316,12 @@ function facts() {
   const t = M.teams[1 - us], low = M.side(us).filter(q => q.role !== 'GK').sort((x, y) => x.en - y.en).slice(0, 3), top = M.side(1 - us).sort((x, y) => y.rt - x.rt).slice(0, 2);
   open(head('Match facts') + `<div class="stack"><div><h3 style="margin-bottom:6px">Your assistant says</h3><ul class="list">${advice().map(x => `<li>${x}</li>`).join('')}</ul></div><div>${scoreHead()}${mstats()}</div><div><h3 style="margin-bottom:4px">${t.club.name} now</h3><p>${t.form}, ${inWords(t.tac)}. ${top.map(q => `${last(q.p)} ${clamp(q.rt, 3.5, 10).toFixed(1)}`).join(' and ')} are their best so far.</p></div><div><h3 style="margin-bottom:4px">Your most tired players</h3>${low.map(q => `<div class="attr" style="grid-template-columns:7em minmax(0,1fr) 3em"><span class="ell">${last(q.p)}</span>${bar(q.en)}<b>${Math.round(q.en)}</b></div>`).join('')}</div><div class="g2">${btn('mtac2', 'Change tactics')}${btn('close', M.waiting ? 'Half-time' : 'Back')}</div></div>`);
 }
-function liveBar() { // possession and the numbers that matter, home side on the left like the score; yours is the yellow part
-  const e = $('#live'); if (!e) return; const [a, b] = M.stats, t = a.poss + b.poss, po = t ? Math.round(a.poss / t * 100) : 50, L = M.side(us).filter(q => q.role !== 'GK'), en = Math.round(L.reduce((n, q) => n + q.en, 0) / (L.length || 1));
-  const key = [po, a.shots, b.shots, a.xg.toFixed(1), b.xg.toFixed(1), en].join(); if (e.dataset.k === key) return; e.dataset.k = key;
-  e.innerHTML = `<span class="po"><b>${po}%</b><i class="${us ? 'away' : ''}"><u style="width:${po}%"></u></i><b>${100 - po}%</b></span><span class="nums"><span>Shots <b>${a.shots}–${b.shots}</b></span><span>Exp. goals <b>${a.xg.toFixed(1)}–${b.xg.toFixed(1)}</b></span><span>Energy <b class="${en < 65 ? 'bad' : ''}">${en}%</b></span></span>`;
-  e.setAttribute('aria-label', `Possession ${M.teams[0].club.name} ${po} percent. Shots ${a.shots} to ${b.shots}. Your energy ${en} percent. Open match facts`);
+const nums = () => { const [a, b] = M.stats, t = a.poss + b.poss, L = M.side(us).filter(q => q.role !== 'GK'); return { po: t ? Math.round(a.poss / t * 100) : 50, sh: [a.shots, b.shots], xg: [a.xg.toFixed(1), b.xg.toFixed(1)], en: Math.round(L.reduce((n, q) => n + q.en, 0) / (L.length || 1)) }; };
+function liveBar({ po, sh, xg, en } = nums()) { // possession and the numbers that matter, home side on the left like the score; yours is the yellow part
+  const e = $('#live'); if (!e) return;
+  const key = [po, ...sh, ...xg, en].join(); if (e.dataset.k === key) return; e.dataset.k = key;
+  e.innerHTML = `<span class="po"><b>${po}%</b><i class="${us ? 'away' : ''}"><u style="width:${po}%"></u></i><b>${100 - po}%</b></span><span class="nums"><span>Shots <b>${sh.join('–')}</b></span><span>Exp. goals <b>${xg.join('–')}</b></span><span>Energy <b class="${en < 65 ? 'bad' : ''}">${en}%</b></span></span>`;
+  e.setAttribute('aria-label', `Possession ${M.teams[0].club.name} ${po} percent. Shots ${sh.join(' to ')}. Your energy ${en} percent. Open match facts`);
 }
 
 const wk = n => n < 2e4 ? `£${(n / 1000).toFixed(1).replace('.0', '')}k` : cash(n); // weekly wages, exact enough to tell two offers apart
@@ -387,18 +388,39 @@ function whistle(n = 1) { if (!ac || !set.sound) return; for (let i = 0; i < n; 
 let cv, cx, bg, S = 1, ox = 0, oy = 0, W = 0, H = 0, seen = 0, paused = false, prev = 0, us = 0, colors, trail = [], shake = 0;
 const SKIN = ['#f0c9a4', '#d9a377', '#a8704a', '#7a4a2e', '#4e2f20'], HAIR = ['#1a120d', '#3a2414', '#6e4422', '#c99a4b', '#111', '#8c8c8c'];
 const dist3 = (a, b) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return Math.hypot((x >> 16) - (y >> 16), (x >> 8 & 255) - (y >> 8 & 255), (x & 255) - (y & 255)); };
+/* highlights (speed 0): the match runs ahead quickly while the last few seconds are kept on film. When something big happens, that film is shown at normal pace */
+let film = [], clip = null, still = null, lateRed = null; const LEAD = 135, TAIL = 66, bigOne = e => /^(goal|pen|penmiss|red)$/.test(e.type) || e.big || e.type === 'injury' && e.s === us;
+function snap() {
+  const b = M.b, ag = M.ag.map(a => ({ x: a.x, y: a.y, dir: a.dir, ph: a.ph, sp: a.sp, s: a.s, role: a.role, p: a.p, yel: a.yel })), i = b.own ? M.ag.indexOf(b.own) : -1;
+  return { n: M.events.length, min: M.minute(), score: [...M.score], nums: nums(), ag, b: { x: b.x, y: b.y, own: i < 0 ? null : ag[i], fl: b.fl && { t: b.fl.t, T: b.fl.T, high: b.fl.high, shot: b.fl.shot } } };
+}
+function skim(dt) {
+  let r = dt * 25, n = M.events.length; const t0 = performance.now(), go = () => { M.step(1 / 30); film.push(snap()); const hit = M.events.slice(n).some(bigOne); n = M.events.length; return hit; };
+  while (r > 1e-4 && !M.over && !M.waiting && performance.now() - t0 < 9) {
+    r -= 1 / 30; if (!go()) { if (film.length > LEAD) film.shift(); continue; }
+    for (let k = 0; !M.over && !M.waiting && (k < TAIL || M.mode === 'pen' || M.b.fl && M.b.fl.shot); k++) if (go()) k = 0;
+    clip = { L: film, at: 0 }; film = []; trail = []; keepMatch(true); return;
+  }
+  if (M.over || M.waiting) film = [];
+}
+function frame() { // where everyone is between two pictures of the film
+  const { L, at } = clip, i = Math.min(L.length - 1, Math.floor(at)), f = L[i], g = L[i + 1], u = at - i; if (!g || g.ag.length !== f.ag.length) return f;
+  const mix = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 4 ? { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u } : {}, ag = f.ag.map((a, k) => ({ ...a, ...mix(a, g.ag[k]) }));
+  return { ...f, ag, b: { ...f.b, ...mix(f.b, g.b), own: f.b.own && ag[f.ag.indexOf(f.b.own)] } };
+}
+const cutClip = () => { clip = null; film = []; still = null; }; // changes are made to the match as it stands, so the film has to end first
 function startMatch(back) { // back: a match to carry on with
-  const fixd = back ? [] : repair(); F = nextFix(); M = back || makeMatch(F); us = F.h === G.me ? 0 : 1; seen = M.events.length; paused = !!back && !M.over && !M.waiting; trail = [];
+  const fixd = back ? [] : repair(); F = nextFix(); M = back || makeMatch(F); us = F.h === G.me ? 0 : 1; seen = M.events.length; paused = !!back && !M.over && !M.waiting; trail = []; cutClip(); lateRed = null;
   const h = club(F.h), a = club(F.a), grass = '#2f8a4a', clash = c => dist3(c, h.c1) < 165 || dist3(c, grass) < 60;
   let ac1 = a.c1, ac2 = a.c2, ap = a.pat; if (clash(a.c1)) { [ac1, ac2] = [a.c2, a.c1]; ap = 'plain'; if (clash(ac1)) { ac1 = dist3('#ffffff', h.c1) > 150 ? '#ffffff' : '#1c1c1c'; ac2 = a.c1; } }
   colors = [[h.c1, h.c2, h.pat], [ac1, ac2, ap]]; if (dist3(h.c1, grass) < 75) colors[0] = [h.c2, h.c1, 'plain'];
   if (dist3(colors[0][0], colors[1][0]) < 110) colors[1] = ['#1c1c1c', '#fff', 'plain'];
   audio(); nav.hidden = true; view.dataset.tab = 'match';
-  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><button id="live" data-act="facts"></button><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div></div><div id="say">${back ? 'Welcome back. Press play when you are ready.' : fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
+  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><button id="live" data-act="facts"></button><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div><div id="skim">On to the next big moment</div></div><div id="say">${back ? 'Welcome back. Press play when you are ready.' : fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
   cv = view.querySelector('canvas'); cx = cv.getContext('2d'); fit(); ro.disconnect(); ro.observe($('#cv')); ctl(); whistle(); swell(.12, 1.5); prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); keepMatch(true);
 }
 const ro = new ResizeObserver(() => M && cv && fit());
-function ctl() { $('#pz').innerHTML = `<svg viewBox="0 0 24 24"><path d="${paused ? 'M6 4l15 8-15 8z' : 'M5 4h5v16H5zM14 4h5v16h-5z'}"/></svg>`; $('#pz').setAttribute('aria-label', paused ? 'Play' : 'Pause'); $('#spd').textContent = set.speed + '×'; $('#sbs').textContent = `Subs (${M.subs[us]})`; }
+function ctl() { $('#pz').innerHTML = `<svg viewBox="0 0 24 24"><path d="${paused ? 'M6 4l15 8-15 8z' : 'M5 4h5v16H5zM14 4h5v16h-5z'}"/></svg>`; $('#pz').setAttribute('aria-label', paused ? 'Play' : 'Pause'); $('#spd').textContent = set.speed ? set.speed + '×' : 'Clips'; $('#spd').setAttribute('aria-label', set.speed ? `Match speed ${set.speed}` : 'Highlights only'); $('#sbs').textContent = `Subs (${M.subs[us]})`; }
 function fit() {
   const b = $('#cv').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = Math.round(b.width * d); H = Math.round(b.height * d); if (!W || !H) return; cv.width = W; cv.height = H;
   S = Math.min(W / (PW + 5), H / (PH + 9)); ox = (W - PW * S) / 2; oy = (H - PH * S) / 2; bg = document.createElement('canvas'); bg.width = W; bg.height = H; const g = bg.getContext('2d'), R = (x, y, w, h) => g.fillRect(ox + x * S, oy + y * S, w * S, h * S);
@@ -423,11 +445,11 @@ function man(a) {
   g.fillStyle = HAIR[a.p.hr]; g.beginPath(); g.arc(-k * .04, 0, k * .37, 0, 7); g.fill(); g.fillStyle = SKIN[a.p.sk]; g.beginPath(); g.arc(k * .1, 0, k * .29, -1.35, 1.35); g.fill(); g.restore();
   if (a.yel) { g.fillStyle = '#ffd630'; g.fillRect(x + k * .9, y - k * 1.5, k * .5, k * .7); }
 }
-function draw() {
-  const b = M.b, g = cx, f = b.fl; g.setTransform(1, 0, 0, 1, 0, 0); if (shake > .02 && !calm) { g.translate(rnd(-1, 1) * shake * S, rnd(-1, 1) * shake * S); shake *= .9; }
+function draw(v = M) {
+  const b = v.b, g = cx, f = b.fl; g.setTransform(1, 0, 0, 1, 0, 0); if (shake > .02 && !calm) { g.translate(rnd(-1, 1) * shake * S, rnd(-1, 1) * shake * S); shake *= .9; }
   g.drawImage(bg, 0, 0);
   if (b.own) { const o = b.own; g.strokeStyle = o.s === us ? '#ffd630' : '#ffffffa0'; g.lineWidth = .28 * S; g.beginPath(); g.arc(vx(o.x), vy(o.y), 3.1 * S, 0, 7); g.stroke(); }
-  for (const a of [...M.ag].sort((p, q) => vy(p.y) - vy(q.y))) man(a);
+  for (const a of [...v.ag].sort((p, q) => vy(p.y) - vy(q.y))) man(a);
   const z = f ? Math.sin(Math.PI * Math.min(1, f.t / f.T)) * (f.high || 0) : 0, x = vx(b.x), y = vy(b.y), r = S * (.8 + z * .5);
   trail.push([x, y]); if (trail.length > (f && f.shot ? 12 : 6)) trail.splice(0, trail.length - (f && f.shot ? 12 : 6));
   if (f) trail.forEach(([tx, ty], i) => { g.fillStyle = `rgba(255,255,255,${i / trail.length * .28})`; g.beginPath(); g.arc(tx, ty, r * (.3 + i / trail.length * .6), 0, 7); g.fill(); });
@@ -436,11 +458,13 @@ function draw() {
 }
 function loop(t) {
   if (!M) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t;
-  if (!paused && sheet.hidden) { let r = dt * set.speed; while (r > 1e-4 && !M.over && !M.waiting) { const d = Math.min(r, 1 / 30); M.step(d); r -= d; } }
-  const n = seen; draw(); tell(); if (!M) return;
-  if (M.over || M.events.slice(n).some(e => /goal|red|pen|ht|sub|injury/.test(e.type))) keepMatch(true); else if (!paused && t - liveT > 3000) keepMatch();
-  liveBar(); $('#sc').textContent = M.score.join('–'); $('#ck').textContent = M.minute() + "'" + (F.two ? ` (${M.score.map((n, i) => n + M.ko.agg[i]).join('–')} over two legs)` : '');
-  if (M.waiting && sheet.hidden) half(); else if (M.over) { cancelAnimationFrame(raf); whistle(3); done(); }
+  if (paused || !sheet.hidden) ; else if (clip) { clip.at += dt * 30; if (clip.at >= clip.L.length - 1) { still = clip.L[clip.L.length - 1]; clip = null; } }
+  else if (!set.speed) skim(dt); else { film = []; let r = dt * set.speed; while (r > 1e-4 && !M.over && !M.waiting) { const d = Math.min(r, 1 / 30); M.step(d); r -= d; } }
+  const n = seen, fast = !set.speed && !clip && !M.over && !M.waiting, v = clip ? frame() : fast ? still = still || snap() : M; if (!fast) still = null; $('#cv').classList.toggle('skim', fast && !paused);
+  draw(v); const at = clip ? v : fast && film[0] || { n: M.events.length, min: M.minute(), score: M.score }; tell(at.n, fast); if (!M) return;
+  if (M.over && !clip || M.events.slice(n, seen).some(e => /goal|red|pen|ht|sub|injury/.test(e.type))) keepMatch(true); else if (!paused && t - liveT > 3000) keepMatch();
+  liveBar(at.nums); $('#sc').textContent = at.score.join('–'); $('#ck').textContent = at.min + "'" + (F.two ? ` (${at.score.map((n, i) => n + M.ko.agg[i]).join('–')} over two legs)` : '');
+  if (clip) return; if (M.waiting && sheet.hidden) half(); else if (M.over) { cancelAnimationFrame(raf); whistle(3); done(); }
 }
 const SAY = {
   goal: e => e.kind === 'pen' ? `${last(e.p)} scores from the spot.` : e.kind === 'fk' ? `${last(e.p)} bends the free kick in.` : e.kind === 'head' ? pick([`${last(e.p)} heads it in.`, `A towering header from ${last(e.p)}.`]) : e.dg > 19 ? `${last(e.p)} scores from distance.` : pick([`${last(e.p)} finishes well.`, `${last(e.p)} makes no mistake.`, `${last(e.p)} buries it.`]),
@@ -449,16 +473,16 @@ const SAY = {
   pen: e => `Penalty to ${M.teams[e.s].club.name}.`, penmiss: e => `${last(e.p)} misses the penalty.`, injury: e => `${last(e.p)} is hurt.`, thru: e => `${last(e.p)} is in behind the defence.`, offside: e => `${last(e.p)} is flagged offside.`, unmark: e => e.s === us ? `${last(e.p)} is off, so your marker is free again.` : `${last(e.p)} is no longer man-marked.`,
   tac: e => `${M.teams[e.s].club.name} ${{ chase: 'push forward to chase the game.', hold: 'drop back to protect the lead.', plan: 'go back to their normal game.' }[e.why]}`, sub: e => `${last(e.p)} replaces ${last(e.off)}.`
 };
-function tell() {
-  let red = null;
-  while (seen < M.events.length) {
-    const e = M.events[seen++]; if (e.type === 'tac' && e.s === us) continue; if (!SAY[e.type]) { if (e.type === 'ht') whistle(2); continue; } if (e.type === 'et') { whistle(2); ctl(); }
+function tell(to, fast) { // to: how many events the picture has reached
+  let red = clip ? null : lateRed; if (!clip) lateRed = null;
+  while (seen < to) {
+    const e = M.events[seen++]; if (e.type === 'tac' && e.s === us) continue; if (!SAY[e.type]) { if (e.type === 'ht') whistle(2); continue; } if (e.type === 'et') { whistle(2); ctl(); } if (fast && /corner|save|wide|thru|offside/.test(e.type)) continue;
     const t = SAY[e.type](e); $('#say').textContent = `${e.min}' ${t}`;
     if (e.type === 'goal') { const b = $('#big'); b.classList.remove('on'); void b.offsetWidth; b.querySelector('b').style.color = e.s === us ? '' : '#f5f7ef'; b.querySelector('span').textContent = `${e.p.n}, ${e.min}'`; b.classList.add('on'); swell(e.s === 0 ? .55 : .2, 2); shake = 1.2; }
     else if (/pen|red|yellow/.test(e.type)) { whistle(); swell(.2, 1); } else if (e.type === 'save' || e.type === 'wide') swell(e.big ? .32 : .16, .6); if (e.type === 'sub') ctl();
     if (e.type === 'red' && e.s === us && !M.over) red = e;
   }
-  if (red && !M.waiting && sheet.hidden) sentOff(red);
+  if (red && clip) lateRed = red; else if (red && !M.waiting && !M.over && sheet.hidden) sentOff(red);
 }
 const vsRow = (t, a, b, f = x => x) => `<div class="vs"><b>${f(a)}</b><span>${t}</span><b>${f(b)}</b><div class="bar"><i style="flex:${a * 100 + 1}"></i><i style="flex:${b * 100 + 1}"></i></div></div>`;
 const mstats = () => { const [a, b] = M.stats, t = a.poss + b.poss || 1, pa = Math.round(a.poss / t * 100); return vsRow('Possession', pa, 100 - pa, x => x + '%') + vsRow('Shots', a.shots, b.shots) + vsRow('On target', a.on, b.on) + vsRow('Expected goals', a.xg, b.xg, x => x.toFixed(1)) + vsRow('Passes made', a.passOk, b.passOk) + vsRow('Corners', a.corners, b.corners) + vsRow('Runs in behind', a.thru || 0, b.thru || 0); };
@@ -563,8 +587,8 @@ const A = {
   release(id) { const p = G.P[id], cost = pay(p) * 6; open(head(`Release ${p.n}?`) + `<p style="margin-bottom:16px">They leave for nothing and you pay ${cash(cost)} to end the contract.</p><div class="g2">${btn('release2:' + id, 'Release')}${btn('close', 'Keep', 'alt')}</div>`); },
   release2(id) { const p = G.P[id]; if (squad(G.me).length <= 16) return toast('You need at least 16 players.'); if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return toast('You cannot release your only goalkeeper.'); me().money -= pay(p) * 6; delete G.P[id]; tidy(); sel = null; syncOrder(); save(); close(); render(); toast(`${p.n} released`); },
   play() { sel = null; startMatch(); },
-  pause() { paused = !paused; ctl(); }, speed() { set.speed = { 1: 2, 2: 4, 4: 1 }[set.speed] || 1; keepSet(); ctl(); },
-  mtac() { mSel = null; tt = 'shape'; mtac(''); }, mtac2() { mSel = null; tt = 'team'; mtac(''); }, facts() { facts(); },
+  pause() { paused = !paused; ctl(); }, speed() { set.speed = { 1: 2, 2: 4, 4: 0 }[set.speed] ?? 1; keepSet(); ctl(); if (!set.speed) toast('Highlights: only the big moments'); }, seeing(v) { set.speed = +v ? set.speed || 1 : 0; keepSet(); render(); },
+  mtac() { cutClip(); mSel = null; tt = 'shape'; mtac(''); }, mtac2() { cutClip(); mSel = null; tt = 'team'; mtac(''); }, facts() { cutClip(); facts(); },
   tacs() { tt = 'team'; rSel = null; tacSheet(); }, tt(k) { tt = k; rSel = null; mSel = null; tacSheet(M ? mtac.note : ''); },
   ts(k, v) { if (M) M.setTac(us, { [k]: +v }); else me().tac[k] = +v; kept(); },
   rsel(id) { rSel = rSel === +id ? null : +id; tacSheet(M ? mtac.note : ''); }, rset(id, k) { if (M) M.setRole(us, +id, k); else me().roles[id] = k; rSel = null; kept(); },
@@ -583,12 +607,12 @@ const A = {
     const b = M.on(us, mSel), goal = a.role === 'GK' ? b : b && b.role === 'GK' ? a : null; moved(M.swap(us, mSel, id)); if (goal) toast(`${last(goal.p)} is now in goal`);
   },
   mslot(i) { if (!mSel) return toast('Tap a player first, then the space.'); i = +i; const g = M.on(us, mSel); if (g && g.role === 'GK') return toast('Someone has to stay in goal. Tap a team-mate to swap.'); moved(M.takeSlot(us, mSel, i)); },
-  msub() { sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
+  msub() { cutClip(); sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
   mform(f) { mSel = null; M.setForm(us, f); keepMatch(); mtac(); },
   talk(k) { const d = M.score[us] - M.score[1 - us]; // right words depend on the score, with some luck
     const e = { praise: d > 0 ? .03 : d === 0 ? .01 : -.03, calm: d > 0 ? .01 : .02, demand: d < 0 ? .04 : d === 0 ? .02 : -.02 }[k] + rnd(-.02, .02); M.boost[us] = 1 + e; close(); M.resume(); keepMatch(true); $('#say').textContent = e > .015 ? 'The players come out fired up.' : e < -.01 ? 'That did not go down well in the dressing room.' : 'The players take it on board.'; },
   skip() { open(head('Skip to full time?') + `<p style="margin-bottom:16px">Your assistant makes the changes for the rest of the match.</p>${btn('skip2', 'Skip to the result')}`); },
-  skip2() { sheetClose = null; close(); M.finish(); seen = M.events.length; keepMatch(true); },
+  skip2() { sheetClose = null; close(); cutClip(); lateRed = null; M.finish(); seen = M.events.length; keepMatch(true); },
   async after() { if (busy || !M) return; if (F.k) return A.afterCup(); busy = true; sheetClose = null;
     open(`<h2>Other results</h2><div class="bar" style="margin-top:14px"><i id="rp" style="width:0"></i></div>`, null); cancelAnimationFrame(raf);
     const m = M, r = G.round, todo = otherFixtures(F), sims = []; // a few at a time, so the phone stays responsive
