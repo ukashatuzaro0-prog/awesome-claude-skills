@@ -33,14 +33,14 @@ function concerns() { // players knocking on the office door
   }
   if (G.talks.length < 2 && Math.random() < .06) { const c = squad(G.me).filter(p => p.pe === 'ambitious' && !p.want && ovr(p) > strength(G.me) + 3 && !G.talks.some(t => t.id === p.id)); if (c.length) G.talks.push({ id: pick(c).id, k: 'move' }); }
 }
-const REPLY = { play: [['promise', 'Promise a game'], ['fight', 'Earn your place'], ['go', 'You can leave']], move: [['stay', 'We need you'], ['raise', 'Pay a bonus'], ['go', 'You can leave']] };
+const REPLY = { play: [['promise', 'Promise a game'], ['fight', 'Earn your place'], ['go', 'You can leave']], move: [['stay', 'We need you'], ['raise', 'Pay a bonus'], ['go', 'You can leave']], free: [['deal', 'Offer a contract'], ['bye', 'Let them go']] };
 function answer(id, k) {
-  const p = G.P[id]; G.talks = G.talks.filter(t => t.id !== id); const good = ['pro', 'leader', 'loyal', 'relaxed'].includes(p.pe);
+  const p = G.P[id], tk = G.talks.find(t => t.id === id); G.talks = G.talks.filter(t => t.id !== id); if (k === 'bye') { G.pre.push({ id, c: tk.c }); return `${p.n} will join ${club(tk.c).name} when the season ends.`; } const good = ['pro', 'leader', 'loyal', 'relaxed'].includes(p.pe);
   const mood = d => { p.mor = clamp(p.mor + d, 5, 100); };
   if (k === 'promise') { p.pm = stamp() + 3; mood(12); return `${p.n} expects to play within three matches.`; }
   if (k === 'fight') { mood(good ? 6 : -14); return good ? `${p.n} nods and gets back to work.` : `${p.n} storms out.`; }
   if (k === 'go') { p.want = 1; if (!G.listed.includes(id)) G.listed.push(id); return `${p.n} is on the transfer list.`; }
-  if (k === 'raise') { const n = wage(p) * 8; if (me().money < n) { mood(-6); return 'The club cannot afford a bonus.'; } me().money -= n; mood(20); return `${p.n} is happy to stay. It cost ${cash(n)}.`; }
+  if (k === 'raise') { const n = pay(p) * 8; if (me().money < n) { mood(-6); return 'The club cannot afford a bonus.'; } me().money -= n; mood(20); return `${p.n} is happy to stay. It cost ${cash(n)}.`; }
   if (Math.random() < .5) { mood(8); return `${p.n} agrees to stay for now.`; } mood(-15); p.want = 1; return `${p.n} is not convinced and still wants to go.`;
 }
 
@@ -110,17 +110,74 @@ function abroadOffers() {
   return all.sort(() => Math.random() - .5).slice(0, 3);
 }
 function moveAbroad(lg, name) { // a new country starts from its current real squads; your record comes with you
-  const { hist, rep, season, train } = G, plans = G.plans.map(p => p && { ...p, roles: {} }); newGame(lg); Object.assign(G, { hist, rep, season, train, plans }); takeJob(G.clubs.find(c => c.name === name).id);
+  const { hist, rep, season, train } = G, plans = G.plans.map(p => p && { ...p, roles: {} }); newGame(lg); for (const p of Object.values(G.P)) p.ce += season - 1; Object.assign(G, { hist, rep, season, train, plans }); takeJob(G.clubs.find(c => c.name === name).id);
 }
 
 /* ---------- transfers between the other clubs ---------- */
 function clubDeal() {
   const b = pick(G.clubs); if (b.id === G.me || squad(b.id).length > 27) return; const s = strength(b.id);
-  const c = Object.values(G.P).filter(p => p.c >= 0 && p.c !== b.id && p.c !== G.me && p.pl !== 2 && value(p) < room(b) * .75 && ovr(p) > s - 3 && ovr(p) < s + 5); if (!c.length) return;
+  const c = Object.values(G.P).filter(p => p.c >= 0 && p.c !== b.id && p.c !== G.me && p.pl !== 2 && !going(p.id) && value(p) < room(b) * .75 && ovr(p) > s - 3 && ovr(p) < s + 5); if (!c.length) return;
   const p = pick(c), from = p.c, mates = squad(from); if (mates.length < 21 || mates.filter(q => q.pos === p.pos).length <= ({ GK: 2, DF: 7, MF: 6, FW: 4 })[p.pos]) return;
-  const fee = Math.round(value(p) * rnd(.95, 1.25) / 5000) * 5000; b.fund -= fee; club(from).fund += fee; p.c = b.id; p.no = 0; number(b.id);
+  const fee = Math.round(value(p) * rnd(.95, 1.25) / 5000) * 5000; b.fund -= fee; club(from).fund += fee; p.c = b.id; p.no = 0; p.ce = G.season + signFor(p); number(b.id);
   G.market = G.market.filter(m => m.id !== p.id); G.moves.unshift({ n: p.n, a: club(from).name, b: b.name, f: fee, r: G.round, s: G.season }); G.moves.length = Math.min(G.moves.length, 15);
 }
+
+/* ---------- contracts: ce is the last season of the deal, wg the agreed weekly wage (kept for your own players only) ---------- */
+/* Lengths at the start of a career are dealt out by the game. The squad data does not say when the real ones end. */
+const term = p => { const h = Math.abs(Math.sin(p.id * 78.233 + (G.cid || 0) % 1000) * 43758.5453) % 1, L = p.age < 22 ? [1, 2, 3, 3] : p.age < 31 ? [0, 1, 1, 2, 2, 3, 3, 4] : p.age < 33 ? [0, 1, 1, 2] : [0, 1]; return (G.season || 1) + L[Math.floor(h * L.length)]; };
+const pay = p => p.wg || wage(p), going = id => G.pre.find(x => x.id === id), seasonsLeft = p => p.ce - G.season; // 0: ends when this season does
+const shorter = p => seasonsLeft(p) <= 0 ? .75 : seasonsLeft(p) === 1 ? .92 : 1; // clubs pay less for a player who will soon be free
+const longest = p => p.age < 31 ? 4 : p.age < 33 ? 2 : 1, signFor = p => Math.min(3, longest(p));
+const openNow = () => G.round >= Math.ceil(rounds() / 2); // from half-way, players in their last season may agree to join another club
+const ending = () => squad(G.me).filter(p => seasonsLeft(p) <= 0 && !going(p.id)).sort((a, b) => ovr(b) - ovr(a));
+const canFree = p => p.c >= 0 && p.c !== G.me && openNow() && G.round < rounds() && seasonsLeft(p) <= 0 && p.age < 34 && !going(p.id);
+const FREE_MAX = 4, freeIn = () => G.pre.filter(x => x.c === G.me).length; // free moves the board allows for one summer
+const freeFee = p => Math.max(5000, Math.round(value(p) * .3 / 5000) * 5000);
+function askPay(p, y, k = '') { // the weekly wage a player wants for y more seasons. k: '' your own player, 'buy' for a fee, 'free' without one
+  const h = Math.abs(Math.sin(p.id * 45.164 + G.season * 12.98) * 24634.634) % 1, up = p.age < 25 && p.pot > ovr(p) + 3 ? .05 : p.age > 28 ? -.03 : .01;
+  let f = (k === 'free' ? 1.3 : k ? 1.1 : 1.04 + clamp((60 - p.mor) / 160, -.08, .25) + (p.want ? .2 : 0)) * (p.pe === 'ambitious' ? 1.1 : p.pe === 'loyal' && !k ? .92 : 1) * (.96 + h * .1) * (1 + up * (y - 1));
+  return Math.round(Math.max(wage(p) * f, !k && p.age < 30 ? pay(p) : 0) / 100) * 100;
+}
+const lengths = p => { const from = p.c === G.me ? Math.max(1, seasonsLeft(p) + 1) : 1, L = []; for (let y = from; y <= longest(p); y++) L.push(y); return L; }; // seasons after this one
+function noTalk(p) { // why a player will not discuss a contract now, or ''
+  const g = going(p.id), mine = p.c === G.me; if (g) return g.c === G.me ? `${p.n} joins you when the season ends.` : `${p.n} has agreed to join ${club(g.c).name} when the season ends.`;
+  if (G.cold.includes(p.id)) return `${p.n} has stopped talking until after the next match.`;
+  if (!mine) return !canFree(p) ? `${p.n} cannot agree a free move now.` : ovr(p) > strength(G.me) + (p.pe === 'ambitious' ? 5 : 9) ? `${p.n} is not interested in joining a club of your level.` : squad(G.me).length - squad(G.me).filter(q => seasonsLeft(q) <= 0).length + freeIn() >= 30 ? 'Your squad for next season is full.' : freeIn() >= FREE_MAX ? `The board allows ${FREE_MAX} free signings a season, and you have made them.` : '';
+  if (seasonsLeft(p) > 1) return `${p.n} is settled, with ${seasonsLeft(p)} seasons left after this one. Talk again when one is left.`;
+  if (!lengths(p).length) return `At ${p.age}, ${p.n} signs for one season at a time. Talk again next season.`;
+  if (p.want && p.mor < 70) return `${p.n} wants to leave and will not sign. Morale of 70 or more would change that.`;
+  return p.mor < 35 ? `${p.n} is too unhappy to sign. Win some games, or have a word.` : '';
+}
+function agree(id, y, frac) { // returns 'ok' or a reason
+  const p = G.P[id], no = noTalk(p), mine = p.c === G.me; if (no) return no; const w = Math.round(askPay(p, y, mine ? '' : 'free') * frac / 100) * 100, fee = mine ? 0 : freeFee(p);
+  if (!lengths(p).includes(y)) return 'That length is not possible.'; if (me().money < fee) return 'You cannot afford the signing fee.';
+  if (frac < 1 && Math.random() > (frac >= .9 ? .5 : .2) + (mine && p.pe === 'loyal' ? .2 : 0)) { G.cold.push(id); if (mine) p.mor = clamp(p.mor - 4, 5, 100); return `${p.n} turned that down and wants a break from the talks.`; }
+  if (!mine) { me().money -= fee; G.pre.push({ id, c: G.me, w, y, f: fee }); news(`${p.n} will join from ${club(p.c).name} for free when the season ends.`, 'good'); return 'ok'; }
+  p.ce = G.season + y; p.wg = w; p.want = 0; p.mor = clamp(p.mor + 8, 5, 100); G.talks = G.talks.filter(t => t.id !== id); G.listed = G.listed.filter(x => x !== id); news(`${p.n} signs a new contract until the end of season ${p.ce}.`, 'good'); return 'ok';
+}
+function suitor(p, reach = 99) { // the club that suits a free player best
+  const L = G.clubs.filter(c => c.id !== G.me && c.id !== p.c && squad(c.id).length < 28).map(c => [Math.abs(strength(c.id) - ovr(p)), c]).filter(x => x[0] < reach).map(([d, c]) => [d + rnd(0, 4), c]).sort((a, b) => a[0] - b[0]); return L.length ? L[0][1].id : -1;
+}
+function contracts() { // after every league match
+  G.pre = G.pre.filter(x => G.P[x.id] && G.P[x.id].c !== x.c); if (!openNow() || G.round >= rounds()) return;
+  const last = Object.values(G.P).filter(p => p.c >= 0 && p.c !== G.me && p.ce <= G.season);
+  if (G.ren !== G.season) { G.ren = G.season; for (const p of last) if (Math.random() < .85) p.ce = G.season + ri(Math.min(2, longest(p)), longest(p)); const L = ending(); if (L.length) news(`Other clubs can now talk to your players whose contracts end this season: ${L.map(p => p.n).join(', ')}.`, 'bad'); }
+  const left = last.filter(p => p.ce <= G.season && !going(p.id) && !G.short.includes(p.id)); if (left.length && Math.random() < .5) { const p = pick(left), c = suitor(p, 8); if (c >= 0) G.pre.push({ id: p.id, c }); }
+  for (const t of G.talks.filter(t => t.k === 'free' && G.round - t.r >= 3)) { const p = G.P[t.id]; G.talks = G.talks.filter(x => x !== t); if (p.pe === 'loyal' && !p.want) { news(`${p.n} turned ${club(t.c).name} down, but still has no new contract.`); continue; } G.pre.push({ id: p.id, c: t.c }); news(`${p.n} has agreed to join ${club(t.c).name} for free when the season ends.`, 'bad'); }
+  for (const p of ending()) if (p.age < 34 && G.talks.filter(t => t.k === 'free').length < 2 && !G.talks.some(t => t.id === p.id) && Math.random() < 3.2 / rounds()) { const c = suitor(p, 8); if (c >= 0) G.talks.push({ id: p.id, k: 'free', c, r: G.round }); }
+}
+function contractsEnd(sum) { // the last day of the season, before the new one is set up
+  sum.left = []; sum.joined = []; const S = G.season, move = (p, c, y, w, f) => { const from = p.c; Object.assign(p, { c, no: 0, want: 0, wg: w || 0, ce: S + y, pd: f || 0, sn: c === G.me ? S + 1 : 0 }); if (c === G.me) { p.mor = 70; sum.joined.push(p.n); } number(c); if (from === G.me) sum.left.push(`${p.n} (${club(c).name})`); else if (c !== G.me && ovr(p) > strength(G.me) - 4) G.moves.unshift({ n: p.n, a: club(from).name, b: club(c).name, f: 0, r: G.round, s: S }); };
+  for (const p of Object.values(G.P)) {
+    if (p.c < 0 || p.ce > S) continue; const g = going(p.id);
+    if (g) { move(p, g.c, g.y || signFor(p), g.w, g.f); continue; }
+    if (p.c === G.me) { const c = suitor(p); if (c >= 0) move(p, c, signFor(p)); else { sum.left.push(p.n); delete G.P[p.id]; } continue; }
+    const mates = squad(p.c), c = Math.random() < .3 && mates.length > 20 && mates.filter(q => q.pos === p.pos).length > ({ GK: 2, DF: 7, MF: 6, FW: 4 })[p.pos] ? suitor(p, 8) : -1;
+    if (c >= 0) move(p, c, signFor(p)); else p.ce = S + ri(Math.min(2, longest(p)), longest(p));
+  }
+  G.pre = []; G.moves.length = Math.min(G.moves.length, 15);
+}
+function endingNews() { const L = ending(); if (L.length) news(`${L.length} ${L.length > 1 ? 'contracts end' : 'contract ends'} this season. See Contracts on the Squad page.`); }
 
 /* ---------- cups: one for the country, and two for Europe ---------- */
 const HOME_CUP = { eng: ['FA Cup', 'Wembley Stadium'], esp: ['Copa del Rey', 'Neutral ground'], ita: ['Coppa Italia', 'Stadio Olimpico'], ger: ['DFB-Pokal', 'Olympiastadion'], fra: ['Coupe de France', 'Stade de France'] };
@@ -255,5 +312,9 @@ function migrate(g) {
   g.plans = g.plans || [null, null, null];
   const old = G; G = g; for (const c of g.clubs) if (c.id === g.me) { c.roles = c.roles || oldRoles(c.tac); c.tac = fullTac(c.tac); c.sets = c.sets || {}; c.mark = c.mark || 0; } else if (!WAYS[c.way]) setWay(c.id); else c.tac = fullTac(c.tac);
   g.cs = g.cs || {}; if (!g.cups) { startCups(g.me < 0 ? 0 : g.round / rounds()); if (g.me >= 0 && g.cups.length) news(`New this season: ${g.cups.map(cupName).join(', ')}. See Cups on the League page.`, 'good'); }
+  if (!g.pre) { // careers from before contracts: nobody is lost at the end of a season that is already well under way
+    g.pre = []; g.ren = 0; const late = g.me >= 0 && g.round >= rounds() / 2; for (const p of Object.values(g.P)) { p.ce = term(p) + (late && term(p) === g.season ? 1 : 0); p.wg = p.c === g.me ? wage(p) : 0; }
+    if (late) g.ren = g.season; if (g.me >= 0) news('New: players now have contracts that run out. See Contracts on the Squad page.', 'good');
+  }
   if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
 }
