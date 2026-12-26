@@ -132,13 +132,13 @@ class Match {
   gk(s) { return this.ag.find(a => a.s === s && a.role === 'GK') || this.side(s)[0]; }
   eff(a, k) {
     const p = a.p, fitRole = p.pos === a.role ? 1 : (p.pos === 'GK' || a.role === 'GK') ? .55 : .9;
-    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * a.lift * ((JOBS[a.job] || NOJOB).k[k] || 1) * (this.mkt && this.mkt[1 - a.s] === a && this.held(1 - a.s) ? .9 : 1) * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s ? 1 : 1.025);
+    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * a.lift * ((JOBS[a.job] || NOJOB).k[k] || 1) * (this.mkt && this.mkt[1 - a.s] === a && this.held(1 - a.s) ? .9 : 1) * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s || this.nt ? 1 : 1.025); // nt: a neutral ground
   }
   held(s) { const m = this.mkr[s], t = this.mkt[s]; return !!m && hyp(m.x, m.y, t.x, t.y) < 6; }
   log(type, s, a, extra) {
     this.events.push({ min: this.minute(), type, s, p: a && a.p, ...extra });
   }
-  minute() { return this.half === 1 && this.clock > 45 ? '45+' + Math.ceil(this.clock - 45) : this.half === 2 && this.clock > 90 ? '90+' + Math.ceil(this.clock - 90) : String(Math.max(1, Math.ceil(this.clock))); }
+  minute() { return this.half === 1 && this.clock > 45 ? '45+' + Math.ceil(this.clock - 45) : this.half === 2 && this.clock > 90 ? '90+' + Math.ceil(this.clock - 90) : String(clamp(Math.ceil(this.clock), 1, 120)); }
   // what follows a stoppage is kept as data, [THEN name, ...values], so a match can be saved at any moment
   pause(t, mode, ...next) { this.hold = t; this.mode = mode; this.after = next; }
   give(a, think) { this.b.own = a; this.b.fl = null; this.b.x = a.x; this.b.y = a.y; this.last = a.s; a.think = think ?? rnd(.25, .75) * (1 - (this.teams[a.s].tac.tempo || 0) * .3); a.cd = 0; if (this.had !== a.s) { this.had = a.s; this.wonAt = this.clock; } }
@@ -154,6 +154,17 @@ class Match {
     for (const a of this.ag) if (f(a)) { const d = hyp(a.x, a.y, x, y); if (d < bd) { bd = d; best = a; } }
     return best;
   }
+  ahead(s) { const g = (this.ko && this.ko.agg) || [0, 0]; return this.score[s] + g[s] - this.score[1 - s] - g[1 - s]; } // over both legs when there are two
+  won() { return Math.sign(this.ahead(0) || (this.pens ? this.pens[0] - this.pens[1] : 0)); } // 1 home, -1 away
+  shootout() { // the chosen taker goes first, then the best strikers of a ball
+    const L = [0, 1].map(s => { const k = this.kicker(s, 'pen'); return this.side(s).sort((a, b) => (b === k) - (a === k) || (a.role === 'GK') - (b.role === 'GK') || KICK.pen(b.p) - KICK.pen(a.p)); }), n = [0, 0], P = [0, 0]; this.kicks = [];
+    for (let i = 0; i < 60; i++) {
+      const s = i % 2, a = L[s][n[s] % L[s].length], ok = Math.random() < clamp(.75 + (this.eff(a, 'sho') - this.eff(this.gk(1 - s), 'ref')) * .004, .5, .92);
+      n[s]++; P[s] += ok; this.kicks.push([s, a.p.id, ok ? 1 : 0]);
+      if (n[0] <= 5 && n[1] <= 5 ? P[0] > P[1] + 5 - n[1] || P[1] > P[0] + 5 - n[0] || (n[0] === 5 && n[1] === 5 && P[0] !== P[1]) : n[0] === n[1] && P[0] !== P[1]) break;
+    }
+    this.pens = P[0] === P[1] ? [P[0] + 1, P[1]] : P;
+  }
   resume(talk) { // after half-time
     if (!this.waiting) return;
     this.waiting = false; this.half = 2; this.clock = 45;
@@ -164,10 +175,13 @@ class Match {
   step(dt) {
     if (this.over || this.waiting) return;
     this.clock += dt * MIN_PER_SEC;
-    const lim = (this.half === 1 ? 45 : 90) + this.added[this.half - 1];
+    const lim = this.half < 3 ? (this.half === 1 ? 45 : 90) + this.added[this.half - 1] : this.half === 3 ? 105 : 120;
     if (this.clock >= lim && this.mode === 'play' && !(this.b.fl && this.b.fl.shot)) {
       if (this.half === 1) { this.waiting = true; this.log('ht'); }
-      else { this.over = true; this.log('ft'); for (const a of this.ag) a.mins = Math.min(90, this.clock) - a.mins; }
+      else if (this.half === 2 && this.ko && !this.ahead(0)) { // a cup tie that needs a winner goes to extra time, with one more change each
+        this.log('et'); this.half = 3; this.clock = 90; this.aiT = 95; this.subs = this.subs.map(n => n + 1); for (const a of this.ag) a.en = Math.min(100, a.en + 4); this.kick(this.start, 1.2);
+      } else if (this.half === 3) { this.half = 4; this.clock = 105; this.kick(1 - this.start, 1.2); }
+      else { if (this.half === 4 && !this.ahead(0)) this.shootout(); this.over = true; this.log('ft'); for (const a of this.ag) a.mins = Math.min(this.half > 2 ? 120 : 90, this.clock) - a.mins; }
       return;
     }
     if (this.clock > this.aiT) { this.aiT += 5; this.teams.forEach((t, s) => t.ai && this.manage(s)); }
@@ -493,7 +507,7 @@ class Match {
     for (const r of R) { const L = left.filter(i => F[i][0] === r); out.splice(0, L.length).sort((a, b) => a.fx - b.fx).forEach((a, k) => { a.i = L[k]; this.put(a, ...F[L[k]]); if (r === 'FW' && fw.length > L.length) a.fx = L.length === 1 ? .5 : k ? .63 : .37; }); }
   }
   manage(s) { // computer manager: tired legs off, chase or protect the result
-    const diff = this.score[s] - this.score[1 - s], t = this.teams[s];
+    const diff = this.ahead(s), t = this.teams[s];
     const b = t.base = t.base || { ...t.tac }, up = (k, v) => clamp(b[k] + v, -1, 1); let want = { ...b }, why = 'plan';
     if (diff < 0 && this.clock > (diff < -1 ? 35 : 58)) { want = { ...b, ment: 1, line: up('line', 1), tempo: 1, press: this.clock > 80 ? b.press : up('press', 1) }; why = 'chase'; }
     else if (diff > 0 && this.clock > (diff > 1 ? 60 : 72)) { want = { ...b, ment: -1, line: up('line', -1), tempo: up('tempo', -1), press: up('press', -1) }; why = 'hold'; }

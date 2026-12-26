@@ -55,17 +55,18 @@ const newChair = () => ({ n: pick(FIRST) + ' ' + pick(LAST), t: pick(Object.keys
 const chair = () => me().ch, chairT = () => CHAIR[chair().t], chairSays = () => chairT().say[G.board >= 60 ? 0 : G.board >= 28 ? 1 : 2];
 const myGames = (from = 0) => G.fix.filter(f => f.hs !== undefined && (f.h === G.me || f.a === G.me) && f.r >= from).map(f => f.h === G.me ? [f.hs, f.as, 1] : [f.as, f.hs, 0]);
 const STAT = {
-  goals: () => myGames().reduce((n, g) => n + g[0], 0), home: () => myGames().filter(g => g[2] && g[0] > g[1]).length, clean: () => myGames().filter(g => !g[1]).length,
+  goals: () => myGames().reduce((n, g) => n + g[0], 0), home: () => myGames().filter(g => g[2] && g[0] > g[1]).length, clean: () => myGames().filter(g => !g[1]).length, cup: () => cupRun(),
   youth: () => squad(G.me).filter(p => p.age <= 21).reduce((n, p) => n + p.ap, 0), money: () => me().money
 };
 function setObjectives() {
   const left = rounds() - G.round, n = size(me().div), q = 1 - (target(G.me) - 1) / (n - 1), t = chair().t; // q: 1 = favourites, 0 = outsiders
   G.exp = clamp(target(G.me) + (t === 'ambitious' ? -2 : t === 'patient' ? 1 : 0), 1, n - (me().div === 0 ? movers() : 1));
   const O = {
-    goals: [Math.round(left * (.95 + q * .65)), x => `Score ${x} league goals`], home: [Math.max(1, Math.round(left / 2 * (.3 + q * .32))), x => `Win ${x} home matches`],
-    clean: [Math.max(1, Math.round(left * (.17 + q * .12))), x => `Keep ${x} clean sheets`], youth: [Math.max(3, Math.round(left * .8)), x => `Give players aged 21 or under ${x} appearances`], money: [Math.round(me().money), x => `Finish the season with at least ${cash(x)}`]
+    goals: [Math.round(left * (.95 + q * .65)), x => `Score ${x} league goals`], home: [Math.max(1, Math.round(left / 2 * (.3 + q * .32))), x => `Win ${x} home league matches`],
+    clean: [Math.max(1, Math.round(left * (.17 + q * .12))), x => `Keep ${x} clean sheets in the league`], youth: [Math.max(3, Math.round(left * .8)), x => `Give players aged 21 or under ${x} appearances`], money: [Math.round(me().money), x => `Finish the season with at least ${cash(x)}`]
   };
-  const ks = ['goals', 'home', 'clean', 'youth'].sort(() => Math.random() - .5), use = t === 'careful' ? ['money', ks[0]] : ks.slice(0, 2);
+  const dom = G.cups.find(c => c.k === 'dom'); if (dom && !G.round && dom.on.includes(G.me)) { const x = clamp(Math.round(dom.n - 4 + q * 2 + (t === 'ambitious' ? 1 : 0)), 1, dom.n - 1); O.cup = [x + 1, () => `Reach the ${stageName(dom, x).toLowerCase()} of the ${cupName(dom)}`]; }
+  const ks = ['goals', 'home', 'clean', 'youth', ...(O.cup ? ['cup', 'cup'] : [])].sort(() => Math.random() - .5), use = t === 'careful' ? ['money', ks[0]] : [...new Set(ks)].slice(0, 2);
   G.obj = use.map(k => { const [x, f] = O[k]; return { k, x: k === 'money' ? x : x, b: k === 'money' ? 0 : STAT[k](), t: f(x), rw: Math.round(prizeUnit() * (k === 'money' ? .5 : 1) / 10000) * 10000 }; });
   G.mini = null; G.asked = {}; setMini();
 }
@@ -121,6 +122,130 @@ function clubDeal() {
   G.market = G.market.filter(m => m.id !== p.id); G.moves.unshift({ n: p.n, a: club(from).name, b: b.name, f: fee, r: G.round, s: G.season }); G.moves.length = Math.min(G.moves.length, 15);
 }
 
+/* ---------- cups: one for the country, and two for Europe ---------- */
+const HOME_CUP = { eng: ['FA Cup', 'Wembley Stadium'], esp: ['Copa del Rey', 'Neutral ground'], ita: ['Coppa Italia', 'Stadio Olimpico'], ger: ['DFB-Pokal', 'Olympiastadion'], fra: ['Coupe de France', 'Stade de France'] };
+const cupName = c => c.k === 'cl' ? 'Champions League' : c.k === 'el' ? 'Europa League' : (HOME_CUP[G.lg] || ['League Cup'])[0];
+const KO = ['Final', 'Semi-finals', 'Quarter-finals', 'Round of 16', 'Round of 32'], EUS = ['Quarter-final, first leg', 'Quarter-final, second leg', 'Semi-final, first leg', 'Semi-final, second leg', 'Final'];
+const stageName = (c, st) => c.k !== 'dom' ? st < 6 ? `Matchday ${st + 1}` : EUS[st - 6] : st === 0 && c.pre ? 'First round' : KO[c.n - 1 - st];
+/* Clubs abroad are built from the real squads whenever they are needed, always the same way, so a career does not have to store them.
+   Their ids start at 1000 and their players' ids at a million. */
+const LGS = Object.keys(LEAGUES), ABROAD = {};
+const rowOf = id => { const li = Math.floor(id / 100) - 10, L = LEAGUES[LGS[li]], a = L.t[0].split('\n'), i = id % 100; return { lg: LGS[li], n: L.n, f: a[i].split('|') }; };
+function foreign(id) {
+  if (ABROAD[id]) return ABROAD[id];
+  const { lg, n, f } = rowOf(id), [name, sh, c1, c2, pat, ground, cap, r] = f, base = +r, old = G, luck = Math.random; let s = id * 7919;
+  const k = { id, name, sh, c1, c2, pat, ground, base, cap: Math.round(cap * 1000), div: 0, form: '4-3-3', tac: null, land: n };
+  try {
+    Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    G = { lg, nid: id * 1000, P: {}, clubs: [k], me: -1 }; const real = (SQUADS[lg] || {})[name], seen = new Set();
+    if (real) for (const p of real.split(';').map(l => mkReal(l, 0, base))) { if (seen.has(p.no)) p.no = 0; seen.add(p.no); }
+    fill(0, base - 1, true); k.form = pick(Object.keys(FORMS)); k.way = pick(Object.keys(WAYS)); k.tac = fullTac(WAYS[k.way][1]); const P = G.P; for (const p of Object.values(P)) { p.c = id; p.fit = 96; }
+    return ABROAD[id] = { club: k, P };
+  } finally { Math.random = luck; G = old; }
+}
+/* who plays in Europe: the top four of each country in the Champions League, the next three and the cup winners in the Europa League */
+function cupPlaces(order) {
+  if (!G.lg) return null; const W = k => (G.cups.find(c => c.k === k) || {}).w, cl = order.slice(0, 4), el = [], cw = W('dom');
+  for (const k of ['cl', 'el']) { const w = W(k); if (w !== undefined && w < 1000 && !cl.includes(w) && cl.length < 5) cl.push(w); } // the holders defend their place, or step up
+  if (cw !== undefined && !cl.includes(cw)) el.push(cw);
+  for (const i of order) if (el.length < 4 && !cl.includes(i) && !el.includes(i)) el.push(i);
+  return { cl, el };
+}
+function dates(frac, from, R, used) { // league rounds that each stage is played before, never two in one gap
+  return frac.map(x => { if (x === 1) return R; const s = Math.round(from + x * (R - from)); for (let d = 0; d < R; d++) for (const v of [s + d, s - d]) if (v > from && v < R && !used.has(v)) { used.add(v); return v; } return R; }).sort((a, b) => a - b).map(v => Math.round(v / R * 1000) / 1000);
+}
+function startCups(at, places) { // at: how far into the season we are, 0 to 1
+  const R = Math.min(rounds(0), rounds(1)), from = Math.ceil(at * R), left = R - from, used = new Set(); G.cups = []; G.cs = G.cs || {};
+  const shuffle = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = ri(0, i); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  if (G.lg && left >= 24) {
+    const q = places || cupPlaces(G.clubs.filter(c => !c.div).map(c => [c.id, strength(c.id)]).sort((a, b) => b[1] - a[1]).map(x => x[0]));
+    const all = LGS.map((lg, li) => lg === G.lg ? [] : LEAGUES[lg].t[0].split('\n').map((l, i) => [1000 + li * 100 + i, +l.split('|')[7] + (places ? rnd(-3.5, 3.5) : 0)]).sort((a, b) => b[1] - a[1])), sl = dates([.08, .16, .25, .33, .42, .5, .66, .71, .82, .87, 1], from, R, used);
+    for (const [k, a, b] of [['cl', 0, 4], ['el', 4, 8]]) { let L = all.flatMap(x => x.slice(a, b)).sort((x, y) => y[1] - x[1]); L = [...q[k], ...L.slice(0, 20 - q[k].length).map(x => x[0])]; G.cups.push({ k, n: 11, st: 0, sl, on: L, f: phase(L, shuffle) }); }
+  }
+  if (left >= 10) {
+    const L = G.clubs.filter(c => !RESERVES.includes(c.name)).map(c => [c.id, strength(c.id)]).sort((a, b) => b[1] - a[1]).map(x => x[0]), S = 2 ** Math.floor(Math.log2(L.length)), pre = L.length > S ? 1 : 0, n = Math.log2(S) + pre;
+    const c = { k: 'dom', n, pre, st: 0, sl: dates([.06, .21, .45, .6, .79, 1].slice(-n), from, R, used), on: L, f: [] }; pairUp(c, shuffle(pre ? L.slice(-2 * (L.length - S)) : L)); G.cups.unshift(c);
+  }
+}
+function phase(L, shuffle) { // six matchdays: nobody meets their own country or the same club twice, three at home and three away
+  const land = i => i < 1000 ? -1 : Math.floor(i / 100);
+  for (let go = 0; go < 400; go++) {
+    const met = new Set(), F = []; let bad = false;
+    for (let r = 0; r < 6 && !bad; r++) { let ok = false;
+      for (let t = 0; t < 60 && !ok; t++) { const X = shuffle(L), M1 = []; while (X.length) { const a = X.pop(), j = X.findIndex(b => land(b) !== land(a) && !met.has(a + ':' + b)); if (j < 0) break; M1.push([a, X.splice(j, 1)[0]]); } if (M1.length * 2 === L.length) { ok = true; for (const [a, b] of M1) { met.add(a + ':' + b).add(b + ':' + a); F.push([r, a, b]); } } }
+      bad = !ok; }
+    if (bad) continue;
+    const free = new Set(F); // walk round the matches in circles, so everyone hosts as often as they travel
+    for (const f0 of F) { let f = f0, a = f0[1]; while (f && free.has(f)) { free.delete(f); if (f[1] !== a) { f[2] = f[1]; f[1] = a; } a = f[2]; f = [...free].find(x => x[1] === a || x[2] === a); } }
+    return F;
+  }
+  return [];
+}
+const pairUp = (c, L) => { for (let i = 0; i + 1 < L.length; i += 2) c.f.push([c.st, L[i], L[i + 1]]); }; // a tie: stage, home, away, goals, goals, then penalties and extra time
+const legOne = (c, f) => c.k !== 'dom' && (f[0] === 7 || f[0] === 9) ? c.f.find(x => x[0] === f[0] - 1 && x[1] === f[2] && x[2] === f[1]) : null;
+const decider = (c, st) => c.k === 'dom' || st === 7 || st >= 9;
+function through(c, f) { const l = legOne(c, f), d = f[3] - f[4] + (l ? l[4] - l[3] : 0) || (f[5] || 0) - (f[6] || 0); return d > 0 ? f[1] : f[2]; }
+function phaseTable(c) {
+  const T = {}; for (const i of new Set(c.f.filter(f => f[0] < 6).flatMap(f => [f[1], f[2]]))) T[i] = { id: +i, p: 0, gf: 0, ga: 0, pts: 0 };
+  for (const f of c.f) if (f[0] < 6 && f[3] !== undefined) for (const [i, x, y] of [[f[1], f[3], f[4]], [f[2], f[4], f[3]]]) { const t = T[i]; t.p++; t.gf += x; t.ga += y; t.pts += x > y ? 3 : x === y ? 1 : 0; }
+  return Object.values(T).sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.id - b.id);
+}
+const slot = (c, st) => Math.ceil(c.sl[st] * rounds() - .03), due = c => c.w === undefined && slot(c, c.st) <= G.round;
+const mineIn = (c, f) => f[1] === G.me || f[2] === G.me;
+function cupTie() { // your next cup match, if it comes before the next league round
+  if (G.me < 0) return null;
+  for (const c of [...G.cups].sort((a, b) => a.sl[a.st] - b.sl[b.st])) { if (!due(c)) continue; const f = c.f.find(f => f[0] === c.st && f[3] === undefined && mineIn(c, f)); if (f) return tieOf(c, f); }
+  return null;
+}
+function tieOf(c, f) { const l = legOne(c, f); return { k: c.k, st: f[0], r: G.round, h: f[1], a: f[2], nt: f[0] === c.n - 1 ? 1 : 0, ko: decider(c, f[0]) ? { agg: l ? [l[4], l[3]] : [0, 0] } : null, two: !!l }; }
+function luckOf(x) { let n = 0, p = Math.exp(-x), s = p, u = Math.random(); while (u > s && n < 9) { n++; p *= x / n; s += p; } return n; }
+function quickTie(c, f) { // a cup tie you are not in: a result from the two squads, without playing it out
+  const [, h, a] = f, t = tieOf(c, f), d = strength(h) - strength(a), x = 1.27 * Math.exp(d * .053 + (t.nt ? 0 : .07)), y = 1.27 * Math.exp(-d * .053 - (t.nt ? 0 : .07)); f[3] = luckOf(x); f[4] = luckOf(y);
+  if (t.ko && f[3] + t.ko.agg[0] === f[4] + t.ko.agg[1]) { f[7] = 1; f[3] += luckOf(x / 3.5); f[4] += luckOf(y / 3.5); if (f[3] + t.ko.agg[0] === f[4] + t.ko.agg[1]) { const p = pick([[4, 3], [5, 4], [4, 2], [3, 2], [5, 3]]); [f[5], f[6]] = Math.random() < .5 ? p : [p[1], p[0]]; } }
+  for (const i of [h, a]) if (i < 1000) for (const p of autoPick(squad(i), club(i).form).xi) if (p) p.fit = Math.max(50, p.fit - 9); // midweek legs cost the others too
+}
+function cups() { // play every cup stage that is due, apart from your own ties, and make the next draw
+  for (let go = 0; go < 40; go++) {
+    const c = G.cups.find(c => due(c) && !c.f.some(f => f[0] === c.st && f[3] === undefined && mineIn(c, f))); if (!c) return;
+    const T = c.f.filter(f => f[0] === c.st); for (const f of T) if (f[3] === undefined) quickTie(c, f); advance(c, T);
+  }
+}
+function advance(c, T) {
+  const was = c.on.includes(G.me), st = c.st, W = decider(c, st) ? T.map(f => through(c, f)) : [];
+  if (st === c.n - 1) { c.w = W[0]; c.on = [c.w]; if (c.w !== G.me) news(`${club(c.w).name} win the ${cupName(c)}.`); return; }
+  c.st++;
+  if (c.k === 'dom') { const out = T.map(f => f[1] + f[2] - through(c, f)); c.on = c.on.filter(i => !out.includes(i)); pairUp(c, c.on.map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1])); }
+  else if (st < 5) return;
+  else if (st === 5) { c.on = phaseTable(c).slice(0, 8).map(t => t.id); legs(c, [[0, 7], [3, 4], [1, 6], [2, 5]].map(([a, b]) => [c.on[b], c.on[a]])); } // the higher side is at home second
+  else if (st === 7) { c.on = W; legs(c, [[W[0], W[1]], [W[2], W[3]]]); }
+  else if (st === 9) { c.on = W; pairUp(c, W); }
+  else return;
+  if (!was) return; const f = c.f.find(f => f[0] === c.st && mineIn(c, f));
+  if (f) news(`${cupName(c)}: you ${f[0] === c.n - 1 ? 'are in the final against' : f[1] === G.me ? 'are at home to' : 'travel to'} ${club(f[1] + f[2] - G.me).name}${f[0] === c.n - 1 ? '' : ` in the ${stageName(c, f[0]).toLowerCase()}`}.`, 'good');
+  else if (st === 5) news(`${cupName(c)}: you finish ${ord(phaseTable(c).findIndex(t => t.id === G.me) + 1)} and go out. Only the top eight go on.`, 'bad');
+}
+const legs = (c, L) => { for (const [h, a] of L) c.f.push([c.st, h, a]); for (const [h, a] of L) c.f.push([c.st + 1, a, h]); };
+/* what a run is worth, before the size of the club's division is taken into account */
+const CUP_PAY = { dom: n => 2.4e6 / 2 ** n, cl: st => st < 6 ? 6e5 : [0, 2e6, 0, 3e6, 6e6][st - 6], el: st => st < 6 ? 2.4e5 : [0, 8e5, 0, 1.2e6, 2.5e6][st - 6] };
+function playCup(f, m) { // everything that happens after your cup match
+  const c = G.cups.find(c => c.k === f.k), row = c.f.find(x => x[0] === f.st && x[1] === f.h && x[2] === f.a), s = f.h === G.me ? 0 : 1, d = m.score[s] - m.score[1 - s], opp = s ? f.h : f.a, gap = strength(G.me) - strength(opp), ct = chairT();
+  row[3] = m.score[0]; row[4] = m.score[1]; if (m.pens) { row[5] = m.pens[0]; row[6] = m.pens[1]; } if (m.half > 2) row[7] = 1;
+  for (const p of squad(G.me)) { if (p.inj) p.inj--; if (p.susp) p.susp--; }
+  for (const a of m.all()) { const p = a.p; if (p.id >= 1e6) continue;
+    moodAfter(p, a.s === s ? d : -d, a.rt); p.fit = Math.min(100, Math.round(a.en + 13)); if (a.red) p.susp = a.yel ? 1 : 2; if (a.inj) p.inj = a.inj; if (a.s !== s) continue;
+    const t = G.cs[p.id] = G.cs[p.id] || [0, 0, 0]; t[0]++; t[1] += a.g; t[2] += a.as;
+    if (a.inj) news(`${p.n} is injured and out for ${count2(p.inj)}.`, 'bad'); else if (a.red) news(`${p.n} is suspended for ${count2(p.susp)}.`, 'bad'); }
+  let pay = f.h === G.me ? gateNow()[0] : f.nt ? gateNow()[0] / 2 : 0; const dec = !!f.ko, won = dec ? through(c, row) === G.me : d > 0, last1 = f.st === c.n - 1, k = me().div ? .5 : 1;
+  if (won) pay += (c.k === 'dom' ? CUP_PAY.dom(c.n - 1 - f.st) : CUP_PAY[c.k](f.st)) * k; else if (!dec && d === 0) pay += CUP_PAY[c.k](Math.min(f.st, 5)) / 3;
+  pay = Math.round(pay / 5000) * 5000; me().money += pay; G.lr = [m.score[s], m.score[1 - s], pay];
+  G.board = clamp(G.board + (won ? (last1 ? 15 : 2) * ct.win : d < 0 || dec ? -(gap > 3 ? 4 : 1) * ct.lose : 0), 1, 100); G.rep = clamp(G.rep + (won ? (last1 ? (c.k === 'cl' ? 9 : c.k === 'el' ? 6 : 4) : gap < 0 ? .8 : .3) : dec ? (gap > 0 ? -.5 : 0) : 0), 1, 99);
+  if (won && last1) news(`You have won the ${cupName(c)}.`, 'good'); else if (dec && !won) news(`${club(opp).name} knock you out of the ${cupName(c)}${last1 ? ' in the final' : ''}.`, 'bad');
+  if (dec && !won) c.out = f.st; cups(); syncOrder();
+}
+const count2 = n => `${n} ${n > 1 ? 'matches' : 'match'}`;
+const cupRun = () => { const c = G.cups.find(c => c.k === 'dom'); return !c ? 0 : c.w === G.me ? c.n + 1 : Math.max(0, ...c.f.filter(f => mineIn(c, f)).map(f => f[0] + 1)); };
+function cupNews() { const L = G.cups.filter(c => c.k !== 'dom' && c.on.includes(G.me)).map(c => cupName(c)); if (L.length) news(`You are in the ${L.join(' and the ')}.`, 'good'); }
+
 /* ---------- bring older saves up to date ---------- */
 function migrate(g) {
   if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl', 'pd', 'sn']) p[k] = p[k] || 0; p.st = p.st || ''; }
@@ -129,5 +254,6 @@ function migrate(g) {
   g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
   g.plans = g.plans || [null, null, null];
   const old = G; G = g; for (const c of g.clubs) if (c.id === g.me) { c.roles = c.roles || oldRoles(c.tac); c.tac = fullTac(c.tac); c.sets = c.sets || {}; c.mark = c.mark || 0; } else if (!WAYS[c.way]) setWay(c.id); else c.tac = fullTac(c.tac);
+  g.cs = g.cs || {}; if (!g.cups) { startCups(g.me < 0 ? 0 : g.round / rounds()); if (g.me >= 0 && g.cups.length) news(`New this season: ${g.cups.map(cupName).join(', ')}. See Cups on the League page.`, 'good'); }
   if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
 }
