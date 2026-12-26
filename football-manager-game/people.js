@@ -123,7 +123,7 @@ function clubDeal() {
 
 /* ---------- bring older saves up to date ---------- */
 function migrate(g) {
-  if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl']) p[k] = p[k] || 0; p.st = p.st || ''; }
+  if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl', 'pd', 'sn']) p[k] = p[k] || 0; p.st = p.st || ''; }
   for (const c of g.clubs) c.ch = c.ch || newChair(); g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
-  const old = G; G = g; if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } } G = old; return g;
+  const old = G; G = g; if (g.me >= 0) { if (g.rep === undefined) g.rep = repNeed(strength(g.me)); for (const h of g.hist) { h.cn = h.cn || club(h.club).name; h.dn = h.dn || divs()[h.div]; } if (!g.obj) { const e = g.exp; setObjectives(); g.exp = e; } tidy(); for (const m of g.market) if (m.c < 0 && !m.price) m.price = signFee(g.P[m.id]); } G = old; return g;
 }

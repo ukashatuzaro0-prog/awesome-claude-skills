@@ -44,11 +44,24 @@ const head = (t, x = true) => `<div class="row" style="margin-bottom:14px"><h2 c
 
 /* ---------- saving: this browser at once, the player's account when signed in ---------- */
 const KEY = 'touchline-save-1'; let cloud = null, cloudReady = false, local = null, writing = false, dirty = false;
-try { local = unpack(localStorage.getItem(KEY)); Object.assign(set, JSON.parse(localStorage.getItem(KEY + '-set')) || {}); } catch (e) { local = null; }
+try {
+  local = unpack(localStorage.getItem(KEY)); const l = JSON.parse(localStorage.getItem(KEY + '-live')); if (l && local && l.at === local.at) local.live = l.live; // seconds newer than the full save
+} catch (e) { local = null; }
+try { Object.assign(set, JSON.parse(localStorage.getItem(KEY + '-set')) || {}); } catch (e) { }
 const keepSet = () => { try { localStorage.setItem(KEY + '-set', JSON.stringify(set)); } catch (e) { } };
 function save() {
-  if (!G || G.me < 0) return; G.at = Date.now(); const s = pack(G); local = G;
+  if (!G || G.me < 0) return; tidy(); G.at = Date.now(); const s = pack(G); local = G;
   try { localStorage.setItem(KEY, s); } catch (e) { } dirty = true; clearTimeout(save.t); save.t = setTimeout(push, 1200);
+}
+/* A match in progress is saved too, so closing the game picks it up again instead of replaying it. */
+const LIVE = 1; let liveT = 0; // raise LIVE when the engine's match data changes shape
+function keepMatch(full) { // full: with the whole career, to the account as well; otherwise a quick note in this browser
+  if (!M || !F || busy) return; liveT = performance.now(); G.live = { v: LIVE, r: G.round, h: F.h, a: F.a, d: M.freeze() };
+  if (full) save(); else try { localStorage.setItem(KEY + '-live', JSON.stringify({ at: G.at, live: G.live })); } catch (e) { }
+}
+function savedMatch() {
+  const l = G.live, f = nextFix(); if (!l || !f || l.v !== LIVE || l.r !== G.round || l.h !== f.h || l.a !== f.a) return null;
+  try { return Match.thaw(l.d, G.P, G.clubs); } catch (e) { return null; }
 }
 async function push() {
   if (!cloud || writing || !dirty) return; writing = true; dirty = false;
@@ -144,7 +157,7 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
   },
   market() {
     const L = G.market.map(m => [m, G.P[m.id]]).filter(([m, p]) => p && (mk === 'all' || p.pos === mk)).sort((a, b) => ovr(b[1]) - ovr(a[1]));
-    return `<div class="pad stack"><h1>Transfers</h1><div class="row"><span class="grow">Balance <b>${cash(me().money)}</b></span><span class="dim">${squad(G.me).length} of 30 players</span></div><label class="find"><span>Find any player</span><input id="q" type="search" autocomplete="off" placeholder="Name or club" value="${esc(query)}"></label><div id="res">${found()}</div><h2>For sale</h2>${seg('mk', mk, [['all', 'All'], ['GK', 'GK'], ['DF', 'DF'], ['MF', 'MF'], ['FW', 'FW']])}</div>${L.map(([m, p]) => prow(p, 'buy:' + p.id, `<b>${m.c < 0 ? 'Free' : cash(m.price)}</b><br><span class="dim">${m.c < 0 ? 'No club' : club(m.c).sh}</span>`)).join('') || '<p class="pad dim">Nobody in this position is for sale. New players are listed after every match.</p>'}<p class="pad sm dim">The list changes after every match. To sell, open a player's profile from your squad.</p>${G.moves.length ? `<div class="sec"><h2>Moves between clubs</h2></div><ul class="list" style="padding:0 16px 24px">${G.moves.map(m => `<li class="row"><span class="grow"><b>${m.n}</b><br><span class="sm dim">${m.a} to ${m.b}</span></span><b>${cash(m.f)}</b></li>`).join('')}</ul>` : ''}`;
+    return `<div class="pad stack"><h1>Transfers</h1><div class="row"><span class="grow">Balance <b>${cash(me().money)}</b></span><span class="dim">${squad(G.me).length} of 30 players</span></div><label class="find"><span>Find any player</span><input id="q" type="search" autocomplete="off" placeholder="Name or club" value="${esc(query)}"></label><div id="res">${found()}</div><h2>For sale</h2>${seg('mk', mk, [['all', 'All'], ['GK', 'GK'], ['DF', 'DF'], ['MF', 'MF'], ['FW', 'FW']])}</div>${L.map(([m, p]) => prow(p, 'buy:' + p.id, `<b>${cash(m.price)}</b><br><span class="dim">${m.c < 0 ? 'No club' : club(m.c).sh}</span>`)).join('') || '<p class="pad dim">Nobody in this position is for sale. New players are listed after every match.</p>'}<p class="pad sm dim">The list changes after every match. To sell, open a player's profile from your squad.</p>${G.moves.length ? `<div class="sec"><h2>Moves between clubs</h2></div><ul class="list" style="padding:0 16px 24px">${G.moves.map(m => `<li class="row"><span class="grow"><b>${m.n}</b><br><span class="sm dim">${m.a} to ${m.b}</span></span><b>${cash(m.f)}</b></li>`).join('')}</ul>` : ''}`;
   },
   club() {
     const c = me(), f = G.fin[0], w = squad(G.me).reduce((t, p) => t + wage(p), 0);
@@ -166,7 +179,7 @@ function profile(id, foot = '') {
   const p = G.P[id]; if (!p) return; const mine = p.c === G.me, c = p.c >= 0 ? club(p.c) : { ...me(), name: 'No club', c1: '#7a8a80', pat: 'plain' };
   const A = p.pos === 'GK' ? [['Goalkeeping', 'ref'], ['Passing', 'pas'], ['Strength', 'phy'], ['Pace', 'pac']] : [['Pace', 'pac'], ['Shooting', 'sho'], ['Passing', 'pas'], ['Dribbling', 'dri'], ['Defending', 'def'], ['Strength', 'phy']];
   const stars = p.pot - ovr(p) > 9 ? 'Could be outstanding' : p.pot - ovr(p) > 4 ? 'Plenty of room to grow' : p.pot > ovr(p) ? 'Close to their peak' : 'At their peak';
-  if (mine) foot = (stamp() >= (p.tk || 0) ? `<h3 style="margin-bottom:8px">Have a word</h3><div class="g3" style="margin-bottom:16px">${['Praise', 'Challenge', 'Reassure'].map((t, i) => btn(`talkp:${id}:${i}`, t, 'alt')).join('')}</div>` : '<p class="dim" style="margin-bottom:14px">You have spoken recently. Give it a few matches.</p>') + `<div class="g2">${btn('list:' + id, G.listed.includes(id) ? 'Take off list' : 'List for sale')}${btn('release:' + id, 'Release', 'alt')}</div>`;
+  if (mine) foot = (stamp() >= (p.tk || 0) ? `<h3 style="margin-bottom:8px">Have a word</h3><div class="g3" style="margin-bottom:16px">${['Praise', 'Challenge', 'Reassure'].map((t, i) => btn(`talkp:${id}:${i}`, t, 'alt')).join('')}</div>` : '<p class="dim" style="margin-bottom:14px">You have spoken recently. Give it a few matches.</p>') + `<div class="g2">${btn('list:' + id, G.listed.includes(id) ? 'Take off list' : 'List for sale')}${btn('release:' + id, 'Release', 'alt')}</div>${p.sn === G.season ? `<p class="sm dim" style="margin-top:10px">Signed this season, so clubs will not pay more than the ${cash(p.pd)} you spent.</p>` : ''}`;
   open(`<div class="row" style="align-items:flex-start;margin-bottom:12px"><div style="width:64px;flex:none">${kit(c, p.no || '', p.pos === 'GK').replace('class="kit"', 'width="64"')}</div><div class="grow"><h2>${p.n}</h2><p class="dim">${p.st ? STYLES[p.st][1] : { GK: 'Goalkeeper', DF: 'Defender', MF: 'Midfielder', FW: 'Forward' }[p.pos]}, age ${p.age}, ${c.name}</p>${flag(p)}</div><button class="x" data-act="close" aria-label="Close">${X}</button></div>
 <div class="stats" style="margin:0 -16px 12px"><div><b>${ovr(p)}</b><span>Rating</span></div><div><b>${cash(value(p))}</b><span>Value</span></div><div><b>${cash(wage(p))}</b><span>Weekly wage</span></div></div>
 ${A.map(([t, k]) => `<div class="attr"><span>${t}</span>${bar(p[k])}<b>${p[k]}</b></div>`).join('')}<div class="attr"><span>Fitness</span>${bar(p.fit)}<b>${p.fit}</b></div><div class="attr"><span>Morale</span>${bar(p.mor)}<b>${p.mor}</b></div>
@@ -183,15 +196,15 @@ function whistle(n = 1) { if (!ac || !set.sound) return; for (let i = 0; i < n; 
 let cv, cx, bg, S = 1, ox = 0, oy = 0, W = 0, H = 0, seen = 0, paused = false, prev = 0, us = 0, colors, trail = [], shake = 0;
 const SKIN = ['#f0c9a4', '#d9a377', '#a8704a', '#7a4a2e', '#4e2f20'], HAIR = ['#1a120d', '#3a2414', '#6e4422', '#c99a4b', '#111', '#8c8c8c'];
 const dist3 = (a, b) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return Math.hypot((x >> 16) - (y >> 16), (x >> 8 & 255) - (y >> 8 & 255), (x & 255) - (y & 255)); };
-function startMatch() {
-  const fixd = repair(); F = nextFix(); M = makeMatch(F); us = F.h === G.me ? 0 : 1; seen = 0; paused = false; trail = [];
+function startMatch(back) { // back: a match to carry on with
+  const fixd = back ? [] : repair(); F = nextFix(); M = back || makeMatch(F); us = F.h === G.me ? 0 : 1; seen = M.events.length; paused = !!back && !M.over && !M.waiting; trail = [];
   const h = club(F.h), a = club(F.a), grass = '#2f8a4a', clash = c => dist3(c, h.c1) < 165 || dist3(c, grass) < 60;
   let ac1 = a.c1, ac2 = a.c2, ap = a.pat; if (clash(a.c1)) { [ac1, ac2] = [a.c2, a.c1]; ap = 'plain'; if (clash(ac1)) { ac1 = dist3('#ffffff', h.c1) > 150 ? '#ffffff' : '#1c1c1c'; ac2 = a.c1; } }
   colors = [[h.c1, h.c2, h.pat], [ac1, ac2, ap]]; if (dist3(h.c1, grass) < 75) colors[0] = [h.c2, h.c1, 'plain'];
   if (dist3(colors[0][0], colors[1][0]) < 110) colors[1] = ['#1c1c1c', '#fff', 'plain'];
   audio(); nav.hidden = true; view.dataset.tab = 'match';
-  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div></div><div id="say">${fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
-  cv = view.querySelector('canvas'); cx = cv.getContext('2d'); fit(); ro.disconnect(); ro.observe($('#cv')); ctl(); whistle(); swell(.12, 1.5); prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  view.innerHTML = `<div id="match"><div class="sb"><div class="t">${crest(h)}<span class="ell">${h.sh}</span></div><div class="s"><span id="sc">0–0</span><small id="ck">1'</small></div><div class="t">${crest(a)}<span class="ell">${a.sh}</span></div></div><div id="cv"><canvas role="img" aria-label="Live match, seen from above"></canvas><div id="big"><b>Goal</b><span></span></div></div><div id="say">${back ? 'Welcome back. Press play when you are ready.' : fixd.length ? `${last(fixd[0][1])} comes in for ${last(fixd[0][0])}, who is unavailable.` : 'The teams are out. Your side attacks up the screen.'}</div><div class="ctl"><button data-act="pause" id="pz" aria-label="Pause"></button><button data-act="speed" id="spd" aria-label="Match speed"></button><button data-act="mtac">Tactics</button><button data-act="msub" id="sbs">Subs</button><button data-act="skip" aria-label="Skip to full time"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h3v14h-3z"/></svg></button></div></div>`;
+  cv = view.querySelector('canvas'); cx = cv.getContext('2d'); fit(); ro.disconnect(); ro.observe($('#cv')); ctl(); whistle(); swell(.12, 1.5); prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); keepMatch(true);
 }
 const ro = new ResizeObserver(() => M && cv && fit());
 function ctl() { $('#pz').innerHTML = `<svg viewBox="0 0 24 24"><path d="${paused ? 'M6 4l15 8-15 8z' : 'M5 4h5v16H5zM14 4h5v16h-5z'}"/></svg>`; $('#pz').setAttribute('aria-label', paused ? 'Play' : 'Pause'); $('#spd').textContent = set.speed + '×'; $('#sbs').textContent = `Subs (${M.subs[us]})`; }
@@ -233,7 +246,8 @@ function draw() {
 function loop(t) {
   if (!M) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t;
   if (!paused && sheet.hidden) { let r = dt * set.speed; while (r > 1e-4 && !M.over && !M.waiting) { const d = Math.min(r, 1 / 30); M.step(d); r -= d; } }
-  draw(); tell(); if (!M) return;
+  const n = seen; draw(); tell(); if (!M) return;
+  if (M.over || M.events.slice(n).some(e => /goal|red|pen|ht|sub|injury/.test(e.type))) keepMatch(true); else if (!paused && t - liveT > 3000) keepMatch();
   $('#sc').textContent = M.score.join('–'); $('#ck').textContent = M.minute() + "'";
   if (M.waiting && sheet.hidden) half(); else if (M.over) { cancelAnimationFrame(raf); whistle(3); done(); }
 }
@@ -265,7 +279,7 @@ function msub() { // starters and bench on one screen: tap one of each, in eithe
   open(head(`Substitutions, ${M.subs[us]} left`) + `<p id="subs" class="hint">${hint}</p><div class="subs"><div><h3>On the pitch</h3>${mine.map(a => cell(a.p, a.role, 'pickoff', a.p.id === sOff, `<i class="${a.en < 55 ? 'bad' : ''}">${Math.round(a.en)}% energy</i>`, on && gkOn && (on.pos === 'GK') !== (a.role === 'GK'))).join('')}</div><div><h3>Bench</h3>${B.map(p => cell(p, p.pos, 'pickon', p.id === sOn, off ? `rated ${Math.round(rate(p, off.role))} here` : `rated ${ovr(p)}`, off && gkOn && (p.pos === 'GK') !== (off.role === 'GK'))).join('') || '<p class="dim">Nobody left.</p>'}</div></div><div style="margin-top:14px">${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`);
   sheet.scrollTop = y;
 }
-function trySub() { if (sOff && sOn) { const a = G.P[sOff], b = G.P[sOn]; if (M.sub(us, sOff, sOn)) toast(`${last(b)} on, ${last(a)} off`); sOff = sOn = null; ctl(); sheet.scrollTop = 0; } msub(); }
+function trySub() { if (sOff && sOn) { const a = G.P[sOff], b = G.P[sOn]; if (M.sub(us, sOff, sOn)) toast(`${last(b)} on, ${last(a)} off`); keepMatch(true); sOff = sOn = null; ctl(); sheet.scrollTop = 0; } msub(); }
 function mtac() { const t = M.teams[us]; open(head('Tactics') + `<div class="stack"><div class="scroll">${Object.keys(FORMS).map(f => `<button data-act="mform:${f}" aria-pressed="${f === t.form}">${f}</button>`).join('')}</div>${tactics(t.tac, 'mt')}${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`); }
 function done() {
   const all = M.all().sort((a, b) => b.rt - a.rt), mine = all.filter(a => a.s === us), d = M.score[us] - M.score[1 - us]; swell(d > 0 ? .4 : .1, 2);
@@ -275,7 +289,7 @@ function done() {
 /* ---------- actions ---------- */
 const A = {
   close, tab(t) { tab = t; sel = null; render(); if (view.dataset.tab === t) view.scrollTop = 0; },
-  resume() { G = local; M = null; syncOrder(); if (G.over) return A.sacked(); render(); },
+  resume() { G = local; M = null; syncOrder(); if (G.over) return A.sacked(); const m = savedMatch(); if (m) return startMatch(m); G.live = null; render(); },
   fresh() { if (local) { return open(head('Start again?') + `<p style="margin-bottom:16px">Taking a new job replaces your career with ${local.clubs[local.me].name}.</p>${btn('fresh2', 'Choose a new club')}`); } A.fresh2(); },
   fresh2() { sheetClose = null; close(); leagues(); }, quit0() { title(); },
   async league(k) {
@@ -296,25 +310,25 @@ const A = {
     if (!await squads) { toast('The squads did not load. Check your connection and try again.'); squads = getSquads(); return; }
     const a = G.abroad[i]; moveAbroad(a.lg, a.n); sel = null; div = null; query = ''; tab = 'home'; save(); close(); render(); view.scrollTop = 0; toast(`You are the new manager of ${me().name}`); },
   buy(id) { const p = G.P[id], m = p && approach(+id); if (!m) return; save();
-    profile(+id, m.c < 0 ? btn(`bid:${id}:1`, 'Sign on a free') : m.no ? '<p>They have stopped talking until after the next match.</p>' : `<div class="stack">${btn(`bid:${id}:1`, `Pay ${cash(m.price)}`)}<div class="g2">${btn(`bid:${id}:0.9`, `Offer ${cash(m.price * .9)}`, 'alt')}${btn(`bid:${id}:0.8`, `Offer ${cash(m.price * .8)}`, 'alt')}</div><p class="sm dim">${m.ap ? 'Not for sale, so the price is high. ' : ''}A low offer may end the talks. You have ${cash(me().money)}.</p></div>`); },
+    profile(+id, m.c < 0 ? btn(`bid:${id}:1`, `Pay a ${cash(m.price)} signing fee`) : m.no ? '<p>They have stopped talking until after the next match.</p>' : `<div class="stack">${btn(`bid:${id}:1`, `Pay ${cash(m.price)}`)}<div class="g2">${btn(`bid:${id}:0.9`, `Offer ${cash(m.price * .9)}`, 'alt')}${btn(`bid:${id}:0.8`, `Offer ${cash(m.price * .8)}`, 'alt')}</div><p class="sm dim">${m.ap ? 'Not for sale, so the price is high. ' : ''}A low offer may end the talks. You have ${cash(me().money)}.</p></div>`); },
   bid(id, f) { const n = G.P[id].n, r = bid(+id, +f); save(); if (r === 'ok') { close(); toast(`${n} has signed`); } else { toast(r); if (G.market.find(m => m.id === +id)?.no) close(); } render(); },
   sell(id) { const n = G.P[id].n, r = sell(+id); if (r === 'ok') { sel = null; save(); toast(`${n} sold`); } else toast(r); render(); }, reject(id) { G.offers = G.offers.filter(o => o.id !== +id); save(); render(); },
   list(id) { id = +id; const on = G.listed.includes(id); G.listed = on ? G.listed.filter(x => x !== id) : [...G.listed, id]; save(); close(); toast(on ? 'Taken off the list' : 'Listed. Offers arrive after matches.'); },
   release(id) { const p = G.P[id], cost = wage(p) * 6; open(head(`Release ${p.n}?`) + `<p style="margin-bottom:16px">They leave for nothing and you pay ${cash(cost)} to end the contract.</p><div class="g2">${btn('release2:' + id, 'Release')}${btn('close', 'Keep', 'alt')}</div>`); },
-  release2(id) { const p = G.P[id]; if (squad(G.me).length <= 16) return toast('You need at least 16 players.'); if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return toast('You cannot release your only goalkeeper.'); me().money -= wage(p) * 6; delete G.P[id]; G.offers = G.offers.filter(o => o.id !== +id); G.listed = G.listed.filter(x => x !== +id); sel = null; syncOrder(); save(); close(); render(); toast(`${p.n} released`); },
+  release2(id) { const p = G.P[id]; if (squad(G.me).length <= 16) return toast('You need at least 16 players.'); if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return toast('You cannot release your only goalkeeper.'); me().money -= wage(p) * 6; delete G.P[id]; tidy(); sel = null; syncOrder(); save(); close(); render(); toast(`${p.n} released`); },
   play() { sel = null; startMatch(); },
   pause() { paused = !paused; ctl(); }, speed() { set.speed = { 1: 2, 2: 4, 4: 1 }[set.speed] || 1; keepSet(); ctl(); },
   mtac, msub() { sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
-  mform(f) { M.setForm(us, f); mtac(); }, mt(k, v) { M.teams[us].tac[k] = +v; mtac(); },
+  mform(f) { M.setForm(us, f); keepMatch(); mtac(); }, mt(k, v) { M.teams[us].tac[k] = +v; keepMatch(); mtac(); },
   talk(k) { const d = M.score[us] - M.score[1 - us]; // right words depend on the score, with some luck
-    const e = { praise: d > 0 ? .03 : d === 0 ? .01 : -.03, calm: d > 0 ? .01 : .02, demand: d < 0 ? .04 : d === 0 ? .02 : -.02 }[k] + rnd(-.02, .02); M.boost[us] = 1 + e; close(); M.resume(); $('#say').textContent = e > .015 ? 'The players come out fired up.' : e < -.01 ? 'That did not go down well in the dressing room.' : 'The players take it on board.'; },
+    const e = { praise: d > 0 ? .03 : d === 0 ? .01 : -.03, calm: d > 0 ? .01 : .02, demand: d < 0 ? .04 : d === 0 ? .02 : -.02 }[k] + rnd(-.02, .02); M.boost[us] = 1 + e; close(); M.resume(); keepMatch(true); $('#say').textContent = e > .015 ? 'The players come out fired up.' : e < -.01 ? 'That did not go down well in the dressing room.' : 'The players take it on board.'; },
   skip() { open(head('Skip to full time?') + `<p style="margin-bottom:16px">Your assistant makes the changes for the rest of the match.</p>${btn('skip2', 'Skip to the result')}`); },
-  skip2() { sheetClose = null; close(); M.finish(); seen = M.events.length; },
+  skip2() { sheetClose = null; close(); M.finish(); seen = M.events.length; keepMatch(true); },
   async after() { if (busy || !M) return; busy = true; sheetClose = null;
     open(`<h2>Other results</h2><div class="bar" style="margin-top:14px"><i id="rp" style="width:0"></i></div>`, null); cancelAnimationFrame(raf);
     const m = M, r = G.round, todo = otherFixtures(F), sims = []; // a few at a time, so the phone stays responsive
     for (const x of todo) { if (sims.length % 2 === 0) { $('#rp').style.width = sims.length / todo.length * 100 + '%'; await new Promise(r => setTimeout(r)); } sims.push([x, makeMatch(x).finish()]); }
-    playRound(F, m, sims); M = null; F = null; ro.disconnect(); save(); swell(0, 0); tab = 'home'; busy = false;
+    playRound(F, m, sims); M = null; F = null; G.live = null; ro.disconnect(); save(); swell(0, 0); tab = 'home'; busy = false;
     open(head(`Round ${r + 1} results`) + `<div style="margin:0 -16px 16px">${G.fix.filter(f => f.r === r && f.d === me().div).map(fx).join('')}</div>${btn('close', 'Back to the club')}`, () => { if (G.over) A.sacked(); else render(); }); },
   season() { if (G.round < rounds()) return; const s = endSeason(); save(); sel = null; div = null;
     const won = s.pos === 1, up = s.up.includes(G.me), dn = s.down.includes(G.me);
@@ -325,7 +339,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 shade.addEventListener('click', () => { if (!busy && !(M && (M.over || M.waiting))) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden && !busy && !(M && (M.over || M.waiting))) close(); if (e.key === ' ' && M && sheet.hidden && e.target === document.body) { e.preventDefault(); A.pause(); } });
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; $('#res').innerHTML = found(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (M && !paused) { paused = true; ctl(); } if (ac) ac.suspend(); push(); } else if (ac && set.sound) ac.resume(); });
+addEventListener('pagehide', () => keepMatch(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (M && !busy) { if (!paused) { paused = true; ctl(); } keepMatch(true); } if (ac) ac.suspend(); push(); } else if (ac && set.sound) ac.resume(); });
 
 /* ---------- start ---------- */
 function boot(d) {
