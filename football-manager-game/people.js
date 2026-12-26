@@ -109,8 +109,22 @@ function abroadOffers() {
   for (const k in LEAGUES) if (k !== G.lg) LEAGUES[k].t.forEach((rows, d) => rows.split('\n').forEach((l, i) => { const f = l.split('|'), gap = repNeed(+f[7] + 1) - G.rep; if (gap < 4 && gap > -22) all.push({ lg: k, n: f[0], d: LEAGUES[k].d[d] }); }));
   return all.sort(() => Math.random() - .5).slice(0, 3);
 }
+/* your own club: G.own = { lg, of: the real club it replaces, keep: 1 if its players stayed, and the LOOK }. The club itself carries own: 1 */
+const LOOK = ['name', 'sh', 'c1', 'c2', 'pat', 'ground', 'bd'];
+const plainText = (s, n) => [...String(s).replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, '')].slice(0, n).join('').replace(/\s+/g, ' ').trim();
+const autoShort = (name, id = -1) => { const w = plainText(name, 22).toUpperCase().match(/[\p{L}\p{N}]+/gu) || [], a = w.join(''), used = new Set(G.clubs.filter(c => c.id !== id).map(c => c.sh)), T = [a.slice(0, 3)]; if (w.length > 2) T.unshift(w.map(x => [...x][0]).join('').slice(0, 3)); for (let i = 1; i < a.length; i++) for (let j = i + 1; j < a.length; j++) T.push(a[0] + a[i] + a[j]); return T.find(t => t.length === 3 && !used.has(t)) || T[0]; };
+function lookWrong(o, id = -1) { // why this name cannot be used, or ''
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase(), L = G.clubs.filter(c => c.id !== id), t = L.find(c => same(c.sh, o.sh));
+  return [...o.name].length < 3 ? 'Give your club a name of at least three letters.' : L.some(c => same(c.name, o.name)) ? `${L.find(c => same(c.name, o.name)).name} already play in this country. Pick another name.` : [...o.sh].length < 2 ? 'The short name needs two or three letters.' : t ? `${t.name} already use ${t.sh}. Pick another short name.` : '';
+}
+function setLook(id, o) { for (const k of LOOK) club(id)[k] = o[k]; if (G.own) Object.assign(G.own, Object.fromEntries(LOOK.map(k => [k, o[k]]))); }
+function takePlace(id, o, keep) { // before the first match of a career
+  const c = club(id), of = c.name; if (!keep) { for (const p of squad(id)) delete G.P[p.id]; fill(id, c.base - 1, true); c.base = Math.round(strength(id)); const last = new Set(); for (const p of squad(id)) { for (let i = 0; i < 30 && last.has(p.n.split(' ').pop()); i++) p.n = nameFor(id); last.add(p.n.split(' ').pop()); } G.market = G.market.filter(m => G.P[m.id]); }
+  c.own = 1; c.ch = newChair(); G.own = { lg: G.lg, of, keep: keep ? 1 : 0 }; setLook(id, o);
+}
+const nameAt = (lg, n) => G.own && G.own.lg === lg && G.own.of === n ? G.own.name : n; // offers from the country your own club plays in
 function moveAbroad(lg, name) { // a new country starts from its current real squads; your record comes with you
-  const { hist, rep, season, train } = G, plans = G.plans.map(p => p && { ...p, roles: {} }); newGame(lg); for (const p of Object.values(G.P)) p.ce += season - 1; Object.assign(G, { hist, rep, season, train, plans }); takeJob(G.clubs.find(c => c.name === name).id);
+  const { hist, rep, season, train, own } = G, plans = G.plans.map(p => p && { ...p, roles: {} }); newGame(lg); const to = G.clubs.find(c => c.name === name).id; if (own && own.lg === lg) takePlace(G.clubs.find(c => c.name === own.of).id, own, own.keep); else if (own) G.own = own; for (const p of Object.values(G.P)) p.ce += season - 1; Object.assign(G, { hist, rep, season, train, plans }); takeJob(to);
 }
 
 /* ---------- transfers between the other clubs ---------- */

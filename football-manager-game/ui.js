@@ -8,11 +8,11 @@ const set = { speed: 1, sound: true };
 /* ---------- drawing ---------- */
 const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
 const inkOn = h => lum(h) > 150 ? '#15201a' : '#ffffff';
-const SHAPE = 'M4 4H46V32C46 45 36 53 25 58C14 53 4 45 4 32Z'; let uid = 0;
+const SHAPE = 'M4 4H46V32C46 45 36 53 25 58C14 53 4 45 4 32Z'; BADGE = { shield: SHAPE, round: 'M25 5A25 25 0 1 1 24.9 5Z', hex: 'M25 3L47 15V45L25 57L3 45V15Z', square: 'M8 7H42Q47 7 47 12V48Q47 53 42 53H8Q3 53 3 48V12Q3 7 8 7Z' }; let uid = 0;
 const pattern = (p, c2) => ({ stripes: `<path d="M12 0h7v60h-7zM31 0h7v60h-7z" fill="${c2}"/>`, hoops: `<path d="M0 8h50v8H0zM0 24h50v8H0zM0 40h50v8H0z" fill="${c2}"/>`, halves: `<path d="M25 0h25v60H25z" fill="${c2}"/>`, sash: `<path d="M-4 0H12L54 48V60H48Z" fill="${c2}"/>`, plain: '' })[p];
 function crest(c) {
-  const id = 'k' + ++uid, plain = c.pat === 'plain';
-  return `<svg class="crest" viewBox="0 0 50 60" aria-hidden="true"><clipPath id="${id}"><path d="${SHAPE}"/></clipPath><g clip-path="url(#${id})"><rect width="50" height="60" fill="${c.c1}"/>${pattern(c.pat, c.c2)}<path d="M25 0H50V60H25Z" fill="#000" opacity=".1"/><rect y="19" width="50" height="19" fill="${plain ? c.c2 : '#f5f7ef'}"/><text x="25" y="34" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="17" fill="${plain ? inkOn(c.c2) : '#15201a'}">${c.sh}</text></g><path d="${SHAPE}" fill="none" stroke="#f5f7ef" stroke-width="2.5"/></svg>`;
+  const id = 'k' + ++uid, plain = c.pat === 'plain', d = BADGE[c.bd] || SHAPE;
+  return `<svg class="crest" viewBox="0 0 50 60" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><rect width="50" height="60" fill="${c.c1}"/>${pattern(c.pat, c.c2)}<path d="M25 0H50V60H25Z" fill="#000" opacity=".1"/><rect y="19" width="50" height="19" fill="${plain ? c.c2 : '#f5f7ef'}"/><text x="25" y="34" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="17" fill="${plain ? inkOn(c.c2) : '#15201a'}">${c.sh}</text></g><path d="${d}" fill="none" stroke="#f5f7ef" stroke-width="2.5"/></svg>`;
 }
 function kit(c, no, gk) {
   const id = 'k' + ++uid, d = 'M14 4L20 2Q25 7 30 2L36 4L47 13L41 22L37 19V46H13V19L9 22L3 13Z', c1 = gk ? '#ffd630' : c.c1;
@@ -115,13 +115,30 @@ const getSquads = () => fetch('players.json').then(r => r.ok ? r.json() : Promis
 let squads = getSquads();
 function leagues() {
   nav.hidden = true;
-  view.innerHTML = `<div class="pad"><h1>Choose a country</h1><p class="dim" style="margin-top:8px">Real clubs in their 2026–27 divisions. Personalities, ratings and everything that happens are fiction.</p></div>` + Object.entries(LEAGUES).map(([k, l]) => `<button class="pickc" style="min-height:76px" data-act="league:${k}">${flag3(l)}<span class="grow"><b style="display:block;font-size:19px">${l.n}</b><span class="sm dim">${l.d.join(' and ')}</span></span><span class="sm dim">${l.t.join('\n').split('\n').length} clubs</span></button>`).join('') + `<div class="pad stack">${btn('quit0', 'Back', 'alt')}${CREDIT}</div>`;
+  view.innerHTML = `<div class="pad"><h1>Choose a country</h1><p class="dim" style="margin-top:8px">Real clubs in their 2026–27 divisions. Personalities, ratings and everything that happens are fiction. You can also create your own club in any country.</p></div>` + Object.entries(LEAGUES).map(([k, l]) => `<button class="pickc" style="min-height:76px" data-act="league:${k}">${flag3(l)}<span class="grow"><b style="display:block;font-size:19px">${l.n}</b><span class="sm dim">${l.d.join(' and ')}</span></span><span class="sm dim">${l.t.join('\n').split('\n').length} clubs</span></button>`).join('') + `<div class="pad stack">${btn('quit0', 'Back', 'alt')}${CREDIT}</div>`;
   view.scrollTop = 0;
 }
 function chooser(list, act, heading, note) {
   nav.hidden = true;
   view.innerHTML = `<div class="pad"><h1>${heading}</h1><p class="dim" style="margin-top:8px">${note}</p></div>` + [0, 1].map(d => { const l = list.filter(c => c.div === d); return l.length ? `<div class="sec"><h2>${divs()[d]}</h2><span class="sm dim">Squad rating</span></div>` + l.sort((a, b) => strength(b.id) - strength(a.id)).map(c => `<button class="pickc" data-act="${act}:${c.id}">${crest(c)}<span class="grow"><b style="display:block">${c.name}</b><span class="sm dim">${c.ground}, ${c.cap.toLocaleString('en-GB')} · ${cash(c.money)}</span></span><span class="num" style="font-size:28px">${Math.round(strength(c.id))}</span></button>`).join('') : ''; }).join('') + '<div class="pad"></div>';
   view.scrollTop = 0;
+}
+/* ---------- your own club ---------- */
+const PAINT = [['White', '#ffffff'], ['Black', '#1c1c1c'], ['Red', '#d71920'], ['Maroon', '#6c1d45'], ['Orange', '#f47b20'], ['Yellow', '#fdd835'], ['Green', '#0b6b35'], ['Sky blue', '#6cabdd'], ['Blue', '#0057b8'], ['Navy', '#132257'], ['Purple', '#5b2d90'], ['Pink', '#f49ac1']];
+let nc = null, ncEdit = false; // the club being drawn, and whether it is already playing
+const ncLook = () => { const name = plainText(nc.name, 22), id = ncEdit ? G.me : -1; return { name, sh: plainText(nc.sh, 3).toUpperCase() || autoShort(name, id) || '', c1: PAINT[nc.a][1], c2: PAINT[nc.b][1], pat: nc.pat, bd: nc.bd, ground: plainText(nc.ground, 30) || `${name.split(' ')[0] || 'Home'} Park` }; };
+const ncView = () => { const o = ncLook(); return `${crest(o)}<div class="grow"><h2>${o.name || 'Your club'}</h2><p class="dim">${o.ground}</p></div>${kit(o, 10)}`; };
+function ownForm() {
+  const y = view.dataset.tab === 'own' ? view.scrollTop : 0, o = ncLook(), box = (k, t, n, ph) => `<label class="find"><span>${t}</span><input data-own="${k}" maxlength="${n}" autocomplete="off" autocapitalize="${k === 'sh' ? 'characters' : 'words'}" spellcheck="false" value="${esc(nc[k])}" placeholder="${esc(ph)}"></label>`;
+  const paint = (k, t) => `<div><h3 style="margin-bottom:8px">${t}</h3><div class="paint">${PAINT.map(([n, c], i) => `<button data-act="paint:${k}:${i}" aria-label="${n}" aria-pressed="${nc[k] === i}" style="background:${c}"></button>`).join('')}</div></div>`;
+  nav.hidden = true; view.dataset.tab = 'own';
+  view.innerHTML = `<div class="pad"><h1>${ncEdit ? 'Change your club' : 'Create your club'}</h1></div><div id="ncv">${ncView()}</div><div class="pad stack" style="gap:18px">${box('name', 'Club name', 22, 'Up to 22 letters')}${box('sh', 'Short name for the badge', 3, o.sh || 'Three letters')}${box('ground', 'Ground', 30, o.ground)}${paint('a', 'Main colour')}${paint('b', 'Second colour')}<div><h3 style="margin-bottom:8px">Shirt</h3>${seg('ncpat', nc.pat, [['plain', 'Plain'], ['stripes', 'Stripes'], ['hoops', 'Hoops'], ['halves', 'Halves'], ['sash', 'Sash']])}</div><div><h3 style="margin-bottom:8px">Badge</h3>${seg('ncbd', nc.bd, [['shield', 'Shield'], ['round', 'Round'], ['hex', 'Six sides'], ['square', 'Square']])}</div><div class="stack">${ncEdit ? btn('ncsave', 'Save changes') + btn('ncback', 'Cancel', 'alt') : btn('ncnext', 'Choose a league place') + btn('nclist', 'Back to real clubs', 'alt')}</div></div>`;
+  view.scrollTop = y;
+}
+const ncFresh = () => { ncShow(); $('[data-own=sh]').placeholder = ncLook().sh || 'Three letters'; $('[data-own=ground]').placeholder = ncLook().ground; }, ncShow = () => { $('#ncv').innerHTML = ncView(); };
+function pickClub() {
+  chooser(G.clubs, 'job', 'Choose your club', `Start in ${theDiv(divs()[0])}, or take on the longer climb from ${theDiv(divs()[1])}.`);
+  view.firstElementChild.insertAdjacentHTML('beforeend', `<div style="margin-top:14px">${btn('own', 'Create your own club')}</div>`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`);
 }
 function render() {
   if (!G || G.me < 0) return title(); if (M) return;
@@ -143,7 +160,7 @@ function career(note) {
   const list = (h, L) => `<h3 style="margin:18px 0 2px">${h}</h3>${L}`;
   open(head('Your career') + `${note ? `<p class="hint" style="margin-bottom:12px">${note}</p>` : ''}<div class="row" style="margin-bottom:6px"><span class="grow">Reputation</span><b>${Math.round(G.rep)} of 100</b></div>${bar(G.rep)}<p class="sm dim" style="margin-top:8px">Win matches and beat your targets to interest bigger clubs.</p>`
     + list('Open jobs', G.jobs.map(j => { const c = club(j.c), n = repNeed(strength(j.c)); return `<div class="up"><div class="row">${crest(c)}<div><b>${c.name}</b><p class="sm dim">${divs()[c.div]}, ${ord(place(j.c))}. ${j.ask ? 'They want you.' : `Looking for reputation ${n}.`}</p></div></div>${btn('job2:' + j.c, j.ask ? 'Accept' : 'Apply', 'mini')}</div>`; }).join('') || '<p class="dim" style="padding:8px 0">No vacancies right now. Clubs that struggle sack their managers during the season.</p>')
-    + (G.abroad.length && G.round < 3 ? list('Offers from abroad', G.abroad.map((a, i) => `<div class="up"><div class="row">${flag3(LEAGUES[a.lg])}<div><b>${a.n}</b><p class="sm dim">${a.d}, ${LEAGUES[a.lg].n}</p></div></div>${btn('abroad:' + i, 'Accept', 'mini')}</div>`).join('') + '<p class="sm dim">Open until round 3. The new country starts with today\'s real squads.</p>') : ''));
+    + (G.abroad.length && G.round < 3 ? list('Offers from abroad', G.abroad.map((a, i) => `<div class="up"><div class="row">${flag3(LEAGUES[a.lg])}<div><b>${nameAt(a.lg, a.n)}</b><p class="sm dim">${a.d}, ${LEAGUES[a.lg].n}</p></div></div>${btn('abroad:' + i, 'Accept', 'mini')}</div>`).join('') + '<p class="sm dim">Open until round 3. The new country starts with today\'s real squads.</p>') : ''));
 }
 function clubSheet(id) {
   const c = club(id); open(`<div class="row" style="margin-bottom:12px">${crest(c).replace('class="crest"', 'class="crest" style="width:52px;height:62px;flex:none"')}<div class="grow"><h2>${c.name}</h2><p class="dim">${c.ground}, ${c.land || `${ord(place(id))} in ${theDiv(divs()[c.div])}`}</p></div><button class="x" data-act="close" aria-label="Close">${X}</button></div>${squad(id).sort((a, b) => ['GK', 'DF', 'MF', 'FW'].indexOf(a.pos) - ['GK', 'DF', 'MF', 'FW'].indexOf(b.pos) || ratingShown(b) - ratingShown(a)).map(p => prow(p, id >= 1000 ? 'far' : (id === G.me ? 'info:' : 'buy:') + p.id, `<b>${cash(id === G.me || id >= 1000 ? value(p) : deal(p.id).price)}</b>`)).join('')}`);
@@ -225,6 +242,7 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
 <div class="pad"><h2 style="margin-bottom:10px">Money</h2>${f ? `<ul class="list">${[['Gate receipts', f.gate, f.att ? f.att.toLocaleString('en-GB') + ' fans' : 'Away'], ['Sponsors', f.sponsor, ''], ['Wages', -f.wages, ''], ['Facilities and staff', -f.up, '']].map(([t, v, n]) => `<li class="row"><span class="grow">${t} <span class="sm dim">${n}</span></span><b class="${v < 0 ? 'bad' : v ? 'good' : ''}">${cash(v)}</b></li>`).join('')}<li class="row"><b class="grow">Last week</b><b>${cash(f.gate + f.sponsor - f.wages - f.up)}</b></li></ul>` : `<p class="dim">Weekly wages are ${cash(w)}. Income arrives after your first match.</p>`}</div>
 ${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><ul class="list">${G.hist.map(h => `<li>Season ${h.season}: ${ord(h.pos)} with ${h.cn}, ${h.dn}${(L => L.length ? `. <span class="gold">Won the ${L.map(x => x[0]).join(' and the ')}</span>` : '')((h.cups || []).filter(x => x[2]))}</li>`).join('')}</ul></div>` : ''}
 <div class="pad stack"><h2>Your career</h2><p class="dim">Reputation ${Math.round(G.rep)} of 100. ${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) || 'No'} job${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) === 1 ? '' : 's'} open to you now.</p>${btn('career', 'Look for a new club')}</div>
+${c.own ? `<div class="pad stack"><h2>Your own club</h2>${btn('ownedit', 'Change name, colours or badge', 'alt')}</div>` : ''}
 <div class="pad stack">${btn('sound', set.sound ? 'Turn sound off' : 'Turn sound on', 'alt')}${btn('move', 'Move this career to another device', 'alt')}${btn('quit', 'Back to title', 'alt')}${G.lg ? CREDIT : ''}</div>`;
   }
 };
@@ -536,7 +554,14 @@ const A = {
   fresh2() { sheetClose = null; close(); leagues(); }, quit0() { title(); },
   async league(k) {
     if (!await squads) { toast('The squads did not load. Check your connection and try again.'); squads = getSquads(); return; }
-    newGame(k); chooser(G.clubs, 'job', 'Choose your club', `Start in ${theDiv(divs()[0])}, or take on the longer climb from ${theDiv(divs()[1])}.`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`); },
+    newGame(k); pickClub(); },
+  own() { ncEdit = false; nc = nc || { name: '', sh: '', ground: '', a: 8, b: 0, pat: 'plain', bd: 'shield' }; view.dataset.tab = ''; ownForm(); }, nclist() { view.dataset.tab = ''; pickClub(); },
+  paint(k, i) { const o = k === 'a' ? 'b' : 'a'; i = +i; if (nc[o] === i) nc[o] = nc[k]; nc[k] = i; ownForm(); }, ncpat(v) { nc.pat = v; ownForm(); }, ncbd(v) { nc.bd = v; ownForm(); },
+  ncnext() { const no = lookWrong(ncLook()); if (no) return toast(no); view.dataset.tab = ''; chooser(G.clubs, 'place', `A place for ${ncLook().name}`, 'Choose a real club to replace. You take over its division, money and ground size. The higher the squad rating, the easier the start.'); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('own', 'Back to your club', 'alt')}</div>`); },
+  place(i) { const c = club(+i); open(head(`Replace ${c.name}?`) + `<p style="margin-bottom:16px">${ncLook().name} will start in ${theDiv(divs()[c.div])} with ${cash(c.money)} and ${c.cap.toLocaleString('en-GB')} seats. ${c.name} will not be in this career.</p><div class="stack">${btn(`place2:${i}:0`, 'Start with invented players')}${btn(`place2:${i}:1`, `Keep the ${c.name} players`, 'alt')}</div><p class="sm dim" style="margin-top:10px">Invented players are about as good as the squad they replace.</p>`); },
+  place2(i, keep) { sheetClose = null; close(); takePlace(+i, ncLook(), +keep); nc = null; A.job(i); },
+  ownedit() { const c = me(), at = h => Math.max(0, PAINT.findIndex(p => p[1] === h)); ncEdit = true; nc = { name: c.name, sh: c.sh, ground: c.ground, a: at(c.c1), b: at(c.c2), pat: c.pat, bd: c.bd }; view.dataset.tab = ''; ownForm(); },
+  ncback() { nc = null; ncEdit = false; render(); }, ncsave() { const o = ncLook(), no = lookWrong(o, G.me); if (no) return toast(no); setLook(G.me, o); A.ncback(); save(); toast('Your club has been changed'); },
   job(i) { takeJob(+i); tab = 'home'; div = null; sel = null; save(); render(); },
   quit() { save(); title(); },
   async move() {
@@ -638,7 +663,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 shade.addEventListener('click', () => { if (!busy && !(M && (M.over || M.waiting))) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden && !busy && !(M && (M.over || M.waiting))) close(); if (e.key === ' ' && M && sheet.hidden && e.target === document.body) { e.preventDefault(); A.pause(); } });
 document.addEventListener('change', e => { const k = e.target.dataset.kick; if (!k) return; (M ? M.teams[us].sets : me().sets)[k] = +e.target.value; if (M) keepMatch(true); else save(); });
-document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; $('#res').innerHTML = found(); } });
+document.addEventListener('input', e => { const w = e.target.dataset.own; if (w && nc) { nc[w] = e.target.value; return ncFresh(); } if (e.target.id === 'q') { query = e.target.value; $('#res').innerHTML = found(); } });
 addEventListener('pagehide', () => keepMatch(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (M && !busy) { if (!paused) { paused = true; ctl(); } keepMatch(true); } if (ac) ac.suspend(); push(); } else if (ac && set.sound) ac.resume(); });
 
