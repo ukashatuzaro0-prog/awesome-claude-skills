@@ -309,12 +309,15 @@ const SAY = {
   pen: e => `Penalty to ${M.teams[e.s].club.name}.`, penmiss: e => `${last(e.p)} misses the penalty.`, injury: e => `${last(e.p)} is hurt.`, sub: e => `${last(e.p)} replaces ${last(e.off)}.`
 };
 function tell() {
+  let red = null;
   while (seen < M.events.length) {
     const e = M.events[seen++]; if (!SAY[e.type]) { if (e.type === 'ht') whistle(2); continue; }
     const t = SAY[e.type](e); $('#say').textContent = `${e.min}' ${t}`;
     if (e.type === 'goal') { const b = $('#big'); b.classList.remove('on'); void b.offsetWidth; b.querySelector('b').style.color = e.s === us ? '' : '#f5f7ef'; b.querySelector('span').textContent = `${e.p.n}, ${e.min}'`; b.classList.add('on'); swell(e.s === 0 ? .55 : .2, 2); shake = 1.2; }
     else if (/pen|red|yellow/.test(e.type)) { whistle(); swell(.2, 1); } else if (e.type === 'save' || e.type === 'wide') swell(e.big ? .32 : .16, .6); if (e.type === 'sub') ctl();
+    if (e.type === 'red' && e.s === us && !M.over) red = e;
   }
+  if (red && !M.waiting && sheet.hidden) sentOff(red);
 }
 const vsRow = (t, a, b, f = x => x) => `<div class="vs"><b>${f(a)}</b><span>${t}</span><b>${f(b)}</b><div class="bar"><i style="flex:${a * 100 + 1}"></i><i style="flex:${b * 100 + 1}"></i></div></div>`;
 const mstats = () => { const [a, b] = M.stats, t = a.poss + b.poss || 1, pa = Math.round(a.poss / t * 100); return vsRow('Possession', pa, 100 - pa, x => x + '%') + vsRow('Shots', a.shots, b.shots) + vsRow('On target', a.on, b.on) + vsRow('Expected goals', a.xg, b.xg, x => x.toFixed(1)) + vsRow('Passes made', a.passOk, b.passOk) + vsRow('Corners', a.corners, b.corners); };
@@ -330,12 +333,30 @@ function msub() { // starters and bench on one screen: tap one of each, in eithe
   const cardOf = red => `<i class="cd ${red ? 'red' : ''}" role="img" aria-label="${red ? 'Sent off' : 'Booked'}"></i>`;
   const mark = a => { const v = clamp(a.rt, 3.5, 10).toFixed(1); return `<em class="mk ${v >= 7 ? 'good' : v < 6 ? 'bad' : ''}" aria-label="Match rating ${v}">${v}</em>`; };
   const sent = M.gone.filter(a => a.s === us && a.red);
-  const gkOn = B.some(p => p.pos === 'GK'); // a keeper only swaps with a keeper while there is one to use
+  const gkOn = B.some(p => p.pos === 'GK') && mine.some(a => a.role === 'GK' && a.p.pos === 'GK'); // a keeper only swaps with a keeper while there is one to use
   open(head(`Substitutions, ${M.subs[us]} left`) + `<p id="subs" class="hint">${hint}</p><p class="sm dim" style="margin-top:8px">The big number is a player's rating in this match, out of 10. ${cardOf()} means booked.</p><div class="subs"><div><h3>On the pitch</h3>${mine.map(a => cell(a.p, a.role, 'pickoff', a.p.id === sOff, `<i class="${a.en < 55 ? 'bad' : ''}">${Math.round(a.en)}% energy</i>`, on && gkOn && (on.pos === 'GK') !== (a.role === 'GK'), (a.yel ? cardOf() : '') + mark(a))).join('')}${sent.map(a => `<div class="sc out"><span class="scn"><b class="ell">${last(a.p)}</b>${cardOf(1)}${mark(a)}</span><span class="sm">${a.role} sent off</span></div>`).join('')}</div><div><h3>Bench</h3>${B.map(p => cell(p, p.pos, 'pickon', p.id === sOn, off ? `rated ${Math.round(rate(p, off.role))} here` : `rated ${ovr(p)}`, off && gkOn && (p.pos === 'GK') !== (off.role === 'GK'))).join('') || '<p class="dim">Nobody left.</p>'}</div></div><div style="margin-top:14px">${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`);
   sheet.scrollTop = y;
 }
 function trySub() { if (sOff && sOn) { const a = G.P[sOff], b = G.P[sOn]; if (M.sub(us, sOff, sOn)) toast(`${last(b)} on, ${last(a)} off`); keepMatch(true); sOff = sOn = null; ctl(); sheet.scrollTop = 0; } msub(); }
-function mtac() { const t = M.teams[us]; open(head('Tactics') + `<div class="stack"><div class="scroll">${Object.keys(FORMS).map(f => `<button data-act="mform:${f}" aria-pressed="${f === t.form}">${f}</button>`).join('')}</div>${tactics(t.tac, 'mt')}${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`); }
+let mSel = null; // the player picked up on the position board
+function board() {
+  const T = M.side(us), F = FORMS[M.teams[us].form], at = (x, d) => `left:${11 + x * 78}%;top:${89 - d * 98}%`, n = r => T.filter(a => a.role === r).length, me1 = T.find(a => a.p.id === mSel);
+  const gaps = F.map((f, i) => i).filter(i => !T.some(a => Math.abs(a.fx - F[i][1]) < .15 && Math.abs(a.d - F[i][2]) < .1));
+  return `<div class="row"><h3 class="grow">Positions</h3><span class="dim">Now ${n('DF')}-${n('MF')}-${n('FW')}${T.length < 11 ? `, ${T.length} players` : ''}</span></div>
+<p class="hint">${me1 ? me1.role === 'GK' ? `Tap who should take over from <b>${last(me1.p)}</b>.` : `Tap where <b>${last(me1.p)}</b> should go.` : 'Tap a player, then a space or a team-mate.'}</p>
+<div class="pitch" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3 3H97V97H3zM3 40H97M24 97V78H76V97M38 97V89H62V97M24 3V14H76V3"/></svg>${gaps.map(i => `<button class="gap" style="${at(F[i][1], F[i][2])}" data-act="mslot:${i}" aria-label="Empty ${F[i][0]} position"></button>`).join('')}${T.sort((a, b) => a.i - b.i).map(a => `<button class="slot ${a.p.id === mSel ? 'sel' : ''}" aria-pressed="${a.p.id === mSel}" style="${at(a.fx, a.d)}" data-act="mpos:${a.p.id}" aria-label="${a.p.n}, ${a.role}">${kit(me(), a.p.no, a.role === 'GK')}<em class="${a.p.pos !== a.role ? 'off' : ''}">${Math.round(rate(a.p, a.role))}</em><b class="ell">${last(a.p)}</b></button>`).join('')}</div><p class="sm dim">Red ratings are out of position. A gap in defence gives the other side better chances.</p>`;
+}
+function mtac(note) {
+  const t = M.teams[us], y = sheet.querySelector('#board') ? sheet.scrollTop : 0, x = y || sheet.querySelector('#board') ? sheet.querySelector('.scroll').scrollLeft : 0, can = M.subs[us] > 0 && M.bench(us).length;
+  if (note !== undefined) mtac.note = note;
+  open(head(mtac.note ? 'Red card' : 'Tactics') + `<div class="stack">${mtac.note ? `<p>${mtac.note}</p>` : ''}${board()}<h3>Formation</h3><div class="scroll">${Object.keys(FORMS).map(f => `<button data-act="mform:${f}" aria-pressed="${f === t.form}">${f}</button>`).join('')}</div>${tactics(t.tac, 'mt')}${can ? btn('msub', `Make a sub (${M.subs[us]})`, 'alt') : ''}${btn('close', M.waiting ? 'Back to half-time' : 'Back to the match')}</div>`);
+  sheet.scrollTop = y; sheet.querySelector('.scroll').scrollLeft = x;
+}
+function moved(ok) { if (ok) { mSel = null; keepMatch(true); } mtac(); }
+function sentOff(e) { // our red card: stop and let the manager reshape
+  const g = M.side(us).find(a => a.role === 'GK'), gk = g && g.p.pos !== 'GK', sub = gk && M.subs[us] > 0 && M.bench(us).find(p => p.pos === 'GK'); mSel = null;
+  mtac(`${e.p.n} is off and you have ${M.side(us).length} players.${gk ? ` ${last(g.p)} has gone in goal.${sub ? ` Make a sub to bring on ${last(sub)}, your spare keeper.` : ''}` : ' Move someone into the gap, or tap a formation to spread everyone out again.'}`);
+}
 function done() {
   const all = M.all().sort((a, b) => b.rt - a.rt), mine = all.filter(a => a.s === us), d = M.score[us] - M.score[1 - us]; swell(d > 0 ? .4 : .1, 2);
   open(`<h2 style="text-align:center">${d > 0 ? 'You win' : d < 0 ? 'You lose' : 'It ends level'}</h2>${scoreHead()}${goals()}<p style="margin-bottom:10px">Player of the match: <b>${all[0].p.n}</b>, ${Math.min(10, all[0].rt).toFixed(1)}</p>${mstats()}<h3 style="margin:16px 0 6px">Your marks</h3><div class="g2" style="gap:2px 18px">${mine.map(a => `<div class="row"><span class="grow ell">${last(a.p)}</span><b>${clamp(a.rt, 3.5, 10).toFixed(1)}</b></div>`).join('')}</div><div style="margin-top:18px">${btn('after', 'Continue')}</div>`, () => A.after());
@@ -387,8 +408,14 @@ const A = {
   release2(id) { const p = G.P[id]; if (squad(G.me).length <= 16) return toast('You need at least 16 players.'); if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return toast('You cannot release your only goalkeeper.'); me().money -= wage(p) * 6; delete G.P[id]; tidy(); sel = null; syncOrder(); save(); close(); render(); toast(`${p.n} released`); },
   play() { sel = null; startMatch(); },
   pause() { paused = !paused; ctl(); }, speed() { set.speed = { 1: 2, 2: 4, 4: 1 }[set.speed] || 1; keepSet(); ctl(); },
-  mtac, msub() { sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
-  mform(f) { M.setForm(us, f); keepMatch(); mtac(); }, mt(k, v) { M.teams[us].tac[k] = +v; keepMatch(); mtac(); },
+  mtac() { mSel = null; mtac(''); }, mpos(id) {
+    id = +id; const a = M.on(us, id); if (!a) return; if (a.role === 'GK' && a.p.pos === 'GK') return toast(`${last(a.p)} stays in goal`); // so a slip cannot put a striker between the posts
+    if (!mSel || mSel === id) { mSel = mSel === id ? null : id; return mtac(); }
+    const b = M.on(us, mSel), goal = a.role === 'GK' ? b : b && b.role === 'GK' ? a : null; moved(M.swap(us, mSel, id)); if (goal) toast(`${last(goal.p)} is now in goal`);
+  },
+  mslot(i) { if (!mSel) return toast('Tap a player first, then the space.'); i = +i; const g = M.on(us, mSel); if (g && g.role === 'GK') return toast('Someone has to stay in goal. Tap a team-mate to swap.'); moved(M.takeSlot(us, mSel, i)); },
+  msub() { sOff = sOn = null; msub(); }, pickoff(id) { sOff = sOff === +id ? null : +id; trySub(); }, pickon(id) { sOn = sOn === +id ? null : +id; trySub(); },
+  mform(f) { mSel = null; M.setForm(us, f); keepMatch(); mtac(); }, mt(k, v) { M.teams[us].tac[k] = +v; keepMatch(); mtac(); },
   talk(k) { const d = M.score[us] - M.score[1 - us]; // right words depend on the score, with some luck
     const e = { praise: d > 0 ? .03 : d === 0 ? .01 : -.03, calm: d > 0 ? .01 : .02, demand: d < 0 ? .04 : d === 0 ? .02 : -.02 }[k] + rnd(-.02, .02); M.boost[us] = 1 + e; close(); M.resume(); keepMatch(true); $('#say').textContent = e > .015 ? 'The players come out fired up.' : e < -.01 ? 'That did not go down well in the dressing room.' : 'The players take it on board.'; },
   skip() { open(head('Skip to full time?') + `<p style="margin-bottom:16px">Your assistant makes the changes for the rest of the match.</p>${btn('skip2', 'Skip to the result')}`); },
@@ -404,6 +431,11 @@ const A = {
     open(head(won ? 'Champions' : up ? 'Promoted' : dn ? 'Relegated' : `You finished ${ord(s.pos)}`, false) + `<div class="row" style="margin-bottom:14px">${crest(me()).replace('class="crest"', 'class="crest" style="width:72px;height:84px;flex:none"')}<p>${won ? `${me().name} win the ${divs()[s.div]}. ` : ''}${up ? `You will play in ${theDiv(divs()[0])} next season. ` : dn ? `You will play in ${theDiv(divs()[1])} next season. ` : ''}Prize money of ${cash(s.prize)} is in the bank.</p></div><ul class="list">${[...s.champs.map((c, i) => [`${divs()[i]} winners`, club(c).name]), ['Going up', s.up.map(c => club(c).name).join(', ')], ['Going down', s.down.map(c => club(c).name).join(', ')], ['Top scorer', `${s.top[0]}, ${s.top[1]}`], ...s.obj.map(([t, y, rw]) => [t, y ? `Done, ${cash(rw)}` : 'Missed']), ...(s.out.length ? [['Retired', s.out.join(', ')]] : [])].map(([a, b]) => `<li class="row"><span class="dim grow">${a}</span><span class="r">${b}</span></li>`).join('')}</ul><h3 style="margin:14px 0 4px">From the academy</h3>${s.youth.map(i => { const p = G.P[i]; return `<div class="row" style="padding:6px 0"><span class="pos" style="width:38px">${p.pos}</span><span class="grow">${p.n}, ${p.age}</span><span class="num" style="font-size:22px">${ovr(p)}</span></div>`; }).join('')}<div style="margin-top:16px">${btn('close', `Start season ${G.season}`)}</div>`, () => { if (G.over) A.sacked(); else render(); }); },
   sacked() { const L = G.clubs.filter(c => c.id !== G.me).sort((a, b) => Math.abs(repNeed(strength(a.id)) - G.rep + 10) - Math.abs(repNeed(strength(b.id)) - G.rep + 10)).slice(0, 6); chooser(L, 'job', 'You have been sacked', `${me().name} have let you go. These clubs would take you on.`); }
 };
+document.addEventListener('click', e => { // a tap on open grass moves the picked player there
+  const z = e.target.closest('#board'); if (!z || e.target.closest('[data-act]')) return; if (!mSel) return toast('Tap a player first, then the space.');
+  const r = z.getBoundingClientRect(), g = M.on(us, mSel); if (g && g.role === 'GK') return toast('Someone has to stay in goal. Tap a team-mate to swap.');
+  moved(M.moveTo(us, mSel, ((e.clientX - r.left) / r.width * 100 - 11) / 78, (89 - (e.clientY - r.top) / r.height * 100) / 98));
+});
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const [f, ...a] = b.dataset.act.split(':'); A[f](...a); });
 shade.addEventListener('click', () => { if (!busy && !(M && (M.over || M.waiting))) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden && !busy && !(M && (M.over || M.waiting))) close(); if (e.key === ' ' && M && sheet.hidden && e.target === document.body) { e.preventDefault(); A.pause(); } });

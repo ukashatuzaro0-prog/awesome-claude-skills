@@ -265,11 +265,16 @@ class Match {
     if (f.cross && a === f.to) { const o = this.near(a.x, a.y, q => q.s !== a.s && q.role !== 'GK'); this.shoot(a, o ? hyp(o.x, o.y, a.x, a.y) : 9, 'head'); }
   }
 
+  open(s) { // how much easier side s is to score against: a hole in the back line, and fewer players than the other side
+    const X = [0, ...this.side(s).filter(a => a.role === 'DF').map(a => a.fx).sort((a, b) => a - b), 1], hole = Math.max(...X.slice(1).map((x, i) => x - X[i]));
+    return (1 + clamp((hole - .28) * 2.4, 0, 1)) * (1 + .16 * clamp(this.side(1 - s).length - this.side(s).length, 0, 3));
+  }
   shoot(a, nd, kind) {
     const s = a.s, gy = this.goalY(s), st = this.stats[s], gk = this.gk(1 - s), dg = hyp(a.x, a.y, PW / 2, gy);
     const ang = Math.abs(a.x - PW / 2) / (Math.abs(a.y - gy) + 1);
     let xg = kind === 'pen' ? .77 : 1.3 * Math.exp(-dg / 12) / (1 + ang * ang * .5) * (nd < 2 ? .72 : nd < 3.5 ? .88 : 1.08) * (kind === 'head' ? .62 : 1);
-    if (!kind || kind === 'head') xg *= a.role === 'FW' && a.fx === .5 ? .58 : 1.12; // a lone centre-forward draws two markers
+    if (!kind || kind === 'head') xg *= a.role === 'FW' && a.fx === .5 && this.side(s).length > 10 ? .58 : 1.12; // a lone centre-forward draws two markers
+    if (!kind || kind === 'head') xg *= this.open(1 - s);
     if (kind === 'fk') xg = .075;
     st.shots++; a.hot += 2; st.xg += xg;
     const sk = kind === 'head' ? this.eff(a, 'phy') * .8 + this.eff(a, 'sho') * .2 : this.eff(a, 'sho');
@@ -333,7 +338,31 @@ class Match {
     this.pause(.8, 'hold', 'free', a, o);
   }
   leave(a) { a.mins = this.clock - a.mins; a.leftAt = this.clock; this.gone.push(a); this.ag.splice(this.ag.indexOf(a), 1); }
-  sendOff(a, why) { a.red = 1; a.rt -= 1.2; this.leave(a); this.log('red', a.s, a, { why }); }
+  sendOff(a, why) { a.red = 1; a.rt -= 1.2; this.leave(a); this.log('red', a.s, a, { why });
+    const s = a.s, ai = this.teams[s].ai; if (a.role === 'GK') this.cover(s);
+    if (!ai) return; const on = a.role === 'GK' && this.subs[s] > 0 && this.bench(s).find(p => p.pos === 'GK');
+    if (on) { const off = this.side(s).filter(q => q.role === 'FW' || q.role === 'MF').sort((p, q) => rate(p.p, p.role) - rate(q.p, q.role))[0]; if (off) this.sub(s, off.p.id, on.id); }
+    this.setForm(s, this.teams[s].form);
+  }
+  /* ---- moving players who are already on the pitch ---- */
+  put(a, role, x, d) { a.role = role; a.fx = x; a.d = d; a.mk = null; a.mt = 0; }
+  on(s, id) { return this.ag.find(a => a.s === s && a.p.id === id); }
+  swap(s, id1, id2) {
+    const a = this.on(s, id1), b = this.on(s, id2); if (!a || !b || a === b) return false;
+    const [r, x, d, i] = [a.role, a.fx, a.d, a.i]; this.put(a, b.role, b.fx, b.d); a.i = b.i; this.put(b, r, x, d); b.i = i; return true;
+  }
+  moveTo(s, id, x, d) { // anywhere outfield; how deep they stand decides the role
+    const a = this.on(s, id); if (!a || a.role === 'GK') return false;
+    x = clamp(x, .07, .93); d = clamp(d, .16, .82); this.put(a, d < .36 ? 'DF' : d < .68 ? 'MF' : 'FW', Math.abs(x - .5) < .05 ? .5 : x, d); return true;
+  }
+  takeSlot(s, id, i) { // an empty place in the formation
+    const a = this.on(s, id), f = FORMS[this.teams[s].form][i]; if (!a || !f || a.role === 'GK') return false;
+    const held = this.side(s).find(q => q.i === i); if (held && held !== a) held.i = a.i; a.i = i; this.put(a, ...f); return true;
+  }
+  cover(s) { // no keeper left: the best stand-in goes in goal
+    const c = this.side(s); if (!c.length || c.some(a => a.role === 'GK')) return;
+    this.takeSlot(s, c.reduce((m, a) => a.p.ref - (a.role === 'DF' ? 10 : 0) > m.p.ref - (m.role === 'DF' ? 10 : 0) ? a : m).p.id, 0);
+  }
   hurt(a) {
     a.inj = 1 + Math.floor(rnd(1) ** 2 * 7); this.log('injury', a.s, a);
     const t = this.teams[a.s], opts = this.bench(a.s);
@@ -344,14 +373,20 @@ class Match {
   sub(s, offId, onId) {
     const a = this.ag.find(q => q.s === s && q.p.id === offId), p = this.teams[s].bench.find(q => q.id === onId);
     if (!a || !p || this.used[s].has(onId) || this.subs[s] < 1) return false;
-    const n = this.mk(p, s, a.i); n.x = a.x; n.y = a.y; const own = this.b.own === a;
+    const n = this.mk(p, s, a.i); this.put(n, a.role, a.fx, a.d); n.x = a.x; n.y = a.y; const own = this.b.own === a;
     this.leave(a); this.ag.push(n); this.used[s].add(onId); this.subs[s]--;
-    if (own) this.b.own = n; if (this.b.fl && this.b.fl.to === a) this.b.fl.to = n; if (this.taker === a) this.taker = n; if (this.scorer === a) this.scorer = n;
+    if (own) this.b.own = n; if (this.b.fl && this.b.fl.to === a) this.b.fl.to = n; if (this.taker === a) this.taker = n; if (this.scorer === a) this.scorer = n; if (this.after) this.after = this.after.map(v => v === a ? n : v);
+    if (p.pos === 'GK' && n.role !== 'GK') { const g = this.side(s).find(q => q.role === 'GK'); if (!g) this.takeSlot(s, p.id, 0); else if (g.p.pos !== 'GK') this.swap(s, p.id, g.p.id); } // a real keeper relieves the stand-in
     this.log('sub', s, n, { off: a.p }); return true;
   }
   setForm(s, form) {
-    this.teams[s].form = form;
-    for (const a of this.side(s)) { const f = FORMS[form][a.i]; a.role = f[0]; a.fx = f[1]; a.d = f[2]; }
+    this.teams[s].form = form; const F = FORMS[form], T = this.side(s);
+    if (T.length > 10) { for (const a of T) this.put(a, ...F[a.i]); return; }
+    // short of players: thin out the attack first, then the middle, and keep the defence whole
+    const out = T.filter(a => a.role !== 'GK'), fw = F.map((f, i) => i).filter(i => F[i][0] === 'FW'), mf = F.map((f, i) => i).filter(i => F[i][0] === 'MF').sort((a, b) => Math.abs(F[a][1] - .5) - Math.abs(F[b][1] - .5) || b - a);
+    const drop = [...fw.slice(1).reverse(), ...mf, fw[0]].slice(0, 10 - out.length), left = F.map((f, i) => i).filter(i => i && !drop.includes(i)), R = ['DF', 'MF', 'FW'];
+    out.sort((a, b) => R.indexOf(a.p.pos) - R.indexOf(b.p.pos) || a.d - b.d);
+    for (const r of R) { const L = left.filter(i => F[i][0] === r); out.splice(0, L.length).sort((a, b) => a.fx - b.fx).forEach((a, k) => { a.i = L[k]; this.put(a, ...F[L[k]]); if (r === 'FW' && fw.length > L.length) a.fx = L.length === 1 ? .5 : k ? .63 : .37; }); }
   }
   manage(s) { // computer manager: tired legs off, chase or protect the result
     const diff = this.score[s] - this.score[1 - s], t = this.teams[s];
@@ -391,7 +426,7 @@ const THEN = {
   kick(s, t) { this.kick(s, t); }, give(a, t) { this.give(a, t); },
   kicked(s) { const a = this.near(PW / 2, PH / 2, x => x.s === s && x.role !== 'GK'); a.x = PW / 2; a.y = PH / 2 + (s ? -.6 : .6); this.give(a, .2); },
   throwIn(n) { n.x = clamp(this.b.x, .5, PW - .5); n.y = this.b.y; this.give(n, .25); },
-  goalkick(gk) { this.b.x = PW / 2; this.give(gk, .3); },
+  goalkick(gk) { gk = this.gk(gk.s); this.b.x = PW / 2; this.give(gk, .3); },
   pen() { const t = this.taker; t.x = this.b.x; t.y = this.b.y; this.give(t); this.shoot(t, 9, 'pen'); },
   shot(t, a) { if (!this.ag.includes(t)) return this.give(a); t.x = this.b.x; t.y = this.b.y; this.give(t); this.shoot(t, 9, 'fk'); },
   free(a, o) { a.x = this.b.x; a.y = this.b.y; o.stun = 1; this.give(a, .3); },
