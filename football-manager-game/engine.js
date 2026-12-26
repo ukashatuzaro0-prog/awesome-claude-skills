@@ -42,6 +42,7 @@ class Match {
     this.events = []; this.stats = [0, 1].map(() => ({ shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, pass: 0, passOk: 0, poss: 0 }));
     this.subs = [5, 5]; this.boost = [1, 1]; this.used = [new Set(), new Set()];
     this.ag = []; this.gone = [];
+    this.level = [home, away].map(t => t.xi.reduce((n, p) => n + rate(p, p.pos), 0) / t.xi.length);
     this.b = { x: PW / 2, y: PH / 2, own: null, fl: null };
     this.last = 0; this.aiT = 60; this.added = [1 + Math.floor(rnd(3)), 2 + Math.floor(rnd(4))];
     this.start = 0;
@@ -50,12 +51,15 @@ class Match {
       const a = this.mk(p, s, i), [x, y] = this.world(s, a.fx, a.d * .52);
       a.x = x; a.y = y; this.ag.push(a);
     }));
-    this.start = Math.random() < .5 ? 0 : 1;
+    this.lead = [false, false]; this.start = Math.random() < .5 ? 0 : 1;
     this.kick(this.start, 1.2);
   }
   mk(p, s, i) {
     const f = FORMS[this.teams[s].form][i];
-    return { p, s, i, role: f[0], fx: f[1], d: f[2], x: 0, y: 0, vx: 0, vy: 0, en: p.fit ?? 95, cd: 0, think: .4, yel: 0, rt: 6.2, g: 0, as: 0, ph: rnd(6), dir: s ? Math.PI / 2 : -Math.PI / 2, mins: this.clock, run: 0, stun: 0, hot: 0, sp: 0, mt: 0, mk: null, red: 0, inj: 0, leftAt: 0 };
+    return { p, s, i, role: f[0], fx: f[1], d: f[2], lift: this.lift(p, s), x: 0, y: 0, vx: 0, vy: 0, en: p.fit ?? 95, cd: 0, think: .4, yel: 0, rt: 6.2, g: 0, as: 0, ph: rnd(6), dir: s ? Math.PI / 2 : -Math.PI / 2, mins: this.clock, run: 0, stun: 0, hot: 0, sp: 0, mt: 0, mk: null, red: 0, inj: 0, leftAt: 0 };
+  }
+  lift(p, s) { // small personality effects
+    const big = p.pe === 'bigm' && this.level && this.level[1 - s] > this.level[s] + 1; return big ? 1.04 : 1;
   }
   world(s, fx, d) { return s ? [PW - fx * PW, d * PH] : [fx * PW, PH - d * PH]; }
   prog(s, y) { return s ? y / PH : 1 - y / PH; }
@@ -64,7 +68,7 @@ class Match {
   gk(s) { return this.ag.find(a => a.s === s && a.role === 'GK') || this.side(s)[0]; }
   eff(a, k) {
     const p = a.p, fitRole = p.pos === a.role ? 1 : (p.pos === 'GK' || a.role === 'GK') ? .55 : .9;
-    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * (a.s ? 1 : 1.025);
+    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * a.lift * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s ? 1 : 1.025);
   }
   log(type, s, a, extra) {
     this.events.push({ min: this.minute(), type, s, p: a && a.p, ...extra });
@@ -112,6 +116,7 @@ class Match {
   }
 
   move(dt) {
+    this.lead = [0, 1].map(s => this.ag.some(a => a.s === s && a.p.pe === 'leader'));
     const b = this.b, ps = b.fl ? b.fl.s : b.own ? b.own.s : this.last, bx = b.x / PW;
     // offside line for each side: depth of deepest outfield defender
     const line = [0, 1].map(s => { let m = .5; for (const a of this.ag) if (a.s !== s && a.role !== 'GK') m = Math.max(m, this.prog(s, a.y)); return m; });
@@ -266,7 +271,7 @@ class Match {
     const s = a.s, gy = this.goalY(s), st = this.stats[s], gk = this.gk(1 - s), dg = hyp(a.x, a.y, PW / 2, gy);
     const ang = Math.abs(a.x - PW / 2) / (Math.abs(a.y - gy) + 1);
     let xg = kind === 'pen' ? .77 : 1.3 * Math.exp(-dg / 12) / (1 + ang * ang * .5) * (nd < 2 ? .72 : nd < 3.5 ? .88 : 1.08) * (kind === 'head' ? .62 : 1);
-    if (!kind || kind === 'head') xg *= a.role === 'FW' && a.fx === .5 ? .66 : 1.12; // a lone centre-forward draws two markers
+    if (!kind || kind === 'head') xg *= a.role === 'FW' && a.fx === .5 ? .58 : 1.12; // a lone centre-forward draws two markers
     if (kind === 'fk') xg = .075;
     st.shots++; a.hot += 2; st.xg += xg;
     const sk = kind === 'head' ? this.eff(a, 'phy') * .8 + this.eff(a, 'sho') * .2 : this.eff(a, 'sho');
@@ -325,7 +330,7 @@ class Match {
 
   foul(o, a, boxed) {
     const s = a.s; this.stats[o.s].fouls++; o.rt -= .08; this.passer = null; const b = this.b; b.own = null; b.x = a.x; b.y = a.y; this.last = s;
-    const r = Math.random();
+    const r = Math.random() * (o.p.pe === 'fiery' ? .65 : 1);
     if (r < .006 || (r < .17 && o.yel)) this.sendOff(o, o.yel ? 'second' : 'red');
     else if (r < .17) { o.yel = 1; o.rt -= .25; this.log('yellow', o.s, o); }
     if (Math.random() < .035) this.hurt(a);

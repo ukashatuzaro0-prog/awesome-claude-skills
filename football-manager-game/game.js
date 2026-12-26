@@ -14,9 +14,18 @@ const KEYS = ['pac', 'sho', 'pas', 'dri', 'def', 'phy', 'ref'];
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
 
 function nameFor(c) { const L = G.lg && c >= 0 && Math.random() < .6 && LEAGUES[G.lg]; return L ? pick(L.first.split(' ')) + ' ' + pick(L.last.split(' ')) : pick(FIRST) + ' ' + pick(LAST); }
-function mkPlayer(pos, target, age, c) {
-  const p = { id: ++G.nid, n: nameFor(c), pos, age, c, fit: ri(88, 100), mor: ri(50, 72), inj: 0, susp: 0, yc: 0, g: 0, a: 0, ap: 0, rs: 0, no: 0, sk: ri(0, 4), hr: ri(0, 5), pl: 0, up: 0, pac: 0, sho: 0, pas: 0, dri: 0, def: 0, phy: 0, ref: 0, pot: 0 };
-  for (const k of KEYS) p[k] = clamp(target + OFFS[pos][k] + ri(-7, 7), 8, 97);
+// real players: a style decides the shape of their ratings, market value and age decide the level
+const STYLES = { GK: ['GK', 'Goalkeeper'], CB: ['DF', 'Centre-back', { pac: -3, phy: 4 }], FB: ['DF', 'Full-back', { pac: 10, dri: 8, pas: 6, phy: -5, sho: 4 }], DM: ['MF', 'Defensive midfielder', { def: 13, sho: -5, phy: 7, dri: -3 }], CM: ['MF', 'Central midfielder', {}],
+  AM: ['MF', 'Attacking midfielder', { sho: 8, dri: 6, def: -10 }], WM: ['MF', 'Wide midfielder', { pac: 9, dri: 6, def: -2 }], WG: ['FW', 'Winger', { pac: 9, dri: 9, pas: 6, sho: -5, phy: -9 }], ST: ['FW', 'Striker', { sho: 4, phy: 5, pac: -2 }] };
+const SQUADS = {}; // league > club > squad, from players.json (made by tools/build_players.py)
+function loadSquads(rows) { for (const r of rows) (SQUADS[r.l] = SQUADS[r.l] || {})[r.c] = String(r.p).replace(/[<>&"]/g, ''); }
+function mkReal(line, c, base) {
+  const [n, st, age, r, pot, no] = line.split('|'), p = mkPlayer(STYLES[st][0], +r || Math.round(base + rnd(-5, 3)), +age || ri(20, 31), c, st);
+  Object.assign(p, { n, no: +no, sk: 2, hr: 0, rl: 1 }); if (+pot) p.pot = Math.max(+pot, ovr(p)); return p; // one neutral look for real people, rather than a guess at theirs
+}
+function mkPlayer(pos, target, age, c, st = '') {
+  const p = { id: ++G.nid, n: nameFor(c), pos, age, c, fit: ri(88, 100), mor: ri(50, 72), inj: 0, susp: 0, yc: 0, g: 0, a: 0, ap: 0, rs: 0, no: 0, sk: ri(0, 4), hr: ri(0, 5), pl: 0, up: 0, pac: 0, sho: 0, pas: 0, dri: 0, def: 0, phy: 0, ref: 0, pot: 0, st, pe: pick(TK), tk: 0, bn: 0, pm: 0, want: 0, rl: 0 }, shape = st && STYLES[st][2] || {};
+  for (const k of KEYS) p[k] = clamp(target + OFFS[pos][k] + (shape[k] || 0) + (st ? ri(-3, 3) : ri(-7, 7)), 8, 97);
   const d = target - rate(p, pos); for (const k in WEIGHTS[pos]) p[k] = clamp(Math.round(p[k] + d), 10, 98);
   p.pot = clamp(ovr(p) + (age < 24 ? ri(2, 5 + (24 - age) * 2) : ri(0, 2)), ovr(p), 94);
   G.P[p.id] = p; return p;
@@ -25,23 +34,25 @@ function value(p) {
   const o = ovr(p), f = p.age < 24 ? 1.15 + Math.max(0, p.pot - o) * .05 : p.age < 29 ? 1.1 : p.age < 31 ? .85 : p.age < 33 ? .55 : .28;
   const v = 20000 * Math.exp((o - 40) * .165) * f; return Math.max(15000, Math.round(v / (v > 1e6 ? 50000 : 5000)) * (v > 1e6 ? 50000 : 5000));
 }
-const wage = p => Math.round((900 + value(p) * .0024) / 100) * 100;
+const wage = p => { const v = value(p); return Math.round((900 + Math.min(v, 5e6) * .0024 + Math.max(0, v - 5e6) * .0011) / 100) * 100; };
 const squad = c => Object.values(G.P).filter(p => p.c === c);
 const ok = p => !p.inj && !p.susp;
 const club = i => G.clubs[i];
 const me = () => G.clubs[G.me];
 const avail = c => squad(c).filter(ok);
-const strength = c => { const s = squad(c).sort((a, b) => ovr(b) - ovr(a)).slice(0, 14); return s.reduce((t, p) => t + ovr(p), 0) / s.length; };
+const strength = c => { const s = squad(c); if (!s.length) return 60; s.sort((a, b) => ovr(b) - ovr(a)); const t = s.slice(0, 14); return t.reduce((n, p) => n + ovr(p), 0) / t.length; };
 
 function number(c) {
   const used = new Set(squad(c).map(p => p.no).filter(Boolean)); let n = 1;
   for (const p of squad(c).sort((a, b) => 'GDMF'.indexOf(a.pos[0]) - 'GDMF'.indexOf(b.pos[0]))) if (!p.no) { while (used.has(n)) n++; p.no = n; used.add(n); }
 }
 function newGame(lg) {
-  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null };
+  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null, jobs: [], talks: [], moves: [], abroad: [] };
   LEAGUES[lg].t.forEach((rows, div) => rows.split('\n').forEach(l => {
     const [name, sh, c1, c2, pat, ground, cap, r] = l.split('|'), base = +r, id = G.clubs.length;
     G.clubs.push({ id, name, sh, c1, c2, pat, ground, div, base, cap: Math.round(cap * 1000), money: Math.round((div ? 12 * Math.exp((base - 62) * .12) : 25 * Math.exp((base - 70) * .19))) * 1e5, stad: 1, tg: div ? 1 : 2, ya: div ? 1 : 2, form: pick(Object.keys(FORMS)), tac: { ment: 0, press: ri(-1, 1), pass: ri(-1, 1) } });
+    const real = (SQUADS[lg] || {})[name], k = G.clubs[id]; k.ch = newChair();
+    if (real) { const seen = new Set(); for (const p of real.split(';').map(l => mkReal(l, id, base))) { if (seen.has(p.no)) p.no = 0; seen.add(p.no); } if (squad(id).length > 15) k.base = Math.round(strength(id)); }
     fill(id, base - 1, true);
   }));
   schedule(); refreshMarket();
@@ -116,7 +127,7 @@ function apply(f, m) {
   f.hs = m.score[0]; f.as = m.score[1];
   for (const a of m.all()) {
     const p = a.p, w = m.score[a.s] - m.score[1 - a.s]; p.ap++; p.g += a.g; p.a += a.as; p.rs += clamp(a.rt, 3.5, 10); p.fit = Math.round(a.en);
-    p.mor = clamp(p.mor + (w > 0 ? 4 : w < 0 ? -4 : 0) + (a.rt > 7.4 ? 2 : 0), 5, 100); p.pl = 1;
+    moodAfter(p, w, a.rt); p.pl = 1;
     if (a.yel && !a.red) { p.yc++; if (p.yc % 5 === 0) p.susp = 1; } if (a.red) p.susp = a.yel ? 1 : 2; if (a.inj) p.inj = a.inj;
   }
 }
@@ -132,7 +143,7 @@ function playRound(f, m, sims) { // everything that happens after the user's mat
   for (const p of Object.values(G.P)) { p.pl = 0; if (p.inj) p.inj--; if (p.susp) p.susp--; }
   apply(f, m); for (const [x, r] of sims) apply(x, r);
   const home = f.h === G.me, d = home ? f.hs - f.as : f.as - f.hs, opp = club(home ? f.a : f.h), gap = strength(G.me) - strength(opp.id);
-  G.board = clamp(G.board + clamp(26 / rounds(), .6, 1) * ((d > 0 ? 4 + (gap < -1 ? 3 : 0) : d < 0 ? -4 - (gap > 1 ? 3 : 0) : gap > 2 ? -1 : 1) + (Math.abs(d) > 2 ? Math.sign(d) : 0)), 0, 100);
+  const ct = chairT(); G.board = clamp(G.board + clamp(26 / rounds(), .6, 1) * (d < 0 ? ct.lose : d > 0 ? ct.win : 1) * ((d > 0 ? 4 + (gap < -1 ? 3 : 0) : d < 0 ? -4 - (gap > 1 ? 3 : 0) : gap > 2 ? -1 : 1) + (Math.abs(d) > 2 ? Math.sign(d) : 0)), 0, 100);
   const c = me(), pos = rank10(G.me);
   let gate = 0, att = 0; if (home) { att = Math.round(c.cap * clamp(.55 + G.board / 300 + (10 - pos) * .022, .4, 1)); gate = att * (c.div ? 17 : 27); }
   const sponsor = Math.round((c.div ? 42000 * Math.exp(Math.max(0, c.base - 62) * .06) : 260000 * Math.exp(Math.max(0, c.base - 70) * .11)) * (1 + (10 - pos) * .03)), wages = squad(G.me).reduce((t, p) => t + wage(p), 0), up = (c.stad + c.tg + c.ya - 3) * 6000;
@@ -140,7 +151,8 @@ function playRound(f, m, sims) { // everything that happens after the user's mat
   if (c.money < 0) { G.board = Math.max(0, G.board - 3); news('The club is overdrawn. The board wants players sold.', 'bad'); }
   for (const p of Object.values(G.P)) weekly(p);
   for (const p of squad(G.me)) { if (p.inj) p.pl && news(`${p.n} is injured and out for ${p.inj} ${p.inj > 1 ? 'matches' : 'match'}.`, 'bad'); else if (p.susp && p.pl) news(`${p.n} is suspended for ${p.susp} ${p.susp > 1 ? 'matches' : 'match'}.`, 'bad'); }
-  G.round++; offers(); refreshMarket(); syncOrder();
+  G.rep = clamp(G.rep + (d > 0 ? (gap < 0 ? .7 : .35) : d < 0 ? (gap > 0 ? -.6 : -.3) : 0), 1, 99);
+  G.round++; concerns(); reviewMini(); jobMarket(); if (Math.random() < .8) clubDeal(); offers(); refreshMarket(); syncOrder();
   if (G.board <= 0) G.over = 'sacked'; else if (G.board < 20) news('The board is losing patience. Results must improve.', 'bad');
 }
 const FOCUS = { fit: ['phy', 'pac'], att: ['sho', 'dri'], def: ['def', 'phy'], tec: ['pas', 'dri'] };
@@ -149,8 +161,8 @@ function weekly(p) {
   p.fit = Math.min(100, p.fit + (mine && G.train === 'fit' ? 34 : 27) + tg * 1.5 - Math.max(0, p.age - 30)); p.fit = Math.round(p.fit);
   if (!p.pl && p.c >= 0 && ovr(p) > 60 && mine) p.mor = Math.max(20, p.mor - 1);
   const o = ovr(p), keys = Object.keys(WEIGHTS[p.pos]), bump = v => { const f = mine && p.pos !== 'GK' && Math.random() < .5 ? pick(FOCUS[G.train]) : pick(keys); p[f] = clamp(p[f] + v, 8, 98); };
-  if (o < p.pot && p.age < 28) { if (Math.random() < ((p.age < 22 ? .3 : .17) + tg * .05 + (p.pl ? .12 : 0)) * clamp((92 - o) / 24, .1, 1) * pace) { bump(1); bump(1); } }
-  else if (p.age > 31 && Math.random() < (p.age - 30) * .035 * pace) bump(-1);
+  if (o < p.pot && p.age < 28) { if (Math.random() < ((p.age < 22 ? .3 : .17) + tg * .05 + (p.pl ? .12 : 0) + (p.pe === 'pro' ? .12 : 0)) * clamp((92 - o) / 24, .1, 1) * pace) { bump(1); bump(1); } }
+  else if (p.age > 31 && Math.random() < (p.age - 30) * (p.pe === 'pro' ? .018 : .035) * pace) bump(-1);
   if (mine && ovr(p) > o) p.up = (p.up || 0) + 1;
 }
 
@@ -162,22 +174,26 @@ function refreshMarket() {
   const have = new Set(G.market.map(m => m.id));
   const pool = Object.values(G.P).filter(p => p.c >= 0 && p.c !== G.me && !have.has(p.id) && Math.abs(ovr(p) - lv - 1) < 8).sort(() => Math.random() - .5);
   while (G.market.length < 15 && pool.length) { const p = pool.pop(); G.market.push({ id: p.id, c: p.c, price: Math.round(value(p) * rnd(1, 1.35) / 5000) * 5000 }); }
-  if (G.me >= 0) for (let i = 0; i < 2; i++) { const p = mkPlayer(pick(['GK', 'DF', 'MF', 'FW']), Math.round(lv + rnd(-9, 0)), ri(24, 34), -1); G.market.push({ id: p.id, c: -1, price: 0 }); }
+  if (G.me >= 0) for (let i = 0; i < 2; i++) { const p = mkPlayer(pick(['GK', 'DF', 'MF', 'FW']), Math.round(Math.min(lv, 74) + rnd(-9, 0)), ri(24, 34), -1); G.market.push({ id: p.id, c: -1, price: 0 }); }
 }
 function bid(id, frac) { // returns 'ok' or a reason
   const m = G.market.find(x => x.id === id), p = G.P[id], cost = Math.round(m.price * frac / 5000) * 5000;
-  if (squad(G.me).length >= 26) return 'Your squad is full. 26 players is the limit.';
+  if (squad(G.me).length >= 30) return 'Your squad is full. 30 players is the limit.';
   if (me().money < cost) return 'You cannot afford that fee.';
   if (m.no) return 'They have stopped talking until after the next match.';
+  if (ovr(p) > strength(G.me) + (p.pe === 'ambitious' ? 5 : 9)) { m.no = 1; return `${p.n} is not interested in joining a club of your level.`; }
   if (frac < 1 && Math.random() > (frac >= .9 ? .6 : .25)) { m.no = 1; return `${club(p.c).name} turned the offer down.`; }
   me().money -= cost; const from = p.c; if (from >= 0) club(from).money += cost;
-  p.c = G.me; p.no = 0; p.mor = 70; G.market = G.market.filter(x => x !== m); number(G.me); if (from >= 0) fill(from, club(from).base - 3);
+  p.c = G.me; p.no = 0; p.mor = 70; p.want = 0; p.bn = 0; p.pm = 0; G.market = G.market.filter(x => x !== m); number(G.me); if (from >= 0) fill(from, club(from).base - 3);
   syncOrder(); news(`${p.n} signs ${from < 0 ? 'on a free transfer' : 'from ' + club(from).name + ' for ' + cash(cost)}.`, 'good'); return 'ok';
+}
+function approach(id) { // price for someone who is not on the list
+  let m = G.market.find(x => x.id === id); if (!m) { const p = G.P[id]; m = { id, c: p.c, price: Math.round(value(p) * rnd(1.35, 1.8) / 5000) * 5000, ap: 1 }; G.market.push(m); } return m;
 }
 function offers() {
   G.offers = G.offers.filter(o => G.P[o.id] && G.P[o.id].c === G.me && o.r >= G.round - 1);
   for (const p of squad(G.me)) {
-    const l = G.listed.includes(p.id); if (G.offers.some(o => o.id === p.id) || Math.random() > (l ? .6 : .012 * Math.max(1, ovr(p) - strength(G.me)))) continue;
+    const l = G.listed.includes(p.id) || p.want; if (G.offers.some(o => o.id === p.id) || Math.random() > (l ? .6 : .012 * Math.max(1, ovr(p) - strength(G.me)))) continue;
     const b = pick(G.clubs.filter(c => c.id !== G.me && Math.abs(strength(c.id) - ovr(p)) < 10)); if (!b) continue;
     G.offers.push({ id: p.id, c: b.id, r: G.round, fee: Math.round(value(p) * (l ? rnd(.75, 1.1) : rnd(1.05, 1.5)) / 5000) * 5000 });
   }
@@ -186,8 +202,9 @@ function sell(id) {
   const o = G.offers.find(x => x.id === id), p = G.P[id];
   if (squad(G.me).length <= 16) return 'You need at least 16 players.';
   if (p.pos === 'GK' && squad(G.me).filter(q => q.pos === 'GK').length < 2) return 'You cannot sell your only goalkeeper.';
-  p.c = o.c; p.no = 0; number(o.c); me().money += o.fee; G.offers = G.offers.filter(x => x !== o); G.listed = G.listed.filter(x => x !== id);
-  const s = squad(o.c); if (s.length > 25) { const w = s.filter(q => q.pos === p.pos && q !== p).sort((a, b) => ovr(a) - ovr(b))[0]; if (w) delete G.P[w.id]; }
+  if (p.pe === 'loyal' && !p.want && !G.listed.includes(id) && Math.random() < .6) { G.offers = G.offers.filter(x => x !== o); p.mor = clamp(p.mor + 6, 5, 100); return `${p.n} loves it here and turned the move down.`; }
+  p.c = o.c; p.no = 0; p.want = 0; number(o.c); me().money += o.fee; G.offers = G.offers.filter(x => x !== o); G.listed = G.listed.filter(x => x !== id);
+  const s = squad(o.c); if (s.length > 32) { const w = s.filter(q => q.pos === p.pos && q !== p).sort((a, b) => ovr(a) - ovr(b))[0]; if (w) delete G.P[w.id]; }
   syncOrder(); news(`${p.n} joins ${club(o.c).name} for ${cash(o.fee)}.`); return 'ok';
 }
 const cash = n => (n < 0 ? '-' : '') + '£' + (Math.abs(n) >= 1e6 ? (Math.abs(n) / 1e6).toFixed(Math.abs(n) >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'm' : Math.abs(n) >= 1000 ? Math.round(Math.abs(n) / 1000) + 'k' : Math.abs(n));
@@ -200,34 +217,37 @@ function upgrade(k) {
 /* ---------- seasons ---------- */
 const goingUp = T => T.filter(t => !RESERVES.includes(club(t.id).name)).slice(0, movers()).map(t => t.id);
 function endSeason() {
-  const T = [table(0), table(1)], d = me().div, pos = place(G.me), exp = G.exp, sum = { season: G.season, div: d, pos, club: G.me, champs: [T[0][0].id, T[1][0].id], up: goingUp(T[1]), down: T[0].slice(-movers()).map(t => t.id) }, r10 = rank10(G.me);
+  const T = [table(0), table(1)], d = me().div, pos = place(G.me), exp = G.exp, sum = { cn: me().name, dn: divs()[me().div], season: G.season, div: d, pos, club: G.me, champs: [T[0][0].id, T[1][0].id], up: goingUp(T[1]), down: T[0].slice(-movers()).map(t => t.id) }, r10 = rank10(G.me);
   sum.prize = Math.round((d ? 900000 : 6e6) * (11 - r10) / 10 / 50000) * 50000 + (sum.up.includes(G.me) ? 2500000 : 0); me().money += sum.prize;
   const sc = Object.values(G.P).filter(p => p.c >= 0 && club(p.c).div === d).sort((a, b) => b.g - a.g)[0]; sum.top = [sc.n, sc.g, sc.c];
   G.board = clamp(G.board + (exp - pos) * 45 / (size(d) - 1) + (pos === 1 ? 20 : 0) + (sum.up.includes(G.me) ? 15 : 0) - (sum.down.includes(G.me) ? 25 : 0), 0, 100);
+  sum.obj = G.obj.map(o => [o.t, objDone(o) ? 1 : 0, o.rw]); for (const o of G.obj) { if (objDone(o)) { me().money += o.rw; G.board = clamp(G.board + 6, 0, 100); } else G.board = clamp(G.board - 5 * chairT().lose, 0, 100); }
+  G.rep = clamp(G.rep + (exp - pos) * 12 / size(d) + (pos === 1 ? (d ? 5 : 9) : 0) + (sum.up.includes(G.me) ? 5 : 0) - (sum.down.includes(G.me) ? 6 : 0), 1, 99);
   G.hist.unshift(sum); sum.out = []; sum.youth = [];
   for (const i of sum.up) { club(i).div = 0; club(i).base += 4; } for (const i of sum.down) { club(i).div = 1; club(i).base -= 3; }
   for (const p of Object.values(G.P)) {
     p.age++; if (p.age > 34 && Math.random() < (p.age - 33) * .28) { if (p.c === G.me) sum.out.push(p.n); delete G.P[p.id]; continue; }
     Object.assign(p, { g: 0, a: 0, ap: 0, rs: 0, yc: 0, susp: 0, inj: 0, fit: 100, up: 0, mor: Math.round(p.mor * .5 + 30) });
   }
-  const c = me(), n = squad(G.me).length > 23 ? 1 : ri(2, 3);
+  const c = me(), n = squad(G.me).length > 26 ? 1 : ri(2, 3);
   for (let i = 0; i < n; i++) { const y = mkPlayer(pick(['GK', 'DF', 'DF', 'MF', 'MF', 'FW', 'FW']), Math.round((c.div ? 47 : 53) + c.ya * 2 + rnd(-3, 5)), ri(16, 18), G.me); y.pot = clamp(y.pot + ri(4, 8) + c.ya * 2, 0, 94); sum.youth.push(y.id); }
   for (const k of G.clubs) { fill(k.id, k.base - 3); if (k.id !== G.me) k.form = Math.random() < .3 ? pick(Object.keys(FORMS)) : k.form; }
-  G.season++; G.round = 0; G.offers = []; G.listed = []; G.fin = []; G.news = []; schedule(); refreshMarket(); syncOrder(); G.exp = target(G.me); news(`Season ${G.season} begins. The board expects a finish of ${ord(G.exp)} or better.`);
+  G.season++; G.round = 0; G.offers = []; G.listed = []; G.fin = []; G.news = []; schedule(); for (let i = 0; i < 24; i++) clubDeal(); refreshMarket(); syncOrder(); G.talks = []; G.jobs = []; for (const p of squad(G.me)) { p.bn = 0; p.pm = 0; }
+  for (const c of G.clubs.filter(c => c.id !== G.me).sort(() => Math.random() - .5).slice(0, 5)) addJob(c.id); G.abroad = abroadOffers(); setObjectives(); news(`Season ${G.season} begins. The chairman wants a finish of ${ord(G.exp)} or better.`);
   if (G.board <= 0) G.over = 'sacked'; else G.board = Math.max(G.board, 25); return sum; // survivors get a little breathing space
 }
 const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 function takeJob(i) {
   G.me = i; G.over = null; G.board = 60; G.offers = []; G.listed = []; G.fin = []; G.news = []; me().tac = { ment: 0, press: 0, pass: 0 };
-  G.round = Math.min(...G.fix.filter(f => f.d === me().div && f.hs === undefined).map(f => f.r), rounds()); autoOrder(); G.exp = target(i); G.market = G.market.filter(m => m.c !== i); refreshMarket(); news(`Welcome to ${me().name}. The board expects a finish of ${ord(G.exp)} or better.`);
+  G.round = Math.min(...G.fix.filter(f => f.d === me().div && f.hs === undefined).map(f => f.r), rounds()); G.abroad = []; G.talks = []; G.jobs = (G.jobs || []).filter(j => j.c !== i); if (G.rep === undefined) G.rep = repNeed(strength(i)); autoOrder(); setObjectives(); G.market = G.market.filter(m => m.c !== i); refreshMarket(); news(`Welcome to ${me().name}. Chairman ${chair().n} wants a finish of ${ord(G.exp)} or better.`);
 }
 
 /* ---------- compact saves: players and fixtures as rows ---------- */
-const PK = ['id', 'n', 'pos', 'age', 'c', 'fit', 'mor', 'inj', 'susp', 'yc', 'g', 'a', 'ap', 'rs', 'no', 'sk', 'hr', 'pl', 'up', 'pot', ...KEYS];
+const PK = ['id', 'n', 'pos', 'age', 'c', 'fit', 'mor', 'inj', 'susp', 'yc', 'g', 'a', 'ap', 'rs', 'no', 'sk', 'hr', 'pl', 'up', 'pot', ...KEYS, 'st', 'pe', 'tk', 'bn', 'pm', 'want', 'rl']; // only ever add to the end
 const pack = g => JSON.stringify({ ...g, P: Object.values(g.P).map(p => PK.map(k => k === 'rs' ? Math.round(p.rs * 10) / 10 : p[k] ?? 0)), fix: g.fix.map(f => f.hs === undefined ? [f.r, f.d, f.h, f.a] : [f.r, f.d, f.h, f.a, f.hs, f.as]) });
 function unpack(s) {
   const g = JSON.parse(s); if (!g) return null;
   if (Array.isArray(g.P)) g.P = Object.fromEntries(g.P.map(r => [r[0], Object.fromEntries(PK.map((k, i) => [k, r[i]]))]));
   if (Array.isArray(g.fix[0])) g.fix = g.fix.map(([r, d, h, a, hs, as]) => hs === undefined ? { r, d, h, a } : { r, d, h, a, hs, as });
-  return g;
+  return migrate(g);
 }
