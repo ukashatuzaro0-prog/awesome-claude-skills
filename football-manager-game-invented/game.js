@@ -15,15 +15,32 @@ const ri = (a, b) => Math.floor(rnd(a, b + 1));
 
 function nameFor(c) { const L = G.lg && c >= 0 && Math.random() < .6 && LEAGUES[G.lg]; return L ? pick(L.first.split(' ')) + ' ' + pick(L.last.split(' ')) : pick(FIRST) + ' ' + pick(LAST); }
 // real players: a style decides the shape of their ratings, market value and age decide the level
-const STYLES = { GK: ['GK', 'Goalkeeper'], CB: ['DF', 'Centre-back', { pac: -3, phy: 4 }], FB: ['DF', 'Full-back', { pac: 10, dri: 8, pas: 6, phy: -5, sho: 4 }], DM: ['MF', 'Defensive midfielder', { def: 13, sho: -5, phy: 7, dri: -3 }], CM: ['MF', 'Central midfielder', {}],
-  AM: ['MF', 'Attacking midfielder', { sho: 8, dri: 6, def: -10 }], WM: ['MF', 'Wide midfielder', { pac: 9, dri: 6, def: -2 }], WG: ['FW', 'Winger', { pac: 9, dri: 9, pas: 6, sho: -5, phy: -9 }], ST: ['FW', 'Striker', { sho: 4, phy: 5, pac: -2 }] };
+const SIDE = { back: { pac: 10, dri: 8, pas: 6, phy: -5, sho: 4 }, mid: { pac: 9, dri: 6, def: -2 }, wing: { pac: 9, dri: 9, pas: 6, sho: -5, phy: -9 } };
+const STYLES = { GK: ['GK', 'Goalkeeper'], LB: ['DF', 'Left-back', SIDE.back], CB: ['DF', 'Centre-back', { pac: -3, phy: 4 }], RB: ['DF', 'Right-back', SIDE.back],
+  DM: ['MF', 'Defensive midfielder', { def: 13, sho: -5, phy: 7, dri: -3 }], CM: ['MF', 'Central midfielder', {}], AM: ['MF', 'Attacking midfielder', { sho: 8, dri: 6, def: -10 }], LM: ['MF', 'Left midfielder', SIDE.mid], RM: ['MF', 'Right midfielder', SIDE.mid],
+  LW: ['FW', 'Left winger', SIDE.wing], ST: ['FW', 'Striker', { sho: 4, phy: 5, pac: -2 }], RW: ['FW', 'Right winger', SIDE.wing] };
+const WANT = { GK: { GK: 1 }, DF: { CB: 4, LB: 2, RB: 2 }, MF: { CM: 3, DM: 2, AM: 1, LM: .6, RM: .6 }, FW: { ST: 3, LW: 1, RW: 1 } }; // a balanced squad
+function lacking(L, pos) { // the position this squad is shortest of in that line
+  const n = k => L.filter(p => p.st === k).length / WANT[pos][k]; return Object.keys(WANT[pos]).reduce((m, k) => n(k) < n(m) ? k : m);
+}
+/* careers from before exact positions: real players get theirs from the squad lists, everyone else by what they are good at and what the club needs */
+function settle(g) {
+  const real = {}; for (const c of Object.values(SQUADS[g.lg] || {})) for (const l of c.split(';')) { const [n, st] = l.split('|'); real[n] = n in real && real[n] !== st ? '' : st; }
+  const C = {}; for (const p of Object.values(g.P)) { const st = (p.rl || !WORLD.real) && real[p.n]; if (st && STYLES[st][0] === p.pos) p.st = st; (C[p.c] = C[p.c] || []).push(p); }
+  for (const L of Object.values(C)) for (const p of L.sort((a, b) => a.id - b.id)) if (!STYLES[p.st]) {
+    const old = p.st, few = (a, b) => L.filter(q => q.st === a).length <= L.filter(q => q.st === b).length ? a : b, wide = p.pac + p.dri - p.phy - p.def;
+    p.st = p.pos === 'GK' ? 'GK' : old === 'FB' ? few('LB', 'RB') : old === 'WG' ? few('LW', 'RW') : old === 'WM' ? few('LM', 'RM') : lacking(L, p.pos);
+    if (!old && p.pos !== 'GK') { const s = lacking(L.filter(q => q !== p), p.pos), side = s[0] === 'L' || s[0] === 'R'; if (side) { const mate = L.filter(q => q.id > p.id && !q.st && q.pos === p.pos); if (mate.some(q => q.pac + q.dri - q.phy - q.def > wide)) p.st = { DF: 'CB', MF: 'CM', FW: 'ST' }[p.pos]; } } // the quicker ones go out wide
+  }
+}
 const SQUADS = {}; // league > club > squad, from players.json (made by tools/build_players.py)
-function loadSquads(rows) { for (const r of rows) (SQUADS[r.l] = SQUADS[r.l] || {})[r.c] = String(r.p).replace(/[<>&"]/g, ''); }
+function loadSquads(rows) { let n = 0; for (const r of rows) (SQUADS[r.l] = SQUADS[r.l] || {})[r.c] = String(r.p).replace(/[<>&"]/g, '').replace(/\|(FB|WG|WM)\|/g, (m, k) => `|${'LR'[n++ % 2]}${{ FB: 'B', WG: 'W', WM: 'M' }[k]}|`); }
 function mkReal(line, c, base) {
   const [n, st, age, r, pot, no] = line.split('|'), p = mkPlayer(STYLES[st][0], +r || Math.round(base + rnd(-5, 3)), +age || ri(20, 31), c, st);
   Object.assign(p, { n, no: +no }, WORLD.real ? { sk: 2, hr: 0, rl: 1 } : {}); if (+pot) p.pot = Math.max(+pot, ovr(p)); return p; // one neutral look for real people, rather than a guess at theirs
 }
-function mkPlayer(pos, target, age, c, st = '') {
+function mkPlayer(pos, target, age, c, st) {
+  st = st || lacking(c >= 0 ? squad(c) : Object.values(G.P).filter(p => p.c < 0), pos);
   const p = { id: ++G.nid, n: nameFor(c), pos, age, c, fit: ri(88, 100), mor: ri(50, 72), inj: 0, susp: 0, yc: 0, g: 0, a: 0, ap: 0, rs: 0, no: 0, sk: ri(0, 4), hr: ri(0, 5), pl: 0, up: 0, pac: 0, sho: 0, pas: 0, dri: 0, def: 0, phy: 0, ref: 0, pot: 0, st, pe: pick(TK), tk: 0, bn: 0, pm: 0, want: 0, rl: 0 }, shape = st && STYLES[st][2] || {};
   for (const k of KEYS) p[k] = clamp(target + OFFS[pos][k] + (shape[k] || 0) + (st ? ri(-3, 3) : ri(-7, 7)), 8, 97);
   const d = target - rate(p, pos); for (const k in WEIGHTS[pos]) p[k] = clamp(Math.round(p[k] + d), 10, 98);
@@ -89,11 +106,19 @@ const nextFix = (c = G.me) => (c === G.me && cupTie()) || G.fix.find(f => f.r ==
 const target = c => { const d = club(c).div; return G.clubs.filter(x => x.div === d).map(x => [x.id, strength(x.id)]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === c) + 1; };
 
 function autoPick(list, form) {
-  const left = list.filter(ok), xi = [], sc = (p, r) => rate(p, r) * (.7 + .3 * p.fit / 100);
+  const left = list.filter(ok), xi = [], sc = (p, f) => rate(p, f[0], spotOf(...f)) * (.7 + .3 * p.fit / 100);
   const order = FORMS[form].map((f, i) => i).sort((a, b) => ['GK', 'FW', 'DF', 'MF'].indexOf(FORMS[form][a][0]) - ['GK', 'FW', 'DF', 'MF'].indexOf(FORMS[form][b][0]));
   for (const i of order) {
-    if (!left.length) break; const r = FORMS[form][i][0];
+    if (!left.length) break; const r = FORMS[form][i];
     const b = left.reduce((m, p) => sc(p, r) > sc(m, r) ? p : m); xi[i] = b; left.splice(left.indexOf(b), 1);
+  }
+  // then swap people about while that makes a better team, so nobody good is wasted out of position
+  const F = FORMS[form], V = new Map(), v = (p, i) => { let m = V.get(p); if (!m) V.set(p, m = []); return m[i] ?? (m[i] = sc(p, F[i])); };
+  for (let go = xi.length > 10 && 1, n = 0; go && n < 12; n++) { go = 0;
+    for (let i = 1; i < 11; i++) {
+      for (let j = i + 1; j < 11; j++) if (v(xi[i], j) + v(xi[j], i) > v(xi[i], i) + v(xi[j], j) + .01) { [xi[i], xi[j]] = [xi[j], xi[i]]; go = 1; }
+      left.forEach((p, k) => { if (v(p, i) > v(xi[i], i) + .01) { left[k] = xi[i]; xi[i] = p; go = 1; } });
+    }
   }
   left.sort((a, b) => ovr(b) - ovr(a)); const gi = left.findIndex(p => p.pos === 'GK'); if (gi > 0) left.unshift(left.splice(gi, 1)[0]);
   return { xi, rest: left };
@@ -106,16 +131,16 @@ function syncOrder() {
   const s = squad(G.me), ids = new Set(s.map(p => p.id));
   const o = G.order.map(i => ids.has(i) ? i : 0), extra = s.filter(p => !o.includes(p.id)).map(p => p.id);
   for (let i = 0; i < 11; i++) if (!o[i]) { // a sold starter: promote the best fit
-    const r = FORMS[me().form][i][0], c = [...o.slice(11).filter(Boolean), ...extra].map(x => G.P[x]).filter(Boolean); if (!c.length) continue;
-    const b = c.reduce((m, p) => rate(p, r) * (ok(p) ? 1 : .1) > rate(m, r) * (ok(m) ? 1 : .1) ? p : m), j = o.indexOf(b.id); if (j >= 0) o[j] = 0; else extra.splice(extra.indexOf(b.id), 1); o[i] = b.id;
+    const f = FORMS[me().form][i], r = f[0], sp = spotOf(...f), c = [...o.slice(11).filter(Boolean), ...extra].map(x => G.P[x]).filter(Boolean); if (!c.length) continue;
+    const b = c.reduce((m, p) => rate(p, r, sp) * (ok(p) ? 1 : .1) > rate(m, r, sp) * (ok(m) ? 1 : .1) ? p : m), j = o.indexOf(b.id); if (j >= 0) o[j] = 0; else extra.splice(extra.indexOf(b.id), 1); o[i] = b.id;
   }
   G.order = [...o.filter(Boolean), ...extra];
 }
 function repair() { // swap unavailable starters; returns the changes made
   syncOrder(); const out = [];
-  for (let i = 0; i < 11; i++) { const p = G.P[G.order[i]]; if (ok(p)) continue; const r = FORMS[me().form][i][0];
+  for (let i = 0; i < 11; i++) { const p = G.P[G.order[i]]; if (ok(p)) continue; const f = FORMS[me().form][i], r = f[0], sp = spotOf(...f);
     const c = G.order.slice(11).map(x => G.P[x]).filter(ok); if (!c.length) continue;
-    const b = c.reduce((m, q) => rate(q, r) > rate(m, r) ? q : m), j = G.order.indexOf(b.id); G.order[i] = b.id; G.order[j] = p.id; out.push([p, b]); }
+    const b = c.reduce((m, q) => rate(q, r, sp) > rate(m, r, sp) ? q : m), j = G.order.indexOf(b.id); G.order[i] = b.id; G.order[j] = p.id; out.push([p, b]); }
   return out;
 }
 function side(c) {

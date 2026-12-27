@@ -78,10 +78,15 @@ const COST = {
   ment: [[1.16, .8], [.98, 1.24]], press: [[.96, .97], [.98, 1.08]], pass: [[1.1, .98], [.99, 1.04]],
   line: [[.92, .92], [1, 1.02]], wide: [[.9, .95], [1.15, 1.04]], tempo: [[.87, .95], [1.08, 1.08]], brk: [[1.07, .92], [1, 1.02]]
 };
-function rate(p, role) {
+/* the exact position of a place in the formation: DF, MF and FW are the lines, these are the jobs people know */
+const spotOf = (role, x, d) => role === 'GK' ? 'GK' : role === 'DF' ? (x < .2 ? 'LB' : x > .8 ? 'RB' : 'CB') : role === 'MF' ? (x < .25 ? 'LM' : x > .75 ? 'RM' : d < .45 ? 'DM' : d > .57 ? 'AM' : 'CM') : x < .25 ? 'LW' : x > .75 ? 'RW' : 'ST';
+/* how well someone does away from their own position. In the same line .95 unless it is here, in another line .85 */
+const NEAR = { 'CM DM': .985, 'AM CM': .985, 'LM RM': .98, 'LW RW': .98, 'LB RB': .96, 'CB LB': .94, 'CB RB': .94, 'LW ST': .965, 'RW ST': .965, 'AM LM': .97, 'AM RM': .97, 'CM LM': .96, 'CM RM': .96, 'DM LM': .93, 'DM RM': .93, 'LM LW': .98, 'RM RW': .98, 'LM RW': .96, 'LW RM': .96, 'LB LM': .96, 'RB RM': .96, 'CB DM': .94, 'AM LW': .96, 'AM RW': .96, 'AM ST': .95 };
+const fitAt = (p, role, spot) => p.pos !== role && (role === 'GK' || p.pos === 'GK') ? .55 : !p.st || !spot || p.st === spot ? (p.pos === role ? 1 : .9) : NEAR[p.st < spot ? p.st + ' ' + spot : spot + ' ' + p.st] || (p.pos === role ? .95 : .85);
+function rate(p, role, spot) {
   let t = 0;
   for (const k in WEIGHTS[role]) t += p[k] * WEIGHTS[role][k];
-  return p.pos === role ? t : t * (role === 'GK' || p.pos === 'GK' ? .5 : .9);
+  return t * fitAt(p, role, spot);
 }
 const ovr = p => Math.round(rate(p, p.pos));
 
@@ -111,7 +116,7 @@ class Match {
   }
   mk(p, s, i) {
     const f = FORMS[this.teams[s].form][i];
-    return { p, s, i, role: f[0], fx: f[1], d: f[2], job: this.jobOf(p, s, f[0], f[1]), lift: this.lift(p, s), x: 0, y: 0, vx: 0, vy: 0, en: p.fit ?? 95, cd: 0, think: .4, yel: 0, rt: 6.2, g: 0, as: 0, ph: rnd(6), dir: s ? Math.PI / 2 : -Math.PI / 2, mins: this.clock, run: 0, stun: 0, hot: 0, sp: 0, mt: 0, mk: null, red: 0, inj: 0, leftAt: 0 };
+    return { p, s, i, role: f[0], fx: f[1], d: f[2], at: fitAt(p, f[0], spotOf(...f)), job: this.jobOf(p, s, f[0], f[1]), lift: this.lift(p, s), x: 0, y: 0, vx: 0, vy: 0, en: p.fit ?? 95, cd: 0, think: .4, yel: 0, rt: 6.2, g: 0, as: 0, ph: rnd(6), dir: s ? Math.PI / 2 : -Math.PI / 2, mins: this.clock, run: 0, stun: 0, hot: 0, sp: 0, mt: 0, mk: null, red: 0, inj: 0, leftAt: 0 };
   }
   jobOf(p, s, role, x) { const t = this.teams[s], j = t.roles && t.roles[p.id]; return t.ai && !j ? autoJob(p, role, x, t.tac) : j && jobsFor(role, x).includes(j) ? j : ''; }
   setTac(s, tac) { Object.assign(this.teams[s].tac, tac); if (this.teams[s].ai) for (const a of this.side(s)) a.job = this.jobOf(a.p, s, a.role, a.fx); }
@@ -131,7 +136,7 @@ class Match {
   side(s) { return this.ag.filter(a => a.s === s); }
   gk(s) { return this.ag.find(a => a.s === s && a.role === 'GK') || this.side(s)[0]; }
   eff(a, k) {
-    const p = a.p, fitRole = p.pos === a.role ? 1 : (p.pos === 'GK' || a.role === 'GK') ? .55 : .9;
+    const p = a.p, fitRole = a.at || (a.at = fitAt(p, a.role, spotOf(a.role, a.fx, a.d)));
     return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * a.lift * ((JOBS[a.job] || NOJOB).k[k] || 1) * (this.mkt && this.mkt[1 - a.s] === a && this.held(1 - a.s) ? .9 : 1) * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s || this.nt ? 1 : 1.025); // nt: a neutral ground
   }
   held(s) { const m = this.mkr[s], t = this.mkt[s]; return !!m && hyp(m.x, m.y, t.x, t.y) < 6; }
@@ -463,7 +468,7 @@ class Match {
     this.setForm(s, this.teams[s].form);
   }
   /* ---- moving players who are already on the pitch ---- */
-  put(a, role, x, d) { a.role = role; a.fx = x; a.d = d; a.mk = null; a.mt = 0; a.job = this.jobOf(a.p, a.s, role, x); }
+  put(a, role, x, d) { a.role = role; a.fx = x; a.d = d; a.mk = null; a.mt = 0; a.at = fitAt(a.p, role, spotOf(role, x, d)); a.job = this.jobOf(a.p, a.s, role, x); }
   on(s, id) { return this.ag.find(a => a.s === s && a.p.id === id); }
   swap(s, id1, id2) {
     const a = this.on(s, id1), b = this.on(s, id2); if (!a || !b || a === b) return false;
@@ -484,7 +489,7 @@ class Match {
   hurt(a) {
     a.inj = 1 + Math.floor(rnd(1) ** 2 * 7); this.log('injury', a.s, a);
     const t = this.teams[a.s], opts = this.bench(a.s);
-    if (this.subs[a.s] > 0 && opts.length) this.sub(a.s, a.p.id, opts.reduce((m, p) => rate(p, a.role) > rate(m, a.role) ? p : m).id);
+    if (this.subs[a.s] > 0 && opts.length) this.sub(a.s, a.p.id, opts.reduce((m, p) => rate(p, a.role, spotOf(a.role, a.fx, a.d)) > rate(m, a.role, spotOf(a.role, a.fx, a.d)) ? p : m).id);
     else a.en = Math.min(a.en, 35);
   }
   bench(s) { return this.teams[s].bench.filter(p => !this.used[s].has(p.id)); }
@@ -515,7 +520,7 @@ class Match {
     if (!t.mark && this.clock > 20) { const star = this.side(1 - s).filter(a => a.role !== 'GK').sort((a, b) => b.g * 3 + b.rt - a.g * 3 - a.rt)[0]; if (star && star.g > 1) this.setMark(s, star.p.id); } // two goals earns a shadow
     if (this.subs[s] < 2 && this.clock < 80) return;
     const tired = this.side(s).filter(a => a.role !== 'GK').sort((p, q) => p.en - q.en)[0], opts = this.bench(s).filter(p => p.pos === tired?.role);
-    if (tired && tired.en < 72 && opts.length) this.sub(s, tired.p.id, opts.sort((p, q) => rate(q, q.pos) - rate(p, p.pos))[0].id);
+    if (tired && tired.en < 72 && opts.length) this.sub(s, tired.p.id, opts.sort((p, q) => rate(q, q.pos, spotOf(tired.role, tired.fx, tired.d)) - rate(p, p.pos, spotOf(tired.role, tired.fx, tired.d)))[0].id);
   }
   finish() { // play the rest without drawing
     for (const t of this.teams) t.ai = true;

@@ -248,14 +248,14 @@ function watch(id) { // returns 'ok' or a reason
 const HUNT = { now: ['Best now', 'the best players who might join you'], young: ['Young talent', 'players aged 21 or under who can improve'], cheap: ['In budget', 'good players you can afford'] };
 function hunt(pos, w) { if (freeScouts() < 1) return 'All your scouts are busy.'; G.sj.push({ pos, w, t: 3 }); return 'ok'; }
 function finds(pos, w) { // three players who fit, not always the top three
-  const lv = strength(G.me), L = Object.values(G.P).filter(p => p.c >= 0 && p.c !== G.me && (pos === 'all' || p.pos === pos) && !G.kn.includes(p.id) && !watching(p.id) && !going(p.id) && !loan(p.id) && ovr(p) <= lv + (p.pe === 'ambitious' ? 5 : 9) && (w === 'young' ? p.age <= 21 && ovr(p) > lv - 16 && growth(p) > 1 : ovr(p) > lv - 10) && (w !== 'cheap' || deal(p.id).price <= me().money));
+  const lv = strength(G.me), L = Object.values(G.P).filter(p => p.c >= 0 && p.c !== G.me && (pos === 'all' || p.st === pos || p.pos === pos) && !G.kn.includes(p.id) && !watching(p.id) && !going(p.id) && !loan(p.id) && ovr(p) <= lv + (p.pe === 'ambitious' ? 5 : 9) && (w === 'young' ? p.age <= 21 && ovr(p) > lv - 16 && growth(p) > 1 : ovr(p) > lv - 10) && (w !== 'cheap' || deal(p.id).price <= me().money));
   return L.map(p => [w === 'young' ? p.pot : ovr(p) + (w === 'now' ? 0 : p.age < 28 ? 2 : 0), p]).sort((a, b) => b[0] - a[0]).slice(0, 9).sort(() => Math.random() - .5).slice(0, 3).map(x => x[1]);
 }
 function scoutsWeek() {
   for (const j of G.sj) j.t--; const done = G.sj.filter(j => j.t <= 0); G.sj = G.sj.filter(j => j.t > 0);
   for (const j of done) {
-    if (j.id) { const p = G.P[j.id]; if (!p || p.c === G.me) continue; learn(p.id); G.nr++; news(`Scout report: ${p.n}, ${p.pos}, rated ${ovr(p)}. ${GROW[growth(p)]}.`, 'good'); continue; }
-    const L = finds(j.pos, j.w); if (!L.length) { news('Your scout came back without finding anyone who fits.'); continue; } learn(...L.map(p => p.id)); G.nr += L.length; news(`Your scout recommends ${L.map(p => `${p.n} (${p.pos}, ${ovr(p)})`).join(', ')}.`, 'good');
+    if (j.id) { const p = G.P[j.id]; if (!p || p.c === G.me) continue; learn(p.id); G.nr++; news(`Scout report: ${p.n}, ${p.st}, rated ${ovr(p)}. ${GROW[growth(p)]}.`, 'good'); continue; }
+    const L = finds(j.pos, j.w); if (!L.length) { news('Your scout came back without finding anyone who fits.'); continue; } learn(...L.map(p => p.id)); G.nr += L.length; news(`Your scout recommends ${L.map(p => `${p.n} (${p.st}, ${ovr(p)})`).join(', ')}.`, 'good');
   }
 }
 const GROW = ['At their peak', 'Close to their peak', 'Plenty of room to grow', 'Could be outstanding'], GROW2 = ['at peak', 'near peak', 'can improve', 'big talent'];
@@ -403,7 +403,7 @@ function cupNews() { const L = G.cups.filter(c => c.k !== 'dom' && c.on.includes
 
 /* ---------- bring older saves up to date ---------- */
 function migrate(g) {
-  if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl', 'pd', 'sn']) p[k] = p[k] || 0; p.st = p.st || ''; }
+  if (!g) return g; for (const p of Object.values(g.P)) { if (!TRAITS[p.pe]) p.pe = pick(TK); for (const k of ['tk', 'bn', 'pm', 'want', 'rl', 'pd', 'sn']) p[k] = p[k] || 0; p.st = p.st || ''; } settle(g);
   // market entries marked ap came from opening a profile, which no longer lists anyone
   for (const c of g.clubs) { c.ch = c.ch || newChair(); if (c.fund === undefined) c.fund = fundFor(c); } g.short = g.short || []; g.cold = g.cold || []; g.market = g.market.filter(m => !m.ap);
   g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];

@@ -5,9 +5,18 @@ DATA_DIR/wiki.json    from tools/fetch_squads.py, English Wikipedia (CC BY-SA 4.
 Ratings are this game's own estimate, worked out from market value and age."""
 import csv, json, math, os, re, sys, unicodedata, collections
 D = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)) + '/../'
-STYLE = {'Goalkeeper': 'GK', 'Centre-Back': 'CB', 'Left-Back': 'FB', 'Right-Back': 'FB', 'Defensive Midfield': 'DM', 'Central Midfield': 'CM', 'Attacking Midfield': 'AM',
-         'Left Midfield': 'WM', 'Right Midfield': 'WM', 'Left Winger': 'WG', 'Right Winger': 'WG', 'Second Striker': 'ST', 'Centre-Forward': 'ST'}
-GROUP = dict(GK='GK', CB='DF', FB='DF', DM='MF', CM='MF', AM='MF', WM='MF', WG='FW', ST='FW')
+STYLE = {'Goalkeeper': 'GK', 'Centre-Back': 'CB', 'Left-Back': 'LB', 'Right-Back': 'RB', 'Defensive Midfield': 'DM', 'Central Midfield': 'CM', 'Attacking Midfield': 'AM',
+         'Left Midfield': 'LM', 'Right Midfield': 'RM', 'Left Winger': 'LW', 'Right Winger': 'RW', 'Second Striker': 'ST', 'Centre-Forward': 'ST'}
+GROUP = dict(GK='GK', CB='DF', LB='DF', RB='DF', DM='MF', CM='MF', AM='MF', LM='MF', RM='MF', LW='FW', RW='FW', ST='FW')
+WANT = {'DF': dict(CB=4, LB=2, RB=2), 'MF': dict(CM=3, DM=2, AM=1), 'FW': dict(ST=3, LW=1, RW=1)}
+def settle(rows):  # the source only says defender, midfielder or forward for some: they take the places their squad is shortest of
+    have = collections.Counter(r[1] for r in rows)
+    out = []
+    for r in rows:
+        if r[1][0] == '?':
+            w = WANT[r[1][1:]]; st = min(w, key=lambda k: have[k] / w[k]); have[st] += 1; r = (r[0], st, *r[2:])
+        out.append(r)
+    return out
 TOP = {  # our name: source name, where they differ by more than FC/AC and the like
  'Brighton': 'Brighton & Hove Albion', 'Bournemouth': 'AFC Bournemouth', 'Atlético Madrid': 'Atlético de Madrid', 'Athletic Club': 'Athletic Bilbao', 'Real Betis': 'Real Betis Balompié',
  'Celta Vigo': 'Celta de Vigo', 'Espanyol': 'RCD Espanyol Barcelona', 'Osasuna': 'CA Osasuna', 'Alavés': 'Deportivo Alavés', 'Deportivo La Coruña': 'Deportivo A Coruña', 'Inter': 'Inter Milan',
@@ -59,7 +68,7 @@ for lg, (d1, d2) in leagues.items():
                 c = [r for r in byname.get(fold(n), []) if not born or r['date_of_birth'][:4] == str(born)]
                 c = c[0] if len(c) == 1 and (born or GROUP[STYLE.get(c[0]['sub_position'], 'CM')] == pos) else None
                 st = STYLE.get(c['sub_position']) if c else None
-                if not st or GROUP[st] != pos: st = {'GK': 'GK', 'DF': 'CB', 'MF': 'CM', 'FW': 'ST'}[pos]
+                if not st or GROUP[st] != pos: st = 'GK' if pos == 'GK' else '?' + pos
                 by = born or (int(c['date_of_birth'][:4]) if c and c['date_of_birth'] else 0); age = 2026 - by if by else 0
                 mv = float(c['market_value_in_eur'] or 0) if c else 0
                 if mv and age: now, pot = rating(mv, age, st); now = max(base - 8, min(base + 8, now)); pot = max(now, pot)
@@ -71,6 +80,7 @@ for lg, (d1, d2) in leagues.items():
                 if r['current_club_name'] == SECOND[name] and r['last_season'] == '2025' and r['player_id'] not in topids and r['sub_position'] and r['date_of_birth']:
                     st = STYLE[r['sub_position']]; age = 2026 - int(r['date_of_birth'][:4]); now, pot = rating(float(r['market_value_in_eur'] or 100000), age, st); rows.append((tidy(r['name']), st, age, now, pot, 0))
             rows = choose(rows)
+        rows = settle(rows)
         if rows: out[lg][name] = rows
         report.append((lg, 2, name, len(rows)))
 # one record per line: league, club, squad. A player is name|style|age|rating|potential|shirt number; rating 0 = the game picks a level that suits the club

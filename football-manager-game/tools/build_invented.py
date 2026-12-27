@@ -54,7 +54,7 @@ AS Brumeval,Noirmont-sur-Lac,FC Chantebise,Stade Fermanois,Montclair-les-Pins,US
 COLOURS = "#c8202f #0057b8 #1c1c1c #ffffff #fdc52f #0b6b35 #6c1d45 #6cabdd #132257 #f47b20 #5b2d90 #0f8a8a #8b1e2d #d9d9d9".split()
 LIGHT = {"#ffffff", "#fdc52f", "#6cabdd", "#f47b20", "#d9d9d9"}
 PATTERNS = ["plain"] * 6 + ["stripes"] * 4 + ["hoops", "hoops", "halves", "sash"]
-SQUAD = ["GK", "CB", "CB", "FB", "FB", "DM", "CM", "AM", "WG", "WG", "ST"] + ["CB", "FB", "CM", "CM", "ST", "WM", "GK"] + ["CB", "CB", "FB", "DM", "CM", "AM", "ST", "GK"]
+SQUAD = ["GK", "CB", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"] + ["CB", "LB", "CM", "CM", "ST", "LM", "GK"] + ["CB", "CB", "RB", "DM", "RM", "AM", "ST", "GK"]
 
 real_rows = json.loads((HERE / "players.json").read_text())
 real_clubs = (HERE / "clubs.js").read_text()
