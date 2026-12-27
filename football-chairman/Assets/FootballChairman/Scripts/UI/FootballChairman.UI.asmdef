@@ -1,0 +1,13 @@
+{
+    "name": "FootballChairman.UI",
+    "rootNamespace": "FootballChairman.UI",
+    "references": ["FootballChairman.Simulation"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "noEngineReferences": false
+}

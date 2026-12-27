@@ -1,0 +1,13 @@
+{
+    "name": "FootballChairman.Editor",
+    "rootNamespace": "FootballChairman.EditorTools",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "noEngineReferences": false
+}
