@@ -1,0 +1,30 @@
+{
+  "appId": "app.touchlinemanager.game",
+  "appName": "Touchline",
+  "webDir": "www",
+  "backgroundColor": "#0e3a28",
+  "zoomEnabled": false,
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 4000,
+      "launchAutoHide": true,
+      "backgroundColor": "#0e3a28",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "server": {
+    "errorPath": "old.html"
+  },
+  "android": {
+    "minWebViewVersion": 103
+  }
+}

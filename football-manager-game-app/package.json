@@ -1,0 +1,23 @@
+{
+  "name": "touchline-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Touchline with invented clubs, packaged for Android and iPhone",
+  "scripts": {
+    "www": "python3 tools/build_www.py",
+    "sync": "npm run www && cap sync",
+    "android:test": "npm run sync && cd android && ./gradlew assembleDebug",
+    "android:store": "npm run sync && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/preferences": "^8.0.2",
+    "@capacitor/splash-screen": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

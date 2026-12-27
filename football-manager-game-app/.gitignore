@@ -1,0 +1,6 @@
+node_modules/
+www/
+# the key that signs the store version: keep it private and backed up
+android/keystore.properties
+*.jks
+upload.keystore
