@@ -90,6 +90,29 @@ function rate(p, role, spot) {
 }
 const ovr = p => Math.round(rate(p, p.pos));
 
+/* what beats an opponent. u is their settings, A our eleven and B theirs, as {p, role, x}. Each answer is [setting, value, why, what doing the opposite costs].
+   The assistant's tips are this list, and both sides are judged by it, so good advice always counts in the match */
+function answers(u, A, B) {
+  const L = [], add = (...a) => L.push(a), mean = (l, f) => l.length ? l.reduce((n, a) => n + f(a), 0) / l.length : 60, of = (l, r) => l.filter(a => a.role === r), top = l => of(l, 'FW').reduce((m, a) => !m || a.p.pac > m.p.pac ? a : m, null);
+  const quick = top(B), ours = top(A), back = mean(of(A, 'DF'), a => a.p.pac), D = of(B, 'DF'), gap = mean(B, a => ovr(a.p)) - mean(A, a => ovr(a.p)), run = quick && quick.p.pac > back + 8;
+  if (u.press > 0) add('pass', 1, 'Long passing goes over their high press.', 'Short passing plays into their high press.');
+  if (u.line > 0) add('tempo', 1, ours && ours.p.pac > mean(D, a => a.p.pac) + 4 ? `Their line is high. A fast tempo lets ${ours.p.n} run in behind.` : 'Their line is high, so a fast tempo hurts them.', 'Their line is high, and a slow tempo gives them time to get back.');
+  if (run) add('line', -1, `${quick.p.n} is quicker than your defence. A deep line takes the space away.`, `${quick.p.n} can run in behind your high line.`);
+  if (u.line < 0) add('tempo', -1, 'They sit deep. A slow tempo works better than rushing.', 'They sit deep, so a fast tempo only rushes your attacks.');
+  if (D.length) { const r = a => Math.round(rate(a.p, 'DF')), w = D.reduce((m, a) => r(a) < r(m) ? a : m); // their left is our right
+    if (r(w) < mean(D, r) - 2) add('focus', w.x < .34 ? 1 : w.x > .66 ? -1 : 2, `${w.p.n} is their weakest defender, rated ${r(w)}. Attack ${w.x < .34 ? 'down your right' : w.x > .66 ? 'down your left' : 'through the middle'}.`, ''); }
+  if (u.pass < 0 && !run) add('press', 1, 'They build with short passes. A high press forces mistakes.', 'They build with short passes, and standing off lets them.');
+  if (u.wide < 0 && gap <= 4) add('wide', 1, 'They play narrow. Your width gets around them.', 'They play narrow, and so do you. There is no way through.');
+  if (gap > 4 && !run) add('ment', -1, 'They are stronger than you. Defend keeps the score down.', 'They are stronger than you, and attacking leaves you open.');
+  if (gap < -4) add('ment', 1, 'You are the stronger side. Attack makes more chances, and that suits you.', 'You are the stronger side. Defending wastes that.');
+  return L;
+}
+const DEEP = 2.5, READ = .08; // how much each answer is worth in chances, for and against
+function planFit(t, L) { // how many answers a plan uses, less the ones it gets backwards
+  const use = L.filter(a => t[a[0]] === a[1]), wrong = L.filter(a => a[3] && t[a[0]] === -a[1]); const cap = v => Math.max(-3, Math.min(3, v));
+  return { n: cap(use.length - wrong.length), v: cap(use.reduce((n, a) => n + (a[0] === 'line' ? DEEP : 1), 0) - wrong.length), use, wrong }; // v is what it is worth: dropping deep gives up most, so it earns most
+}
+
 class Match {
   /* team: {club, xi:[11 players by slot], bench:[players], form, tac:{ment,press,pass}, ai:bool} */
   constructor(home, away) {
@@ -374,9 +397,11 @@ class Match {
     if (f.cross && a === f.to) { const o = this.near(a.x, a.y, q => q.s !== a.s && q.role !== 'GK'); this.shoot(a, o ? hyp(o.x, o.y, a.x, a.y) : 9, 'head', f.q); }
   }
 
+  read(s) { const e = q => this.side(q).map(a => ({ p: a.p, role: a.role, x: a.fx })); return planFit(this.teams[s].tac, answers(this.teams[1 - s].tac, e(s), e(1 - s))); } // how well side s has read the other
   price(s) { // what each side's settings do to a chance for side s
     const t = this.teams[s].tac, u = this.teams[1 - s].tac; let v = (SHAPE[this.teams[s].form] || [1, 1])[0] * (SHAPE[this.teams[1 - s].form] || [1, 1])[1];
     for (const k in COST) { const a = t[k], b = u[k]; if (a) v *= 1 + (COST[k][a > 0 ? 1 : 0][0] - 1) * Math.abs(a); if (b) v *= 1 + (COST[k][b > 0 ? 1 : 0][1] - 1) * Math.abs(b); }
+    v *= (1 + READ * this.read(s).v) * (1 - READ * .8 * this.read(1 - s).v);
     v *= 1 + CLASH.long * t.pass * u.press - CLASH.wide * t.wide * u.wide + CLASH.fast * t.tempo * u.line;
     if (u.press * u.line < 0) v *= 1.12; // pressing and defensive line pulling apart leaves a hole in midfield
     if (u.ment < 0 && u.wide > 0) v *= 1.13; // defending while spread out leaves gaps between the players

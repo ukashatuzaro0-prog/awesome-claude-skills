@@ -200,17 +200,9 @@ function prepare(t, o) {
 function scout(c) {
   const k = club(c), t = fullTac(k.tac), { xi } = autoPick(squad(c), k.form), us = G.order.slice(0, 11).map(i => G.P[i]).filter(Boolean), of = (L, r) => L.filter(p => p.pos === r), best = L => [...L].sort((a, b) => b.pac - a.pac)[0];
   const quick = best(of(xi, 'FW')), ours = best(of(us, 'FW')), theirBack = avg(of(xi, 'DF'), 'pac'), ourBack = avg(of(us, 'DF'), 'pac'), stars = xi.filter(p => p.pos !== 'GK').sort((a, b) => ovr(b) - ovr(a)), tips = [];
-  if (t.press > 0) tips.push(['pass', 1, 'Long passing goes over their high press.']);
-  if (t.line > 0) tips.push(['tempo', 1, ours && ours.pac > theirBack + 4 ? `Their line is high. A fast tempo lets ${ours.n} run in behind.` : 'Their line is high, so a fast tempo hurts them.']);
-  if (quick && quick.pac > ourBack + 8) tips.push(['line', -1, `${quick.n} is quicker than your defence. A deep line takes the space away.`]);
-  if (t.line < 0) tips.push(['tempo', -1, 'They sit deep. A slow tempo works better than rushing.']);
-  const F = FORMS[k.form], weak = xi.map((p, i) => ({ p, r: Math.round(rate(p, 'DF')), role: F[i][0], x: F[i][1] })).filter(a => a.role === 'DF').sort((a, b) => a.r - b.r)[0]; // their left is our right
-  if (weak && weak.r < avg(of(xi, 'DF').map(p => ({ r: rate(p, 'DF') })), 'r') - 2) tips.push(['focus', weak.x < .34 ? 1 : weak.x > .66 ? -1 : 2, `${weak.p.n} is their weakest defender, rated ${weak.r}. Attack ${weak.x < .34 ? 'down your right' : weak.x > .66 ? 'down your left' : 'through the middle'}.`]);
-  if (t.wide > 0) tips.push(['wide', 1, 'They play wide. Match their width to keep the game tight, or go narrow for an open one.']);
-  if (t.wide < 0) tips.push(['wide', 1, 'They play narrow. Your width opens the game up at both ends.']);
-  const gap = strength(c) - strength(G.me); if (gap > 4) tips.push(['ment', -1, 'They are stronger than you. Defend keeps the score down.']); else if (gap < -4) tips.push(['ment', 1, 'You are the stronger side. Attack makes more chances for both teams, and that suits you.']);
+  const list = (L, f) => L.map((p, i) => p && { p, role: FORMS[f][i][0], x: FORMS[f][i][1] }).filter(Boolean), all = answers(t, list(G.order.slice(0, 11).map(i => G.P[i]), me().form), list(xi, k.form)); tips.push(...all);
   if (!tips.length) tips.push([null, 0, `${stars[0].n} is their best player. Think about man-marking.`]);
-  return { way: WAYS[k.way] ? WAYS[k.way][0] : WAYS.mixed[0], tac: t, form: k.form, xi, stars: stars.slice(0, 3), tips, theirBack, ourBack, quick, ours };
+  return { way: WAYS[k.way] ? WAYS[k.way][0] : WAYS.mixed[0], tac: t, form: k.form, xi, stars: stars.slice(0, 3), tips, all, theirBack, ourBack, quick, ours };
 }
 
 function apply(f, m) {
