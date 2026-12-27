@@ -130,7 +130,7 @@ function chooser(list, act, heading, note) {
 const HELP = [['Your job', 'Win matches and finish where the chairman asks. Tap the chairman on Home to see the target. If their confidence reaches zero, you lose the job.'], ['Before a match', 'On Squad, tap a player and then another to swap them, or tap Pick best. Your assistant’s tip on Home says what may work against the next team.'],
   ['Positions', `${Object.entries(STYLES).map(([k, s]) => `${k} is ${s[1].toLowerCase()}`).join(', ')}. Players do best in their own position. Nearby ones cost them a little, and others cost more.`],
   ['During a match', 'You can pause, make subs and change tactics at any time. Tap the numbers above the pitch for advice. Highlights shows only the big moments.'], ['Transfers', 'Buy, borrow or sign players for free when their contracts end. A rating like 78–84 means you have not seen that player yet, so send a scout.'],
-  ['Contracts and training', 'Both are on Squad. Renew contracts before they end, or players leave for nothing. Give young players a skill to work on.'], ['Money', 'Wages go out every week, and home matches bring money in. On Club, you can spend it on the stadium, training ground and academy.'], ['Saving', 'The game saves by itself, even in the middle of a match.']];
+  ['Contracts and training', 'Both are on Squad. Renew contracts before they end, or players leave for nothing. Give young players a skill to work on.'], ['Difficulty', 'Choose Easy, Normal or Hard when you start a career. You can change it later on Club, and it counts from your next match.'], ['Money', 'Wages go out every week, and home matches bring money in. On Club, you can spend it on the stadium, training ground and academy.'], ['Saving', 'The game saves by itself, even in the middle of a match.']];
 const helpSheet = () => open(head('How to play') + `<div class="stack">${HELP.map(([t, d]) => `<div><h3 style="margin-bottom:4px">${t}</h3><p>${d}</p></div>`).join('')}${btn('close', 'Got it')}</div>`);
 /* ---------- your own club ---------- */
 const PAINT = [['White', '#ffffff'], ['Black', '#1c1c1c'], ['Red', '#d71920'], ['Maroon', '#6c1d45'], ['Orange', '#f47b20'], ['Yellow', '#fdd835'], ['Green', '#0b6b35'], ['Sky blue', '#6cabdd'], ['Blue', '#0057b8'], ['Navy', '#132257'], ['Purple', '#5b2d90'], ['Pink', '#f49ac1']];
@@ -145,9 +145,10 @@ function ownForm() {
   view.scrollTop = y;
 }
 const ncFresh = () => { ncShow(); $('[data-own=sh]').placeholder = ncLook().sh || 'Three letters'; $('[data-own=ground]').placeholder = ncLook().ground; }, ncShow = () => { $('#ncv').innerHTML = ncView(); };
+const hardRow = () => `<div id="hard">${seg('level', G.df, Object.entries(HARD).map(([k, v]) => [k, v.n]))}<p class="sm dim" style="margin-top:8px">${hard().d}</p></div>`;
 function pickClub() {
   chooser(G.clubs, 'job', 'Choose your club', `Start in ${theDiv(divs()[0])}, or take on the longer climb from ${theDiv(divs()[1])}.`);
-  view.firstElementChild.insertAdjacentHTML('beforeend', `<div style="margin-top:14px">${btn('own', 'Create your own club')}</div>`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`);
+  view.firstElementChild.insertAdjacentHTML('beforeend', `<h2 style="margin:18px 0 8px">Difficulty</h2>${hardRow()}<div style="margin-top:18px">${btn('own', 'Create your own club')}</div>`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('fresh2', 'Back to countries', 'alt')}</div>`);
 }
 function render() {
   if (!G || G.me < 0) return title(); if (M) return;
@@ -251,6 +252,7 @@ ${o.length > 18 ? `<div class="sec"><h2>Reserves</h2></div>${o.slice(18).map(p =
 <div class="pad"><h2 style="margin-bottom:10px">Money</h2>${f ? `<ul class="list">${[['Gate receipts', f.gate, f.att ? f.att.toLocaleString('en-GB') + ' fans' : 'Away'], ['Sponsors', f.sponsor, ''], ['Wages', -f.wages, ''], ['Facilities and staff', -f.up, '']].map(([t, v, n]) => `<li class="row"><span class="grow">${t} <span class="sm dim">${n}</span></span><b class="${v < 0 ? 'bad' : v ? 'good' : ''}">${cash(v)}</b></li>`).join('')}<li class="row"><b class="grow">Last week</b><b>${cash(f.gate + f.sponsor - f.wages - f.up)}</b></li></ul>` : `<p class="dim">Weekly wages are ${cash(w)}. Income arrives after your first match.</p>`}</div>
 ${G.hist.length ? `<div class="pad"><h2 style="margin-bottom:6px">History</h2><ul class="list">${G.hist.map(h => `<li>Season ${h.season}: ${ord(h.pos)} with ${h.cn}, ${h.dn}${(L => L.length ? `. <span class="gold">Won the ${L.map(x => x[0]).join(' and the ')}</span>` : '')((h.cups || []).filter(x => x[2]))}</li>`).join('')}</ul></div>` : ''}
 <div class="pad stack"><h2>Your career</h2><p class="dim">Reputation ${Math.round(G.rep)} of 100. ${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) || 'No'} job${G.jobs.length + (G.round < 3 ? G.abroad.length : 0) === 1 ? '' : 's'} open to you now.</p>${btn('career', 'Look for a new club')}</div>
+<div class="pad"><h2 style="margin-bottom:10px">Difficulty</h2>${hardRow()}</div>
 ${c.own ? `<div class="pad stack"><h2>Your own club</h2>${btn('ownedit', 'Change name, colours or badge', 'alt')}</div>` : ''}
 <div class="pad stack">${btn('sound', set.sound ? 'Turn sound off' : 'Turn sound on', 'alt')}${btn('help', 'How to play', 'alt')}${btn('move', 'Move this career to another device', 'alt')}${btn('quit', 'Back to title', 'alt')}${G.lg ? CREDIT : ''}</div>`;
   }
@@ -565,6 +567,7 @@ const A = {
   async league(k) {
     if (!await squads) { toast('The squads did not load. Check your connection and try again.'); squads = getSquads(); return; }
     newGame(k); pickClub(); },
+  level(k) { G.df = k; const picking = G.me < 0; $('#hard').outerHTML = hardRow(); if (!picking) { save(); toast(`${hard().n} from your next match`); } },
   help() { helpSheet(); }, own() { ncEdit = false; nc = nc || { name: '', sh: '', ground: '', a: 8, b: 0, pat: 'plain', bd: 'shield' }; view.dataset.tab = ''; ownForm(); }, nclist() { view.dataset.tab = ''; pickClub(); },
   paint(k, i) { const o = k === 'a' ? 'b' : 'a'; i = +i; if (nc[o] === i) nc[o] = nc[k]; nc[k] = i; ownForm(); }, ncpat(v) { nc.pat = v; ownForm(); }, ncbd(v) { nc.bd = v; ownForm(); },
   ncnext() { const no = lookWrong(ncLook()); if (no) return toast(no); view.dataset.tab = ''; chooser(G.clubs, 'place', `A place for ${ncLook().name}`, `${WORLD.pick} You take over its division, money and ground size. The higher the squad rating, the easier the start.`); view.insertAdjacentHTML('beforeend', `<div class="pad">${btn('own', 'Back to your club', 'alt')}</div>`); },

@@ -137,7 +137,7 @@ class Match {
   gk(s) { return this.ag.find(a => a.s === s && a.role === 'GK') || this.side(s)[0]; }
   eff(a, k) {
     const p = a.p, fitRole = a.at || (a.at = fitAt(p, a.role, spotOf(a.role, a.fx, a.d)));
-    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * a.lift * ((JOBS[a.job] || NOJOB).k[k] || 1) * (this.mkt && this.mkt[1 - a.s] === a && this.held(1 - a.s) ? .9 : 1) * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s || this.nt ? 1 : 1.025); // nt: a neutral ground
+    return p[k] * fitRole * (.78 + .22 * a.en / 100) * (.96 + (p.mor ?? 60) / 1250) * this.boost[a.s] * (this.edge ? this.edge[a.s] : 1) * a.lift * ((JOBS[a.job] || NOJOB).k[k] || 1) * (this.mkt && this.mkt[1 - a.s] === a && this.held(1 - a.s) ? .9 : 1) * (k === 'def' && p.pe === 'fiery' ? 1.04 : 1) * (this.lead[a.s] ? 1.012 : 1) * (a.s || this.nt ? 1 : 1.025); // nt: a neutral ground
   }
   held(s) { const m = this.mkr[s], t = this.mkt[s]; return !!m && hyp(m.x, m.y, t.x, t.y) < 6; }
   log(type, s, a, extra) {

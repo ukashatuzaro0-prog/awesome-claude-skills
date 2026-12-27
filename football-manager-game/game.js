@@ -65,7 +65,7 @@ function number(c) {
   for (const p of squad(c).sort((a, b) => 'GDMF'.indexOf(a.pos[0]) - 'GDMF'.indexOf(b.pos[0]))) if (!p.no) { while (used.has(n)) n++; p.no = n; used.add(n); }
 }
 function newGame(lg) {
-  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null, plans: [null, null, null], short: [], cold: [], jobs: [], talks: [], moves: [], abroad: [], pre: [], ren: 0, loans: [], kn: [], sj: [], met: [], nr: 0, ind: {} };
+  G = { v: 2, lg, cid: Date.now(), nid: 0, P: {}, clubs: [], season: 1, round: 0, me: -1, order: [], news: [], offers: [], market: [], listed: [], board: 60, hist: [], train: 'tec', fin: [], fix: null, over: null, plans: [null, null, null], short: [], cold: [], jobs: [], talks: [], moves: [], abroad: [], pre: [], ren: 0, loans: [], kn: [], sj: [], met: [], nr: 0, ind: {}, df: 'normal' };
   LEAGUES[lg].t.forEach((rows, div) => rows.split('\n').forEach(l => {
     const [name, sh, c1, c2, pat, ground, cap, r] = l.split('|'), base = +r, id = G.clubs.length;
     G.clubs.push({ id, name, sh, c1, c2, pat, ground, div, base, cap: Math.round(cap * 1000), money: Math.round((div ? 12 * Math.exp((base - 62) * .12) : 25 * Math.exp((base - 70) * .19))) * 1e5, stad: 1, tg: div ? 1 : 2, ya: div ? 1 : 2, form: pick(Object.keys(FORMS)), tac: { ment: 0, press: ri(-1, 1), pass: ri(-1, 1) } });
@@ -148,7 +148,14 @@ function side(c) {
   if (c === G.me) { const o = G.order.map(i => G.P[i]); return { club: k, xi: o.slice(0, 11), bench: o.slice(11).filter(ok).slice(0, 7), form: k.form, tac: { ...k.tac }, ai: false, roles: { ...k.roles }, sets: { ...k.sets }, mark: k.mark || 0 }; }
   const { xi, rest } = autoPick(squad(c), k.form); return { club: k, xi, bench: rest.slice(0, 7), form: k.form, tac: fullTac(k.tac), ai: true, roles: {}, sets: {}, mark: 0 };
 }
-const makeMatch = f => { const h = side(f.h), a = side(f.a); prepare(h, a); prepare(a, h); const m = new Match(h, a); m.ko = f.ko || null; m.nt = f.nt ? 1 : 0; return m; };
+/* how hard a career is: us, them = how much each side lifts its game in our matches, lose = how fast the chairman loses faith */
+const HARD = {
+  easy: { n: 'Easy', us: 1.05, them: 1, lose: .6, d: 'Your players do better in matches, and the chairman is slower to lose faith in you.' },
+  normal: { n: 'Normal', us: 1, them: 1, lose: 1, d: 'Every club plays by the same rules.' },
+  hard: { n: 'Hard', us: 1, them: 1.035, lose: 1.3, d: 'Other clubs do a little better against you, and the chairman is quicker to lose faith in you.' }
+};
+const hard = () => HARD[G.df] || HARD.normal;
+const makeMatch = f => { const h = side(f.h), a = side(f.a); prepare(h, a); prepare(a, h); const m = new Match(h, a); m.ko = f.ko || null; m.nt = f.nt ? 1 : 0; if (f.h === G.me || f.a === G.me) m.edge = f.h === G.me ? [hard().us, hard().them] : [hard().them, hard().us]; return m; };
 
 /* ---------- how clubs like to play ---------- */
 const WAYS = { // the words, the settings, and which squads they suit (each strength is compared with the rest of the division)

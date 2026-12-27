@@ -52,7 +52,7 @@ const CHAIR = {
   careful: { n: 'Careful', d: 'Watches every pound.', lose: .9, win: 1, cash: .6, say: ['Good results and good books. Well done.', 'Mind the money, please.', 'This is costing the club dearly.'] }
 };
 const newChair = () => ({ n: pick(FIRST) + ' ' + pick(LAST), t: pick(Object.keys(CHAIR)) });
-const chair = () => me().ch, chairT = () => CHAIR[chair().t], chairSays = () => chairT().say[G.board >= 60 ? 0 : G.board >= 28 ? 1 : 2];
+const chair = () => me().ch, chairT = () => { const t = CHAIR[chair().t]; return { ...t, lose: t.lose * hard().lose }; }, chairSays = () => chairT().say[G.board >= 60 ? 0 : G.board >= 28 ? 1 : 2];
 const myGames = (from = 0) => G.fix.filter(f => f.hs !== undefined && (f.h === G.me || f.a === G.me) && f.r >= from).map(f => f.h === G.me ? [f.hs, f.as, 1] : [f.as, f.hs, 0]);
 const STAT = {
   goals: () => myGames().reduce((n, g) => n + g[0], 0), home: () => myGames().filter(g => g[2] && g[0] > g[1]).length, clean: () => myGames().filter(g => !g[1]).length, cup: () => cupRun(),
@@ -407,7 +407,7 @@ function migrate(g) {
   // market entries marked ap came from opening a profile, which no longer lists anyone
   for (const c of g.clubs) { c.ch = c.ch || newChair(); if (c.fund === undefined) c.fund = fundFor(c); } g.short = g.short || []; g.cold = g.cold || []; g.market = g.market.filter(m => !m.ap);
   g.jobs = g.jobs || []; g.talks = g.talks || []; g.moves = g.moves || []; g.abroad = g.abroad || [];
-  g.plans = g.plans || [null, null, null];
+  g.plans = g.plans || [null, null, null]; if (!HARD[g.df]) g.df = 'normal';
   const old = G; G = g; for (const c of g.clubs) if (c.id === g.me) { c.roles = c.roles || oldRoles(c.tac); c.tac = fullTac(c.tac); c.sets = c.sets || {}; c.mark = c.mark || 0; } else if (!WAYS[c.way]) setWay(c.id); else c.tac = fullTac(c.tac);
   g.cs = g.cs || {}; if (!g.cups) { startCups(g.me < 0 ? 0 : g.round / rounds()); if (g.me >= 0 && g.cups.length) news(`New this season: ${g.cups.map(cupName).join(', ')}. See Cups on the League page.`, 'good'); }
   if (!g.ind) { g.ind = {}; if (g.me >= 0) news('New: individual training and coaches. See Training on the Squad page.', 'good'); }
